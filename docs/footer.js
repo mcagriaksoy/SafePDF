@@ -37,6 +37,7 @@ function createFooter() {
                 <li><a href="/terms.html">Terms of Use</a></li>
                 <li><a href="/privacy.html">Privacy</a></li>
                 <li><a href="/cookie-policy.html">Cookie Policy</a></li>
+                <li><a href="/impressum.html">Impressum</a></li>
                 <li><a href="/sitemap.xml">Sitemap</a></li>
             </ul>
         </div>
@@ -68,8 +69,11 @@ function createFooter() {
                 <img src="https://www.checkdomain.de/assets/bundles/web/app/widget/seal/img/ssl_certificate/de/150x150.png" alt="SSL-Zertifikat" class="ssl-seal-img" />
             </a>
             <div class="footer-payment-logos" aria-label="Accepted payment methods">
-                <img src="/assets/mc.avif" alt="Mastercard" />
-                <img src="/assets/vc.avif" alt="Visa" />
+                <i class="fab fa-cc-visa" title="Visa" aria-label="Visa"></i>
+                <i class="fab fa-cc-mastercard" title="Mastercard" aria-label="Mastercard"></i>
+                <i class="fab fa-cc-paypal" title="PayPal" aria-label="PayPal"></i>
+                <i class="fab fa-cc-apple-pay" title="Apple Pay" aria-label="Apple Pay"></i>
+                <i class="fab fa-google-pay" title="Google Pay" aria-label="Google Pay"></i>
             </div>
         </div>
     </div>
@@ -112,16 +116,13 @@ function initializeFooter() {
         });
     }
 
-    // Cookie settings functionality
+    // Cookie settings functionality (Cookiebot CMP)
     const cookieSettingsBtn = document.getElementById('cookie-settings-footer');
     if (cookieSettingsBtn) {
         cookieSettingsBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            // Trigger cookie consent modal if available
-            if (window.openCookieModal) {
-                window.openCookieModal();
-            } else if (window.showCookieConsent) {
-                window.showCookieConsent();
+            if (window.Cookiebot && typeof window.Cookiebot.renew === 'function') {
+                e.preventDefault();
+                window.Cookiebot.renew();
             }
         });
     }

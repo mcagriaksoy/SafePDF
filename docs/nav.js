@@ -15,9 +15,24 @@ const flagMapLangFolder = {
 };
 
 const navLabels = {
-    en: { features: "Features", converters: "Converters", pricing: "Pricing", downloads: "Downloads", guides: "Guides" },
-    de: { features: "Funktionen", converters: "Konverter", pricing: "Preise", downloads: "Downloads", guides: "Anleitungen" },
-    tr: { features: "Özellikler", converters: "Dönüştürücüler", pricing: "Fiyatlar", downloads: "İndir", guides: "Rehberler" }
+    en: {
+        features: "Features", converters: "Converters", pricing: "Pricing", downloads: "Downloads", guides: "Guides",
+        newsBadge: "NEW",
+        newsText: "SafePDF v1.2.0 — Offline Pro & B2B Licensing, AES-256 Encryption & Watch Folder",
+        support: "Support"
+    },
+    de: {
+        features: "Funktionen", converters: "Konverter", pricing: "Preise", downloads: "Downloads", guides: "Anleitungen",
+        newsBadge: "NEU",
+        newsText: "SafePDF v1.2.0 — Offline Pro & B2B-Lizenzen, AES-256-Schutz & Ordnerüberwachung",
+        support: "Support"
+    },
+    tr: {
+        features: "Özellikler", converters: "Dönüştürücüler", pricing: "Fiyatlar", downloads: "İndir", guides: "Rehberler",
+        newsBadge: "YENİ",
+        newsText: "SafePDF v1.2.0 — Çevrimdışı Pro & B2B Lisanslama, AES-256 Şifreleme ve Klasör İzleme",
+        support: "Destek"
+    }
 };
 
 function getCurrentLang() {
@@ -89,19 +104,23 @@ function createNavigation() {
     ];
 
     const navContent = `
+    <div class="top-news-bar">
+        <div class="container top-news-inner">
+            <a href="${base}downloads.html" class="top-news-link">
+                <span class="top-news-badge">${labels.newsBadge}</span>
+                <span>${labels.newsText}</span>
+                <span aria-hidden="true">›</span>
+            </a>
+            <div class="top-news-utils">
+                <a href="https://github.com/mcagriaksoy/SafePDF" target="_blank" rel="noopener">GitHub</a>
+                <a href="${base}contact.html">${labels.support}</a>
+            </div>
+        </div>
+    </div>
     <nav class="navbar">
         <div class="container">
             <a href="${brandLink}" class="nav-brand">
-                <svg class="nav-logo-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 2L3 7V12C3 17.55 6.84 22.74 12 24C17.16 22.74 21 17.55 21 12V7L12 2Z" fill="url(#brand-grad)"/>
-                    <path d="M12 6.5C9.5 6.5 7.5 8.5 7.5 11V12.5H6.5V17.5H17.5V12.5H16.5V11C16.5 8.5 14.5 6.5 12 6.5ZM12 8.3C13.5 8.3 14.7 9.5 14.7 11V12.5H9.3V11C9.3 9.5 10.5 8.3 12 8.3Z" fill="white"/>
-                    <defs>
-                        <linearGradient id="brand-grad" x1="3" y1="2" x2="21" y2="24" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#E11D48"/>
-                            <stop offset="1" stop-color="#991B1B"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
+                <img src="${base}assets/icon.png" alt="SafePDF" class="nav-logo-icon" width="24" height="24" />
                 <span>SafePDF<span class="brand-tm">™</span></span>
             </a>
             <ul class="nav-links">

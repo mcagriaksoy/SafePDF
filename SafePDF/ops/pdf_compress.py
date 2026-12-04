@@ -297,6 +297,7 @@ class PDFCompressor:
 
             # Create popup window
             popup = Toplevel()
+            CommonElements.apply_window_icon(popup)
             popup.title(
                 self.language_manager.get("op_compression_info", "Compression Info")
                 if self.language_manager

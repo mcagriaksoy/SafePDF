@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Impressum / Legal Notice - SafePDF</title>
+  <meta name="description" content="Legal Notice (Impressum pursuant to § 5 DDG) for SafePDF (safepdf.de).">
+  <meta name="author" content="mcagriaksoy">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="language" content="en">
+  <link rel="canonical" href="https://safepdf.de/impressum.html">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="style.css?v=1793974194">
+  <link rel="alternate" hreflang="en" href="https://safepdf.de/impressum.html">
+  <link rel="alternate" hreflang="x-default" href="https://safepdf.de/impressum.html">
+  <script src="head.js"></script>
+  <script>
+    createCommonHead({
+      canonicalUrl: "https://safepdf.de/impressum.html",
+      jsonLd: false
+    });
+  </script>
+</head>
+
+<body>
+  <script src="nav.js"></script>
+  <script>
+    createNavigation({ brandLink: "index.html", links: [] });
+  </script>
+
+  <main class="container" style="padding-top:28px;padding-bottom:60px;">
+    <h1>Impressum (Legal Notice)</h1>
+    <p class="muted">Information pursuant to § 5 DDG (Digitale-Dienste-Gesetz) &amp; § 18 Abs. 2 MStV</p>
+
+    <section>
+      <h2>Service Provider</h2>
+      <p id="imprint-provider">
+        <strong>Mehmet Aksoy (SafePDF)</strong><br />
+        <span id="imprint-address">
+          <button type="button" class="btn" id="reveal-address-btn"
+            style="margin-top:6px;padding:6px 12px;font-size:0.88rem;">
+            Show Address / Adresse anzeigen
+          </button>
+        </span>
+      </p>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <p>
+        Email: <span id="imprint-email">[Enable JavaScript to view email]</span><br />
+        Website: <a href="https://safepdf.de">https://safepdf.de</a><br />
+        Source Repository: <a href="https://github.com/mcagriaksoy/SafePDF" target="_blank"
+          rel="noopener">github.com/mcagriaksoy/SafePDF</a>
+      </p>
+    </section>
+
+    <script>
+      (function () {
+        var revealBtn = document.getElementById("reveal-address-btn");
+        if (revealBtn) {
+          revealBtn.addEventListener("click", function () {
+            var b64 = ["TmFhYnN0ci4gMTA=", "OTMwNTksIFJlZ2Vuc2J1cmcsIEdlcm1hbnk="];
+            var addrEl = document.getElementById("imprint-address");
+            if (addrEl) {
+              addrEl.innerHTML = b64.map(function (s) { return atob(s); }).join("<br />");
+            }
+          });
+        }
+        var u = "info";
+        var d = "safepdf.de";
+        var emailEl = document.getElementById("imprint-email");
+        if (emailEl) {
+          var a = document.createElement("a");
+          a.href = "mailto:" + u + "@" + d;
+          a.textContent = u + "@" + d;
+          emailEl.textContent = "";
+          emailEl.appendChild(a);
+        }
+      })();
+    </script>
+
+    <section>
+      <h2>Commercial Licenses &amp; Merchant of Record</h2>
+      <p>Individual Pro licenses (Pro Annual, Pro Lifetime) are sold and invoiced via <strong>Gumroad, Inc.</strong>
+        acting as Merchant of Record. B2B team licenses and direct invoices can be requested via <a
+          href="mailto:info@safepdf.de">info@safepdf.de</a>.</p>
+    </section>
+
+    <section>
+      <h2>Dispute Resolution</h2>
+      <p>We are neither willing nor obliged to participate in dispute resolution proceedings before a consumer
+        arbitration board (<em>Verbraucherschlichtungsstelle</em>).</p>
+    </section>
+
+    <section>
+      <h2>Copyright &amp; Open Source License</h2>
+      <p>The SafePDF desktop application core is open-source software licensed under the <a
+          href="https://github.com/mcagriaksoy/SafePDF/blob/main/LICENSE" target="_blank" rel="noopener">GNU General
+          Public License v3.0 (GPL-3.0)</a>.</p>
+    </section>
+
+    <p class="small"><a href="privacy.html">Privacy &amp; Consent</a> • <a href="terms.html">Terms of Use</a> • <a
+        href="cookie-policy.html">Cookie Policy</a></p>
+    <p class="small"><a href="index.html">← Back to SafePDF</a></p>
+  </main>
+
+  <footer class="site-footer" id="contact"></footer>
+  <script src="footer.js"></script>
+</body>
+
+</html>
