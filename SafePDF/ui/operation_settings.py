@@ -270,7 +270,7 @@ class OperationSettingsUI:
             self.settings_container,
             text=self.lang_manager.get("settings_merge_options", "Merge Options:"),
         ).pack(anchor="w", pady=5)
-        
+
         merge_frame = ttk.Frame(self.settings_container)
         merge_frame.pack(anchor="w", pady=5)
 
@@ -688,3 +688,51 @@ class OperationSettingsUI:
 
         output_path_var.trace("w", update_label)
         self.output_path_var = output_path_var
+
+    def create_encrypt_settings(self, password_var):
+        """Create AES-256 PDF encryption settings (Pro/B2B)."""
+        enc_frame = ttk.LabelFrame(
+            self.settings_container,
+            text=self.lang_manager.get("settings_encrypt_title", "AES-256 Encryption (PRO)"),
+            padding="10",
+        )
+        enc_frame.pack(fill="x", pady=(0, 10))
+
+        ttk.Label(
+            enc_frame,
+            text=self.lang_manager.get(
+                "settings_encrypt_desc", "Protect this PDF locally with 256-bit AES encryption."
+            ),
+            font=(CommonElements.FONT, 9),
+        ).pack(anchor="w", pady=(0, 8))
+
+        ttk.Label(
+            enc_frame,
+            text=self.lang_manager.get("settings_encrypt_password", "Password:"),
+        ).pack(anchor="w")
+
+        pw_entry = ttk.Entry(enc_frame, textvariable=password_var, show="*", width=36)
+        pw_entry.pack(anchor="w", pady=(4, 0), fill="x")
+
+    def create_watermark_settings(self, text_var, opacity_var):
+        """Create PDF watermark settings (Pro/B2B)."""
+        wm_frame = ttk.LabelFrame(
+            self.settings_container,
+            text=self.lang_manager.get("settings_watermark_title", "PDF Watermark (PRO)"),
+            padding="10",
+        )
+        wm_frame.pack(fill="x", pady=(0, 10))
+
+        ttk.Label(
+            wm_frame,
+            text=self.lang_manager.get("settings_watermark_text", "Watermark Text:"),
+        ).pack(anchor="w")
+        ttk.Entry(wm_frame, textvariable=text_var, width=36).pack(anchor="w", pady=(4, 8), fill="x")
+
+        ttk.Label(
+            wm_frame,
+            text=self.lang_manager.get("settings_watermark_opacity", "Opacity (0.1 - 0.8):"),
+        ).pack(anchor="w")
+        ttk.Scale(wm_frame, from_=0.1, to=0.8, variable=opacity_var, orient="horizontal").pack(
+            fill="x", pady=(4, 0)
+        )

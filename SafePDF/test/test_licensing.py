@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Unit tests for SafePDF offline Ed25519 licensing, silent activation, CLI, and feature gating."""
+
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if repo_root not in sys.path:
+    sys.path.insert(0, repo_root)
+
+# Isolate SafePDF home/config directory BEFORE importing logger/controller
+_TEST_TMP = tempfile.mkdtemp(prefix="safepdf_test_home_")
+os.environ["USERPROFILE"] = _TEST_TMP
+os.environ["HOME"] = _TEST_TMP
+os.environ["SAFEPDF_CONFIG_DIR"] = os.path.join(_TEST_TMP, ".safepdf")
+
+from SafePDF.ctrl.safe_pdf_controller import SafePDFController  # noqa: E402
+from SafePDF.generate_test_keys import generate_license_key  # noqa: E402
+from SafePDF.licensing.license_manager import LicenseManager  # noqa: E402
+from SafePDF.safe_pdf_app import handle_cli_activation, parse_args  # noqa: E402
+
+
+class TestOfflineLicensing(unittest.TestCase):
+    def setUp(self):
+        self.config_dir = Path(os.environ["SAFEPDF_CONFIG_DIR"])
+        self.config_dir.mkdir(parents=True, exist_ok=True)
+        for item in self.config_dir.glob("*.key"):
+            item.unlink()
+        for item in self.config_dir.glob("*.lic"):
+            item.unlink()
+        self.lm = LicenseManager()
+
+    def test_pro_lifetime_key_verification(self):
+        key = generate_license_key(tier="pro_lifetime", seats=1)
+        ok, msg, data = self.lm.verify_license(key)
+        self.assertTrue(ok, msg)
+        self.assertEqual(data["tier"], "pro_lifetime")
+        self.assertTrue(data["is_lifetime"])
+        self.assertFalse(data["is_b2b"])
+        self.assertIsNone(data["expires_at"])
+
+    def test_b2b_team_key_verification(self):
+        key = generate_license_key(tier="b2b_team", seats=15, org_name="Kaya Hukuk Bürosu", days_valid=365)
+        ok, msg, data = self.lm.verify_license(key)
+        self.assertTrue(ok, msg)
+        self.assertEqual(data["tier"], "b2b_team")
+        self.assertEqual(data["seats"], 15)
+        self.assertEqual(data["org_name"], "Kaya Hukuk Bürosu")
+        self.assertTrue(data["is_b2b"])
+        self.assertFalse(data["is_lifetime"])
+
+    def test_b2b_enterprise_never_expires(self):
+        key = generate_license_key(tier="b2b_enterprise", seats=250, org_name="Global Corp")
+        ok, msg, data = self.lm.verify_license(key)
+        self.assertTrue(ok, msg)
+        self.assertEqual(data["tier"], "b2b_enterprise")
+        self.assertTrue(data["is_b2b"])
+        self.assertTrue(data["is_lifetime"])
+
+    def test_expired_annual_key_rejected(self):
+        key = generate_license_key(tier="pro_annual", seats=1, days_valid=-5)
+        ok, msg, data = self.lm.verify_license(key)
+        self.assertFalse(ok)
+        self.assertIn("expired", msg.lower())
+        self.assertIsNotNone(data)
+
+    def test_tampered_key_rejected(self):
+        key = generate_license_key(tier="pro_lifetime")
+        tampered = key[:-4] + ("AAAA" if not key.endswith("AAAA") else "BBBB")
+        ok, _, _ = self.lm.verify_license(tampered)
+        self.assertFalse(ok)
+
+    def test_silent_activation_on_startup(self):
+        key = generate_license_key(tier="b2b_team", seats=5, org_name="Silent Corp")
+        (self.config_dir / "license.key").write_text(key, encoding="utf-8")
+
+        ctrl = SafePDFController()
+        self.assertTrue(ctrl.is_pro_activated)
+        self.assertTrue(ctrl.is_b2b_license)
+        self.assertEqual(ctrl.license_org_name, "Silent Corp")
+        self.assertEqual(ctrl.license_seats, 5)
+
+    def test_cli_activate_key(self):
+        key = generate_license_key(tier="pro_lifetime")
+        args = parse_args(["--activate-key", key])
+        self.assertEqual(args.activate_key, key)
+        exit_code = handle_cli_activation(key)
+        self.assertEqual(exit_code, 0)
+
+        ctrl = SafePDFController()
+        self.assertTrue(ctrl.is_pro_activated)
+        self.assertTrue(ctrl.is_lifetime_license)
+        self.assertIsNone(ctrl.get_pro_remaining_days())
+
+    def test_free_vs_pro_batch_gating(self):
+        ctrl = SafePDFController()
+        self.assertFalse(ctrl.is_pro_activated)
+
+        # Single file compress is Free
+        ctrl.select_operation("compress")
+        ctrl.selected_files = ["a.pdf"]
+        self.assertFalse(ctrl.is_batch_restricted())
+
+        # 2 files compress is Batch (Pro required)
+        ctrl.selected_files = ["a.pdf", "b.pdf"]
+        self.assertTrue(ctrl.is_batch_restricted())
+
+        # 2 files merge is Free; 3+ files merge is Batch (Pro required)
+        ctrl.select_operation("merge")
+        ctrl.selected_files = ["a.pdf", "b.pdf"]
+        self.assertFalse(ctrl.is_batch_restricted())
+        ctrl.selected_files = ["a.pdf", "b.pdf", "c.pdf"]
+        self.assertTrue(ctrl.is_batch_restricted())
+
+        # Activate Pro -> batch unlocked
+        key = generate_license_key(tier="pro_lifetime")
+        ok, _ = ctrl.activate_pro_features(key)
+        self.assertTrue(ok)
+        self.assertFalse(ctrl.is_batch_restricted())
+
+    def test_encrypt_watermark_and_watch_folder(self):
+        import fitz
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            sample_pdf = os.path.join(tmpdir, "sample.pdf")
+            doc = fitz.open()
+            page = doc.new_page()
+            page.insert_text((72, 72), "SafePDF Test")
+            doc.save(sample_pdf)
+            doc.close()
+
+            ctrl = SafePDFController()
+            enc_pdf = os.path.join(tmpdir, "enc.pdf")
+            wm_pdf = os.path.join(tmpdir, "wm.pdf")
+
+            ok_enc, _ = ctrl.pdf_ops.encrypt_pdf(sample_pdf, enc_pdf, "secret123")
+            self.assertTrue(ok_enc)
+            self.assertTrue(os.path.exists(enc_pdf))
+
+            ok_wm, _ = ctrl.pdf_ops.watermark_pdf(sample_pdf, wm_pdf, "CONFIDENTIAL")
+            self.assertTrue(ok_wm)
+            self.assertTrue(os.path.exists(wm_pdf))
+
+            # Watch folder requires Pro
+            ok_watch, _ = ctrl.start_watch_folder(tmpdir)
+            self.assertFalse(ok_watch)
+
+            key = generate_license_key(tier="b2b_team", seats=5, org_name="Watch Corp")
+            ctrl.activate_pro_features(key)
+            ok_watch, _ = ctrl.start_watch_folder(tmpdir)
+            self.assertTrue(ok_watch)
+            ctrl.stop_watch_folder()
+
+
+if __name__ == "__main__":
+    unittest.main()

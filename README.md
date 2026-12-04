@@ -25,28 +25,38 @@
 
 ![SafePDF Interface](img/SafePDF_Ad.avif)
 
+## What's New in v1.2.0
+
+- **Offline Pro & B2B Licensing (Ed25519):** 100% offline asymmetric license verification (`pro_annual`, `pro_lifetime`, `b2b_team`, `b2b_enterprise`) with zero telemetry or network calls.
+- **New Pro/B2B PDF Workflows:** AES-256 PDF Encryption, Text Watermarking, Unlimited OCR Scan, Batch Processing (2+ files), and background **Watch Folder** automation.
+- **Enterprise Silent Deployment:** Automatic license discovery in user (`~/.safepdf/license.key`, `%APPDATA%\SafePDF\license.key`) and system directories (`C:\ProgramData\SafePDF\license.key`, `/etc/safepdf/license.key`), plus `--activate-key` CLI and Inno Setup `/LICENSEKEY=` support.
+- **Refreshed Desktop UI:** 5-column operation grid, top-right Notification Center 🔔, Settings shortcut ⚙, License/B2B profile pill, Preview filename indicator & 🔍 Magnifier modal, and a local 4-step offline guide.
+
 ## Features
 
+**Free (Unlimited Single-File Tools):**
 - **Compress** - Reduce PDF file size with quality control
 - **Split** - Separate PDFs by pages or custom ranges
-- **Merge** - Combine multiple PDF files into one
-- **Convert to Images** - Export PDF pages as JPG/JPEG
+- **Merge** - Combine two PDF files into one
+- **Convert to Images / JPG to PDF** - Export PDF pages as JPG or create PDFs from images
 - **Rotate** - Rotate pages (90°, 180°, 270°)
 - **Repair** - Fix corrupted PDF files
-- **Convert to Word** - Export PDF as DOCX documents
-- **Extract Text** - Extract plain text from PDFs
-- **Extract Info** - View PDF metadata and properties
+- **Convert to Word / Extract Text / Extract Info** - Export DOCX, plain text, or PDF metadata
+
+**Pro & B2B:**
+- **Batch Processing** - Process multiple PDFs at once
+- **Ultra Compression & Unlimited OCR** - Maximum quality compression and local Tesseract OCR
+- **AES-256 Encryption & Watermark** - Password-protect or stamp PDFs locally
+- **Watch Folder** - Auto-compress newly dropped PDFs in a monitored directory
 
 **Interface Features:**
-- Drag & drop file selection
-- Real-time progress tracking
+- Drag & drop file selection with live PDF preview & 🔍 magnifier zoom
+- In-app Notification Center & real-time progress tracking
 - Multi-language UI (English, German, Turkish)
 - Light and dark themes
 - Native window frame with a compact, modern layout
 
 ![SafePDF interface](img/UI_v1.avif)
-
-![How to Use](img/HowToUse.gif)
 
 ## Quick Start
 
@@ -125,10 +135,11 @@ SafePDF/
 │   ├── assets/         # Icons and operation graphics
 │   ├── ctrl/           # Controllers
 │   ├── installer/      # Inno Setup / InstallForge scripts (Windows)
+│   ├── licensing/      # Offline Ed25519 Pro & B2B license verifier
 │   ├── logger/         # Logging
-│   ├── ops/            # PDF operations
+│   ├── ops/            # PDF operations & Watch Folder service
 │   ├── test/           # Test suite
-│   ├── text/           # Localized UI content
+│   ├── text/           # Localized UI content (en, de, tr)
 │   └── ui/             # User interface
 ├── docs/               # Marketing website (safepdf.de)
 ├── img/                # README screenshots

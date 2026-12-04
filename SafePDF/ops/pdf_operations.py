@@ -659,3 +659,67 @@ class PDFOperations:
         # Sync cancellation flag
         self.word_converter._cancel_requested = self._cancel_requested
         return self.word_converter.pdf_to_word(input_path, output_path)
+
+    def encrypt_pdf(self, input_path: str, output_path: str, password: str) -> Tuple[bool, str]:
+        """Encrypt a PDF file with AES-256 password protection (Pro/B2B)."""
+        if not password:
+            return False, "Please provide an encryption password."
+        try:
+            import fitz
+
+            self.update_progress(10)
+            doc = fitz.open(input_path)
+            try:
+                def _write_encrypted(tmp_path):
+                    doc.save(
+                        tmp_path,
+                        encryption=fitz.PDF_ENCRYPT_AES_256,
+                        user_pw=password,
+                        owner_pw=password,
+                    )
+
+                self._atomic_write_via_path(output_path, _write_encrypted)
+            finally:
+                doc.close()
+            self.update_progress(100)
+            return True, f"PDF encrypted with AES-256: {output_path}"
+        except Exception as e:
+            return False, f"AES-256 encryption failed: {e}"
+
+    def watermark_pdf(
+        self, input_path: str, output_path: str, text: str = "CONFIDENTIAL", opacity: float = 0.25
+    ) -> Tuple[bool, str]:
+        """Add a text watermark across all pages of a PDF (Pro/B2B)."""
+        wm_text = (text or "CONFIDENTIAL").strip()
+        try:
+            import fitz
+
+            self.update_progress(10)
+            doc = fitz.open(input_path)
+            try:
+                total = max(1, len(doc))
+                gray = max(0.1, min(0.85, 1.0 - float(opacity)))
+                for idx, page in enumerate(doc):
+                    rect = page.rect
+                    font_size = max(24, min(64, rect.width / 10))
+                    point = fitz.Point(rect.width * 0.15, rect.height * 0.55)
+                    page.insert_text(
+                        point,
+                        wm_text,
+                        fontsize=font_size,
+                        color=(gray, gray, gray),
+                        morph=(point, fitz.Matrix(45)),
+                        overlay=True,
+                    )
+                    self.update_progress(10 + int(80 * (idx + 1) / total))
+
+                def _write_wm(tmp_path):
+                    doc.save(tmp_path)
+
+                self._atomic_write_via_path(output_path, _write_wm)
+            finally:
+                doc.close()
+            self.update_progress(100)
+            return True, f"Watermark added to PDF: {output_path}"
+        except Exception as e:
+            return False, f"PDF watermark failed: {e}"
