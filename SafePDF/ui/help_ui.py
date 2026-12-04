@@ -31,19 +31,111 @@ class HelpUI:
             pass
         return default
 
-    def _open_how_to_use_gif(self):
-        """Open the How to Use GIF in the default browser"""
-        gif_url = "https://raw.githubusercontent.com/mcagriaksoy/SafePDF/main/img/HowToUse.gif"
-        try:
-            webbrowser_open(gif_url)
-        except Exception:
-            try:
-                messagebox.showerror(
-                    self._get_lang_text("error_title", "Error"),
-                    self._get_lang_text("error_open_tutorial", f"Could not open tutorial. Please visit:\n{gif_url}"),
-                )
-            except Exception:
-                pass
+    def _open_how_to_use_guide(self):
+        """Open a local, 100% offline 4-step walkthrough dialog."""
+        dlg = tk.Toplevel(self.root)
+        dlg.title(self._get_lang_text("guide_title", "How to Use SafePDF"))
+        dlg.transient(self.root)
+        dlg.grab_set()
+        CommonElements.apply_window_icon(dlg)
+        dlg.geometry("540x360")
+        dlg.resizable(False, False)
+        dlg.configure(bg="#ffffff")
+
+        x = self.root.winfo_x() + max(0, (self.root.winfo_width() // 2) - 270)
+        y = self.root.winfo_y() + max(0, (self.root.winfo_height() // 2) - 180)
+        dlg.geometry(f"+{x}+{y}")
+
+        steps = [
+            (
+                "1 / 4",
+                self._get_lang_text("guide_step1_title", "1. Select an Operation"),
+                self._get_lang_text(
+                    "guide_step1_desc",
+                    "Choose a tool from the Operation tab (Compress, Split, Merge, Convert, OCR, AES-256 Encrypt, Watermark, or Watch Folder).\n\nAll processing happens 100% locally on your device.",
+                ),
+            ),
+            (
+                "2 / 4",
+                self._get_lang_text("guide_step2_title", "2. Load Your PDF / JPG"),
+                self._get_lang_text(
+                    "guide_step2_desc",
+                    "Drag & drop your file(s) onto the drop zone or click 'Load File from Disk'.\n\nUse the Preview panel and the 🔍 magnifier to verify the selected file and inspect pages before processing.",
+                ),
+            ),
+            (
+                "3 / 4",
+                self._get_lang_text("guide_step3_title", "3. Adjust Settings"),
+                self._get_lang_text(
+                    "guide_step3_desc",
+                    "Configure quality, rotation angle, page range, encryption password, or watermark text.\n\nYou can keep the default output path or choose a custom destination.",
+                ),
+            ),
+            (
+                "4 / 4",
+                self._get_lang_text("guide_step4_title", "4. Execute & View Results"),
+                self._get_lang_text(
+                    "guide_step4_desc",
+                    "Click 'Execute' to run the operation. Once complete, click 'Open' to view your output file, or check the top-right bell 🔔 for recent task notifications.",
+                ),
+            ),
+        ]
+
+        state = {"idx": 0}
+
+        badge_lbl = tk.Label(
+            dlg, text="", font=(self.font, 9, "bold"), bg="#b62020", fg="#ffffff", padx=10, pady=3
+        )
+        badge_lbl.pack(pady=(22, 8))
+
+        title_lbl = tk.Label(
+            dlg, text="", font=(self.font, 14, "bold"), bg="#ffffff", fg="#0f172a"
+        )
+        title_lbl.pack(pady=(0, 12))
+
+        desc_lbl = tk.Label(
+            dlg,
+            text="",
+            font=(self.font, 10),
+            bg="#ffffff",
+            fg="#334155",
+            wraplength=460,
+            justify="left",
+        )
+        desc_lbl.pack(fill="both", expand=True, padx=36)
+
+        nav_frame = tk.Frame(dlg, bg="#f4f6fb", padx=20, pady=12)
+        nav_frame.pack(fill="x", side="bottom")
+
+        prev_btn = ttk.Button(nav_frame, text="← Back", width=10)
+        next_btn = ttk.Button(nav_frame, text="Next →", width=10, style="Accent.TButton")
+
+        def render_step():
+            step_num, step_title, step_desc = steps[state["idx"]]
+            badge_lbl.config(text=f"Step {step_num}")
+            title_lbl.config(text=step_title)
+            desc_lbl.config(text=step_desc)
+            prev_btn.config(state="normal" if state["idx"] > 0 else "disabled")
+            if state["idx"] == len(steps) - 1:
+                next_btn.config(text=self._get_lang_text("btn_done", "Done"), command=dlg.destroy)
+            else:
+                next_btn.config(text=self._get_lang_text("nav_next", "Next →"), command=go_next)
+
+        def go_prev():
+            if state["idx"] > 0:
+                state["idx"] -= 1
+                render_step()
+
+        def go_next():
+            if state["idx"] < len(steps) - 1:
+                state["idx"] += 1
+                render_step()
+
+        prev_btn.config(command=go_prev)
+        prev_btn.pack(side="left")
+        next_btn.pack(side="right")
+
+        render_step()
 
     def _open_contact_email(self):
         """Open email client to contact SafePDF support"""
@@ -131,7 +223,7 @@ class HelpUI:
             how_to_btn = ttk.Button(
                 button_frame,
                 text=self._get_lang_text("btn_how_to_use", "📹 How to Use"),
-                command=self._open_how_to_use_gif,
+                command=self._open_how_to_use_guide,
                 style="Accent.TButton",
             )
             how_to_btn.pack(side="left", padx=5, pady=5)
@@ -191,6 +283,7 @@ class HelpUI:
             dlg.title("SafePDF Help")
             dlg.transient(self.root)
             dlg.grab_set()
+            CommonElements.apply_window_icon(dlg)
             dlg.geometry("640x480")
             dlg.resizable(False, False)
 

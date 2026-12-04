@@ -5,7 +5,6 @@ This module contains the SafePDFUI class which manages the user interface.
 @author: Mehmet Cagri Aksoy
 """
 
-import math
 import os
 import sys
 import tkinter as tk
@@ -24,8 +23,9 @@ from SafePDF.logger.logging_config import get_logger, setup_logging
 
 from .common_elements import CommonElements  # Common UI elements
 from .help_ui import HelpUI  # Delegated Help UI module
-from .theme import apply_ttk_styles, palette as theme_palette, resolve_font_family  # Design tokens
 from .settings_ui import SettingsUI  # Delegated Settings UI module
+from .theme import apply_ttk_styles, resolve_font_family  # Design tokens
+from .theme import palette as theme_palette
 from .update_ui import UpdateUI  # Import the new UpdateUI class
 
 SIZE_STR = CommonElements.SIZE_STR
@@ -195,6 +195,9 @@ class SafePDFUI:
         self.repair_var = tk.BooleanVar(value=True)
         self.merge_var = tk.BooleanVar(value=True)
         self.ocr_output_format_var = tk.StringVar(value="txt")
+        self.encrypt_password_var = tk.StringVar()
+        self.watermark_text_var = tk.StringVar(value="CONFIDENTIAL")
+        self.watermark_opacity_var = tk.DoubleVar(value=0.25)
         # Merge-specific UI state: second file path and order (end/beginning)
         self.merge_second_file_var = tk.StringVar(value="")
         self.merge_order_var = tk.StringVar(value="end")  # 'end' or 'beginning'
@@ -521,10 +524,307 @@ class SafePDFUI:
         self.card_frame.grid_propagate(False)
         self.card_frame.update_idletasks()
 
+    def _load_svg_icon(self, filename: str, size: int = 18):
+        """Render an SVG icon from assets/ into a Tkinter PhotoImage using PyMuPDF."""
+        try:
+            svg_path = resource_path(f"assets/{filename}")
+            if not svg_path.exists():
+                return None
+            import fitz
+
+            Image, ImageTk = _get_pil()
+            if not Image or not ImageTk:
+                return None
+
+            doc = fitz.open(str(svg_path))
+            try:
+                page = doc[0]
+                scale = size / max(1.0, page.rect.width)
+                pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=True)
+                img = Image.frombytes("RGBA", [pix.width, pix.height], pix.samples)
+            finally:
+                doc.close()
+
+            photo = ImageTk.PhotoImage(img)
+            if not hasattr(self, "_top_svg_icons"):
+                self._top_svg_icons = []
+            self._top_svg_icons.append(photo)
+            return photo
+        except Exception:
+            return None
+
     def create_notebook(self):
         """Create the tabbed notebook interface"""
         self.notebook = ttk.Notebook(self.card_frame)
         self.notebook.pack(fill="both", expand=True, padx=0, pady=0)
+
+        # GitKraken-style top-right utility & profile bar
+        self.notifications = []
+        self._top_svg_icons = []
+        self._bell_icon = self._load_svg_icon("notifications.svg", size=18)
+        self._gear_icon = self._load_svg_icon("settings.svg", size=18)
+        self._account_icon = self._load_svg_icon("account_circle.svg", size=18)
+
+        self.top_right_bar = tk.Frame(self.card_frame, bg=CommonElements.BG_CARD, bd=0)
+        self.top_right_bar.place(relx=1.0, x=-10, y=3, anchor="ne")
+
+        # Notification bell container + unread badge
+        bell_container = tk.Frame(self.top_right_bar, bg=CommonElements.BG_CARD, bd=0)
+        bell_container.pack(side="left", padx=(0, 2))
+
+        self.top_bell_btn = tk.Button(
+            bell_container,
+            image=self._bell_icon if self._bell_icon else None,
+            text="" if self._bell_icon else "🔔",
+            command=self._show_notifications_menu,
+            font=(CommonElements.FONT, 10),
+            bg=CommonElements.BG_CARD,
+            fg="#475569",
+            bd=0,
+            padx=4,
+            pady=2,
+            cursor="hand2",
+            relief=tk.FLAT,
+            highlightthickness=0,
+        )
+        self.top_bell_btn.pack()
+
+        self.top_bell_badge = tk.Label(
+            bell_container,
+            text="",
+            font=(CommonElements.FONT, 7, "bold"),
+            bg="#2563eb",
+            fg="#ffffff",
+            padx=3,
+            pady=0,
+            bd=0,
+        )
+
+        # Settings gear button
+        self.top_gear_btn = tk.Button(
+            self.top_right_bar,
+            image=self._gear_icon if self._gear_icon else None,
+            text="" if self._gear_icon else "⚙",
+            command=self._open_settings_tab,
+            font=(CommonElements.FONT, 11),
+            bg=CommonElements.BG_CARD,
+            fg="#475569",
+            bd=0,
+            padx=4,
+            pady=2,
+            cursor="hand2",
+            relief=tk.FLAT,
+            highlightthickness=0,
+        )
+        self.top_gear_btn.pack(side="left", padx=(0, 6))
+
+        # Profile / License pill (avatar icon/monogram + name/tier + dropdown arrow)
+        self.top_profile_frame = tk.Frame(
+            self.top_right_bar,
+            bg="#f1f5f9",
+            highlightbackground="#cbd5e1",
+            highlightthickness=1,
+            cursor="hand2",
+        )
+        self.top_profile_frame.pack(side="left")
+
+        self.top_avatar_lbl = tk.Label(
+            self.top_profile_frame,
+            image=self._account_icon if self._account_icon else None,
+            text="" if self._account_icon else "SP",
+            font=(CommonElements.FONT, 8, "bold"),
+            bg="#f1f5f9" if self._account_icon else "#b62020",
+            fg="#ffffff",
+            pady=1,
+        )
+        self.top_avatar_lbl.pack(side="left", padx=(4, 4), pady=1)
+
+        self.top_profile_lbl = tk.Label(
+            self.top_profile_frame,
+            text="Free Plan ▾",
+            font=(CommonElements.FONT, 8, "bold"),
+            bg="#f1f5f9",
+            fg="#0f172a",
+            padx=4,
+            pady=2,
+        )
+        self.top_profile_lbl.pack(side="left", padx=(0, 4))
+
+        for widget in (self.top_profile_frame, self.top_avatar_lbl, self.top_profile_lbl):
+            widget.bind("<Button-1>", self._show_profile_menu)
+
+        self.refresh_b2b_badge()
+
+    def add_notification(self, title: str, message: str, level: str = "info"):
+        """Add an in-app notification and update the bell unread badge."""
+        if not hasattr(self, "notifications"):
+            self.notifications = []
+        entry = {
+            "level": level,
+            "title": title,
+            "message": (message or "").strip().replace("\n", " "),
+            "time": datetime.now().strftime("%H:%M"),
+            "read": False,
+        }
+        self.notifications.insert(0, entry)
+        self.notifications = self.notifications[:20]
+        self._refresh_bell_badge()
+
+    def _refresh_bell_badge(self):
+        """Show or hide the unread count badge on the notification bell."""
+        if not hasattr(self, "top_bell_badge") or self.top_bell_badge is None:
+            return
+        unread_items = [n for n in self.notifications if not n["read"]]
+        count = len(unread_items)
+        if count > 0:
+            has_error = any(n["level"] == "error" for n in unread_items)
+            badge_text = "9+" if count > 9 else str(count)
+            self.top_bell_badge.config(
+                text=badge_text,
+                bg="#dc2626" if has_error else "#2563eb",
+            )
+            self.top_bell_badge.place(relx=1.0, y=0, x=0, anchor="ne")
+            self.top_bell_badge.lift()
+        else:
+            self.top_bell_badge.place_forget()
+
+    def _clear_notifications(self):
+        """Clear all notifications."""
+        self.notifications.clear()
+        self._refresh_bell_badge()
+
+    def _show_notifications_menu(self):
+        """Show recent notifications dropdown under the bell icon and mark as read."""
+        menu = tk.Menu(self.root, tearoff=0)
+        if not self.notifications:
+            menu.add_command(
+                label=self.lang_manager.get("notif_empty", "No notifications yet"),
+                state="disabled",
+            )
+        else:
+            icon_map = {"success": "✓", "error": "✕", "info": "ℹ"}
+            for item in self.notifications[:8]:
+                icon = icon_map.get(item["level"], "ℹ")
+                msg_preview = item["message"]
+                if len(msg_preview) > 48:
+                    msg_preview = msg_preview[:45] + "..."
+                label = f"{icon} [{item['time']}] {item['title']}: {msg_preview}" if msg_preview else f"{icon} [{item['time']}] {item['title']}"
+                menu.add_command(label=label, state="disabled")
+                item["read"] = True
+            self._refresh_bell_badge()
+            menu.add_separator()
+            menu.add_command(
+                label=self.lang_manager.get("notif_clear_all", "Clear All Notifications"),
+                command=self._clear_notifications,
+            )
+
+        try:
+            x = self.top_bell_btn.winfo_rootx()
+            y = self.top_bell_btn.winfo_rooty() + self.top_bell_btn.winfo_height() + 2
+            menu.tk_popup(x, y)
+        finally:
+            menu.grab_release()
+
+    def _open_settings_tab(self):
+        """Switch directly to the application Settings tab."""
+        if self.notebook is not None and getattr(self, "app_settings_frame", None) is not None:
+            self.notebook.select(self.app_settings_frame)
+
+    def _show_profile_menu(self, event=None):
+        """Show GitKraken-style account/license dropdown menu."""
+        menu = tk.Menu(self.root, tearoff=0)
+        if self.controller.is_pro_activated:
+            tier = (getattr(self.controller, "license_tier", None) or "pro").replace("_", " ").upper()
+            seats = getattr(self.controller, "license_seats", 1)
+            if getattr(self.controller, "is_b2b_license", False):
+                org = getattr(self.controller, "license_org_name", None) or "Enterprise"
+                status_line = f"B2B: {org} ({seats} seats)"
+            else:
+                status_line = f"Active: {tier}"
+            menu.add_command(label=status_line, state="disabled")
+            menu.add_separator()
+            menu.add_command(
+                label=self.lang_manager.get("menu_manage_license", "Manage License..."),
+                command=lambda: self.update_manager.show_pro_dialog(self),
+            )
+            menu.add_command(
+                label=self.lang_manager.get("menu_deactivate_license", "Deactivate License"),
+                command=self._confirm_deactivate_license,
+            )
+        else:
+            menu.add_command(
+                label=self.lang_manager.get("menu_free_status", "Free Plan (Local Offline)"),
+                state="disabled",
+            )
+            menu.add_separator()
+            menu.add_command(
+                label=self.lang_manager.get("menu_upgrade_pro", "Upgrade to Pro / B2B..."),
+                command=lambda: self.update_manager.show_pro_dialog(self),
+            )
+
+        menu.add_separator()
+        menu.add_command(
+            label=self.lang_manager.get("menu_check_updates", "Check for Updates"),
+            command=lambda: self.update_manager.check_for_updates(),
+        )
+        menu.add_command(
+            label=self.lang_manager.get("tab_app_settings", "Settings"),
+            command=self._open_settings_tab,
+        )
+
+        try:
+            x = self.top_profile_frame.winfo_rootx()
+            y = self.top_profile_frame.winfo_rooty() + self.top_profile_frame.winfo_height() + 2
+            menu.tk_popup(x, y)
+        finally:
+            menu.grab_release()
+
+    def _confirm_deactivate_license(self):
+        """Confirm and deactivate the active Pro/B2B license."""
+        if messagebox.askyesno(
+            self.lang_manager.get("menu_deactivate_license", "Deactivate License"),
+            self.lang_manager.get(
+                "confirm_deactivate_license",
+                "Are you sure you want to deactivate your license on this device?",
+            ),
+        ):
+            self.controller.deactivate_pro_features()
+            self.update_manager.update_pro_ui(self)
+            self.add_notification("License", "License deactivated on this device.", level="info")
+
+    def refresh_b2b_badge(self):
+        """Update the GitKraken-style top-right profile/license pill."""
+        if not hasattr(self, "top_right_bar") or self.top_right_bar is None:
+            return
+        has_acct_icon = getattr(self, "_account_icon", None) is not None
+        if self.controller.is_pro_activated:
+            if getattr(self.controller, "is_b2b_license", False):
+                org = getattr(self.controller, "license_org_name", None) or "Enterprise"
+                initials = "".join(w[0].upper() for w in org.split()[:2]) or "B2"
+                if has_acct_icon:
+                    self.top_avatar_lbl.config(image=self._account_icon, text="", bg="#f1f5f9")
+                else:
+                    self.top_avatar_lbl.config(text=initials, bg="#1e293b")
+                self.top_profile_lbl.config(text=f"{org} ▾")
+            elif getattr(self.controller, "is_lifetime_license", False):
+                if has_acct_icon:
+                    self.top_avatar_lbl.config(image=self._account_icon, text="", bg="#f1f5f9")
+                else:
+                    self.top_avatar_lbl.config(text="★", bg="#00b386")
+                self.top_profile_lbl.config(text="Pro Lifetime ▾")
+            else:
+                if has_acct_icon:
+                    self.top_avatar_lbl.config(image=self._account_icon, text="", bg="#f1f5f9")
+                else:
+                    self.top_avatar_lbl.config(text="P", bg="#00b386")
+                self.top_profile_lbl.config(text="Pro Annual ▾")
+        else:
+            if has_acct_icon:
+                self.top_avatar_lbl.config(image=self._account_icon, text="", bg="#f1f5f9")
+            else:
+                self.top_avatar_lbl.config(text="F", bg="#b62020")
+            self.top_profile_lbl.config(text="Free Plan ▾")
+        self.top_right_bar.lift()
 
     def create_tabs(self):
         """Create all application tabs with content"""
@@ -835,39 +1135,77 @@ class SafePDFUI:
     def create_file_tab(self):
         """Create the file selection tab with a compact drop zone and a large preview."""
         main_frame = ttk.Frame(self.file_frame, style="TFrame")
-        main_frame.pack(fill="both", expand=True, padx=20, pady=16)
+        main_frame.pack(fill="both", expand=True, padx=20, pady=12)
+
+        # Pack bottom action bar FIRST so "Load File from Disk" is never pushed off-screen
+        action_frame = ttk.Frame(main_frame, style="TFrame")
+        action_frame.pack(side="bottom", fill="x", pady=(4, 0))
+
+        self.or_label = ttk.Label(action_frame, text=self.lang_manager.get("or_label", "or"), style="TLabel")
+        self.or_label.pack(pady=(0, 4))
+        self.browse_btn = ttk.Button(
+            action_frame,
+            text=self.lang_manager.get("btn_load_file", "Load File from Disk"),
+            command=self.browse_file,
+            style="Accent.TButton",
+        )
+        self.browse_btn.pack(pady=(0, 2))
 
         # Horizontal layout for drop zone and preview
         file_tab_container = tk.Frame(main_frame, bg=CommonElements.TEXT_BG)
-        file_tab_container.pack(fill="both", expand=True)
+        file_tab_container.pack(fill="both", expand=True, pady=(0, 6))
 
         # Right: PDF preview (reserved first so it keeps a generous size)
         preview_frame = tk.Frame(file_tab_container, bg=CommonElements.TEXT_BG, relief=tk.FLAT, bd=0)
-        preview_frame.pack(side="right", fill="y", padx=(16, 0), pady=(0, 12))
+        preview_frame.pack(side="right", fill="y", padx=(16, 0), pady=(0, 4))
+
+        preview_header = tk.Frame(preview_frame, bg=CommonElements.TEXT_BG, bd=0)
+        preview_header.pack(fill="x", pady=(0, 6))
+
         self.preview_label = tk.Label(
-            preview_frame,
+            preview_header,
             text=self.lang_manager.get("preview", "Preview:"),
-            font=(CommonElements.FONT, 11, "bold"),
+            font=(CommonElements.FONT, 10, "bold"),
             bg=CommonElements.TEXT_BG,
             fg=CommonElements.FG_TEXT,
+            anchor="w",
         )
-        self.preview_label.pack(anchor="nw", pady=(0, 6))
+        self.preview_label.pack(side="left", fill="x", expand=True)
+
+        self.preview_zoom_btn = tk.Button(
+            preview_header,
+            text="🔍",
+            command=self._open_preview_zoom,
+            font=(CommonElements.FONT, 10),
+            bg="#e2e8f0",
+            fg="#0f172a",
+            bd=0,
+            padx=7,
+            pady=1,
+            cursor="hand2",
+            relief=tk.FLAT,
+            state="disabled",
+        )
+        self.preview_zoom_btn.pack(side="right")
+
         self.pdf_preview_canvas = tk.Canvas(
             preview_frame,
-            width=340,
-            height=430,
+            width=320,
+            height=320,
             bg=CommonElements.BG_FRAME,
-            bd=1,
-            relief=tk.SOLID,
+            bd=0,
+            relief=tk.FLAT,
             highlightthickness=1,
-            highlightbackground="#acb2bb",
+            highlightbackground="#cbd5e1",
+            cursor="hand2",
         )
         self.pdf_preview_canvas.pack(anchor="n", fill="both", expand=True)
+        self.pdf_preview_canvas.bind("<Button-1>", self._open_preview_zoom)
         self.pdf_preview_image = None
 
         # Left: compact drop zone
         drop_frame = tk.Frame(file_tab_container, bg=CommonElements.TEXT_BG, relief=tk.FLAT, bd=0)
-        drop_frame.pack(side="left", fill="both", expand=True, pady=(0, 12))
+        drop_frame.pack(side="left", fill="both", expand=True, pady=(0, 4))
 
         self.drop_canvas = tk.Canvas(drop_frame, bg=CommonElements.TEXT_BG, highlightthickness=0, relief=tk.FLAT)
         self.drop_canvas.pack(fill="both", expand=True)
@@ -887,17 +1225,6 @@ class SafePDFUI:
         self._draw_dashed_border()
         drop_frame.bind("<Configure>", lambda e: self._draw_dashed_border())
         self.setup_drag_drop()
-
-        # Or label and browse button below
-        self.or_label = ttk.Label(main_frame, text=self.lang_manager.get("or_label", "or"), style="TLabel")
-        self.or_label.pack(pady=4)
-        self.browse_btn = ttk.Button(
-            main_frame,
-            text=self.lang_manager.get("btn_load_file", "Load File from Disk"),
-            command=self.browse_file,
-            style="Accent.TButton",
-        )
-        self.browse_btn.pack(pady=(6, 0))
 
         self.update_file_tab_ui()
 
@@ -938,8 +1265,24 @@ class SafePDFUI:
                 )
 
         if not pdf_path:
+            if hasattr(self, "preview_label") and self.preview_label:
+                self.preview_label.config(text=self.lang_manager.get("preview", "Preview:"))
+            if hasattr(self, "preview_zoom_btn") and self.preview_zoom_btn:
+                self.preview_zoom_btn.config(state="disabled")
             draw_placeholder(self.lang_manager.get("preview_no_file_selected", "No file\nselected"))
             return
+
+        # Show selected filename in the preview header
+        if hasattr(self, "preview_label") and self.preview_label:
+            fname = os.path.basename(str(pdf_path))
+            if len(fname) > 24:
+                fname = fname[:21] + "..."
+            extra = len(getattr(self.controller, "selected_files", [])) - 1
+            suffix = f" (+{extra})" if extra > 0 else ""
+            base_lbl = self.lang_manager.get("preview", "Preview:")
+            self.preview_label.config(text=f"{base_lbl} {fname}{suffix}")
+        if hasattr(self, "preview_zoom_btn") and self.preview_zoom_btn:
+            self.preview_zoom_btn.config(state="normal")
 
         try:
             pdf_path = str(Path(pdf_path))
@@ -988,14 +1331,151 @@ class SafePDFUI:
         except Exception:
             draw_placeholder(self.lang_manager.get("preview_unavailable", "Preview\nUnavailable"))
 
+    def _open_preview_zoom(self, event=None):
+        """Open a magnified preview modal with page navigation and zoom controls."""
+        pdf_path = getattr(self.controller, "selected_file", None)
+        if not pdf_path or not Path(pdf_path).exists():
+            return
+
+        Image, ImageTk = _get_pil()
+        if not Image or not ImageTk:
+            return
+
+        zoom_dlg = tk.Toplevel(self.root)
+        zoom_dlg.title(f"Preview — {os.path.basename(pdf_path)}")
+        zoom_dlg.transient(self.root)
+        zoom_dlg.geometry("760x820")
+        zoom_dlg.configure(bg="#f4f6fb")
+        if hasattr(self, "update_manager") and hasattr(self.update_manager, "_apply_window_icon"):
+            self.update_manager._apply_window_icon(zoom_dlg)
+
+        # Top info & controls bar
+        top_bar = tk.Frame(zoom_dlg, bg="#e5e7eb", padx=12, pady=8)
+        top_bar.pack(fill="x")
+
+        tk.Label(
+            top_bar,
+            text=str(pdf_path),
+            font=(CommonElements.FONT, 9),
+            bg="#e5e7eb",
+            fg="#1f2937",
+            anchor="w",
+        ).pack(side="left", fill="x", expand=True)
+
+        state = {"page": 0, "total": 1, "zoom": 1.4}
+        is_image = Path(pdf_path).suffix.lower() in (".jpg", ".jpeg")
+
+        if not is_image:
+            import pypdfium2 as pdfium
+
+            doc_tmp = pdfium.PdfDocument(str(pdf_path))
+            state["total"] = max(1, len(doc_tmp))
+            doc_tmp.close()
+
+        ctrl_bar = tk.Frame(zoom_dlg, bg="#f4f6fb", padx=12, pady=6)
+        ctrl_bar.pack(fill="x")
+
+        page_lbl = tk.Label(ctrl_bar, text="", font=(CommonElements.FONT, 9, "bold"), bg="#f4f6fb", fg="#111827")
+        zoom_lbl = tk.Label(ctrl_bar, text="", font=(CommonElements.FONT, 9), bg="#f4f6fb", fg="#4b5563")
+
+        # Scrollable canvas
+        canvas_frame = tk.Frame(zoom_dlg, bg="#f4f6fb")
+        canvas_frame.pack(fill="both", expand=True, padx=10, pady=(0, 10))
+
+        vbar = ttk.Scrollbar(canvas_frame, orient="vertical")
+        hbar = ttk.Scrollbar(canvas_frame, orient="horizontal")
+        z_canvas = tk.Canvas(
+            canvas_frame,
+            bg="#e5e7eb",
+            yscrollcommand=vbar.set,
+            xscrollcommand=hbar.set,
+            highlightthickness=1,
+            highlightbackground="#cbd5e1",
+        )
+        vbar.config(command=z_canvas.yview)
+        hbar.config(command=z_canvas.xview)
+        vbar.pack(side="right", fill="y")
+        hbar.pack(side="bottom", fill="x")
+        z_canvas.pack(side="left", fill="both", expand=True)
+
+        def render_zoom():
+            z_canvas.delete("all")
+            if is_image:
+                img = Image.open(str(pdf_path))
+                w, h = img.size
+                img = img.resize((max(1, int(w * state["zoom"])), max(1, int(h * state["zoom"]))), Image.LANCZOS)
+            else:
+                import pypdfium2 as pdfium
+
+                pdf = pdfium.PdfDocument(str(pdf_path))
+                page = pdf[state["page"]]
+                img = page.render(scale=state["zoom"]).to_pil()
+                pdf.close()
+
+            tk_img = ImageTk.PhotoImage(img)
+            z_canvas._zoom_img = tk_img
+            z_canvas.create_image(12, 12, anchor="nw", image=tk_img)
+            z_canvas.config(scrollregion=(0, 0, img.width + 24, img.height + 24))
+            page_lbl.config(text=f"Page {state['page'] + 1} / {state['total']}")
+            zoom_lbl.config(text=f"{int(state['zoom'] * 100)}%")
+
+        def prev_page():
+            if state["page"] > 0:
+                state["page"] -= 1
+                render_zoom()
+
+        def next_page():
+            if state["page"] < state["total"] - 1:
+                state["page"] += 1
+                render_zoom()
+
+        def zoom_in():
+            state["zoom"] = min(4.0, round(state["zoom"] + 0.25, 2))
+            render_zoom()
+
+        def zoom_out():
+            state["zoom"] = max(0.5, round(state["zoom"] - 0.25, 2))
+            render_zoom()
+
+        ttk.Button(ctrl_bar, text="◀", width=3, command=prev_page).pack(side="left")
+        page_lbl.pack(side="left", padx=8)
+        ttk.Button(ctrl_bar, text="▶", width=3, command=next_page).pack(side="left")
+
+        ttk.Button(ctrl_bar, text="🔍+", width=4, command=zoom_in).pack(side="right")
+        zoom_lbl.pack(side="right", padx=8)
+        ttk.Button(ctrl_bar, text="🔍-", width=4, command=zoom_out).pack(side="right")
+
+        render_zoom()
+
     def update_file_tab_ui(self):
-        """Update file tab UI based on selected operation"""
+        """Update file tab UI based on selected operation while preserving compatible loaded files."""
         if not hasattr(self, "drop_label") or not self.drop_label:
             return
 
-        if self.controller.selected_operation == "merge":
+        existing_files = list(getattr(self.controller, "selected_files", []) or [])
+        op = self.controller.selected_operation
+        if existing_files:
+            if op == "jpg_to_pdf":
+                compatible = [f for f in existing_files if f.lower().endswith((".jpg", ".jpeg")) and os.path.exists(f)]
+            else:
+                compatible = [f for f in existing_files if f.lower().endswith(".pdf") and os.path.exists(f)]
+
+            if compatible:
+                self.controller.selected_files = compatible
+                self.controller.selected_file = compatible[0]
+                self.update_file_display()
+                if self.notebook is not None:
+                    can_settings = len(compatible) >= 2 if op == "merge" else True
+                    self.notebook.tab(3, state="normal" if can_settings else "disabled")
+                self.update_navigation_buttons()
+                return
+            else:
+                self.controller.selected_files = []
+                self.controller.selected_file = None
+
+        if op == "merge":
             self.drop_label.config(text=self.lang_manager.get("drop_pdf_files", "📄 Drop PDF Files Here!"))
-        elif self.controller.selected_operation == "jpg_to_pdf":
+        elif op == "jpg_to_pdf":
             self.drop_label.config(
                 text=self.lang_manager.get("drop_jpg_file", "🖼️ Drop JPG File Here\n\nClick to browse")
             )
@@ -1003,6 +1483,7 @@ class SafePDFUI:
             self.drop_label.config(
                 text=self.lang_manager.get("drop_pdf_file", "📄 Drop PDF File Here\n\nClick to browse")
             )
+        self.update_navigation_buttons()
 
     def setup_drag_drop(self):
         """Setup drag and drop with lazy loading"""
@@ -1219,10 +1700,10 @@ class SafePDFUI:
             ),
             (
                 self.lang_manager.get("op_to_ocr", "OCR Scan"),
-                self.lang_manager.get("op_to_ocr_desc", "PRO only - Coming soon"),
+                self.lang_manager.get("op_to_ocr_desc", "Unlimited OCR scan"),
                 self.select_to_ocr,
                 "assets/pdf2ocr.png",
-                False,
+                bool(self.controller.is_pro_activated),
             ),
             (
                 self.lang_manager.get("op_extract", "Extract Info"),
@@ -1231,12 +1712,33 @@ class SafePDFUI:
                 "assets/extract.png",
                 True,
             ),
+            (
+                self.lang_manager.get("op_encrypt", "AES-256 Encrypt"),
+                self.lang_manager.get("op_encrypt_desc", "Password protect PDF"),
+                self.select_encrypt,
+                "assets/repair.png",
+                bool(self.controller.is_pro_activated),
+            ),
+            (
+                self.lang_manager.get("op_watermark", "Watermark"),
+                self.lang_manager.get("op_watermark_desc", "Stamp text on pages"),
+                self.select_watermark,
+                "assets/extract.png",
+                bool(self.controller.is_pro_activated),
+            ),
+            (
+                self.lang_manager.get("op_watch_folder", "Watch Folder"),
+                self.lang_manager.get("op_watch_folder_desc", "Auto-process folders"),
+                self.select_watch_folder,
+                "assets/compress.png",
+                bool(self.controller.is_pro_activated),
+            ),
         ]
 
         self.operation_buttons = []
         self.operation_cards = []
         self.operation_images = []
-        columns = 4 if len(operations) >= 8 else 3
+        columns = 5 if len(operations) >= 12 else (4 if len(operations) >= 8 else 3)
 
         for col in range(columns):
             group_frame.grid_columnconfigure(col, weight=1, uniform="ops")
@@ -1244,7 +1746,7 @@ class SafePDFUI:
         for i, (text, description, command, img_path, is_enabled) in enumerate(operations):
             row = i // columns
             col = i % columns
-            group_frame.grid_rowconfigure(row, weight=1, uniform="ops", minsize=150)
+            group_frame.grid_rowconfigure(row, weight=1, uniform="ops", minsize=132)
 
             tk_img = self._load_operation_image(img_path)
             self.operation_images.append(tk_img)
@@ -1257,10 +1759,10 @@ class SafePDFUI:
                 highlightthickness=1,
                 cursor="hand2" if is_enabled else "arrow",
             )
-            card.grid(row=row, column=col, padx=8, pady=6, sticky="nsew")
+            card.grid(row=row, column=col, padx=6, pady=5, sticky="nsew")
 
             inner = tk.Frame(card, bg=pal["bg_card"])
-            inner.pack(expand=True, fill="both", padx=14, pady=10)
+            inner.pack(expand=True, fill="both", padx=10, pady=8)
 
             widgets = [card, inner]
 
@@ -1275,7 +1777,7 @@ class SafePDFUI:
                 font=(CommonElements.FONT, 11, "bold"),
                 bg=pal["bg_card"],
                 fg=pal["fg_text"],
-                wraplength=170,
+                wraplength=140,
                 justify="center",
             )
             title_label.pack()
@@ -1287,7 +1789,7 @@ class SafePDFUI:
                 font=(CommonElements.FONT, 9),
                 bg=pal["bg_card"],
                 fg=pal["muted_text"],
-                wraplength=170,
+                wraplength=140,
                 justify="center",
             )
             desc_label.is_desc = True
@@ -1319,7 +1821,7 @@ class SafePDFUI:
 
         def on_click(_event=None):
             if not is_enabled:
-                self.show_locked_ocr_message()
+                self.update_manager.show_pro_dialog(self)
                 return
             command()
             self.highlight_selected_operation(index)
@@ -1389,15 +1891,6 @@ class SafePDFUI:
             except Exception:
                 pass
 
-    def show_locked_ocr_message(self):
-        """Inform the user that OCR is not available yet."""
-        title = self.lang_manager.get("ocr_locked_title", "OCR Locked")
-        message = self.lang_manager.get(
-            "ocr_locked_message",
-            "OCR is currently locked. This feature is reserved for Pro and will be available soon.",
-        )
-        messagebox.showinfo(title, message)
-
     def create_settings_tab(self):
         """Create the settings adjustment tab with modern design and PDF preview"""
         main_frame = ttk.Frame(self.settings_frame, style="TFrame")
@@ -1439,10 +1932,10 @@ class SafePDFUI:
             width=260,
             height=360,
             bg=CommonElements.BG_FRAME,
-            bd=1,
-            relief=tk.SOLID,
+            bd=0,
+            relief=tk.FLAT,
             highlightthickness=1,
-            highlightbackground="#acb2bb",
+            highlightbackground="#cbd5e1",
         )
         self.settings_preview_canvas.pack(anchor="n", fill="both", expand=True)
         self.settings_preview_image = None
@@ -1857,6 +2350,9 @@ class SafePDFUI:
                         "to_txt": 8,
                         "to_ocr": 9,
                         "extract_info": 10,
+                        "encrypt": 11,
+                        "watermark": 12,
+                        "watch_folder": 13,
                     }
                     idx = op_to_index.get(getattr(self.controller, "selected_operation", None))
                     if idx is not None:
@@ -2058,7 +2554,7 @@ class SafePDFUI:
             state="disabled",
             style="Secondary.TButton",
         )
-        self.back_btn.pack(side="left", padx=(0, 2))
+        self.back_btn.pack(side="left", padx=(0, 6))
 
         self.next_btn = ttk.Button(
             nav_frame,
@@ -2067,7 +2563,8 @@ class SafePDFUI:
             width=10,
             style="Accent.TButton",
         )
-        self.next_btn.pack(side="left", padx=2)
+        self.next_btn.pack(side="left", padx=(0, 6))
+        self.next_btn.bind("<Button-1>", self._on_next_btn_click)
 
         self.cancel_btn = ttk.Button(
             right_frame,
@@ -2076,7 +2573,7 @@ class SafePDFUI:
             width=10,
             style="Danger.TButton",
         )
-        self.cancel_btn.pack(side="left", padx=(10, 0))
+        self.cancel_btn.pack(side="left", padx=0)
 
         # Initialize previous tab tracker and update button states
         self._previous_tab = 0
@@ -2227,8 +2724,9 @@ class SafePDFUI:
                     except Exception:
                         pass
 
-                    # Enable settings tab
+                    # Enable settings tab and refresh navigation buttons
                     self.notebook.tab(3, state="normal")
+                    self.update_navigation_buttons()
                 else:
                     messagebox.showwarning(self.lang_manager.get("invalid_file", "Invalid File"), message)
                     if hasattr(self, "drop_label") and self.drop_label:
@@ -2284,6 +2782,7 @@ class SafePDFUI:
                     self.notebook.tab(3, state="normal")
                     # Show preview of first file
                     self.show_pdf_preview(file_paths[0])
+                    self.update_navigation_buttons()
                 else:
                     messagebox.showerror(self.lang_manager.get("error", "Error"), message)
         elif self.controller.selected_operation == "jpg_to_pdf":
@@ -2315,6 +2814,7 @@ class SafePDFUI:
                         )
                     self.show_pdf_preview(file_path)
                     self.notebook.tab(3, state="normal")
+                    self.update_navigation_buttons()
                 else:
                     messagebox.showerror(self.lang_manager.get("error", "Error"), message)
         else:
@@ -2346,8 +2846,9 @@ class SafePDFUI:
                         self.show_pdf_info()
                     # Show PDF preview
                     self.show_pdf_preview(file_path)
-                    # Enable settings tab
+                    # Enable settings tab and refresh navigation buttons
                     self.notebook.tab(3, state="normal")
+                    self.update_navigation_buttons()
                 else:
                     messagebox.showerror(self.lang_manager.get("error", "Error"), message)
 
@@ -2559,6 +3060,16 @@ class SafePDFUI:
             ops_ui.create_output_path_selection(
                 False, self.use_default_output, self.output_path_var, self._on_browse_output
             )
+        elif self.controller.selected_operation == "encrypt":
+            ops_ui.create_encrypt_settings(self.encrypt_password_var)
+            ops_ui.create_output_path_selection(
+                False, self.use_default_output, self.output_path_var, self._on_browse_output
+            )
+        elif self.controller.selected_operation == "watermark":
+            ops_ui.create_watermark_settings(self.watermark_text_var, self.watermark_opacity_var)
+            ops_ui.create_output_path_selection(
+                False, self.use_default_output, self.output_path_var, self._on_browse_output
+            )
 
         operation_name = self.controller.selected_operation.replace("_", " ").title()
         self.settings_label.config(text=f"Settings for {operation_name}")
@@ -2648,6 +3159,10 @@ class SafePDFUI:
             return f"{base_name}_ocr{extension}"
         if operation == "extract_info":
             return f"{base_name}_info.txt"
+        if operation == "encrypt":
+            return f"{base_name}_encrypted.pdf"
+        if operation == "watermark":
+            return f"{base_name}_watermarked.pdf"
         return f"{base_name}_{operation}.pdf"
 
     def _get_output_filetypes(self):
@@ -2722,6 +3237,8 @@ class SafePDFUI:
 
         if not can_proceed:
             messagebox.showwarning(self.lang_manager.get("warning", "Warning"), message)
+            if self.controller.is_batch_restricted():
+                self.update_manager.show_pro_dialog(self)
 
         return can_proceed
 
@@ -2764,26 +3281,113 @@ class SafePDFUI:
         else:
             # Show back button if it's not already visible
             if not self.back_btn.winfo_ismapped():
-                self.back_btn.pack(side="left", padx=(0, 2), before=self.next_btn)
+                self.back_btn.pack(side="left", padx=(0, 6), before=self.next_btn)
             self.back_btn.config(state="normal")
 
         # If on settings tab, change Next to Execute
         if current_tab == 3:
-            self.next_btn.config(text=self.lang_manager.get("nav_execute", "Execute"), state="normal")
+            self.next_btn.config(
+                text=self.lang_manager.get("nav_execute", "Execute"), state="normal", style="Accent.TButton"
+            )
         # If on results tab with successful output, change to "Open Output"
         elif current_tab == 4 and self.controller.current_output:
-            self.next_btn.config(text=self.lang_manager.get("nav_open_output", "📂 Open"), state="normal")
+            self.next_btn.config(
+                text=self.lang_manager.get("nav_open_output", "📂 Open"), state="normal", style="Accent.TButton"
+            )
         elif current_tab == 0:
-            self.next_btn.config(text=self.lang_manager.get("nav_next", "Next →"), state="normal")
+            self.next_btn.config(
+                text=self.lang_manager.get("nav_next", "Next →"), state="normal", style="Accent.TButton"
+            )
         elif current_tab == 1:
             if self.controller.selected_operation:
-                self.next_btn.config(text=self.lang_manager.get("nav_next", "Next →"), state="normal")
+                self.next_btn.config(
+                    text=self.lang_manager.get("nav_next", "Next →"), state="normal", style="Accent.TButton"
+                )
             else:
-                self.next_btn.config(text=self.lang_manager.get("nav_next", "Next →"), state="disabled")
+                self.next_btn.config(
+                    text=self.lang_manager.get("nav_next", "Next →"), state="disabled", style="DisabledAccent.TButton"
+                )
         elif current_tab == 2:
-            self.next_btn.config(text=self.lang_manager.get("nav_next", "Next →"), state="normal")
+            has_file = bool(self.controller.selected_file)
+            if self.controller.selected_operation == "merge":
+                has_file = len(getattr(self.controller, "selected_files", [])) >= 2
+            if has_file:
+                self.next_btn.config(
+                    text=self.lang_manager.get("nav_next", "Next →"), state="normal", style="Accent.TButton"
+                )
+            else:
+                self.next_btn.config(
+                    text=self.lang_manager.get("nav_next", "Next →"), state="disabled", style="DisabledAccent.TButton"
+                )
         else:
-            self.next_btn.config(state="disabled")
+            self.next_btn.config(state="disabled", style="DisabledAccent.TButton")
+
+    def _on_next_btn_click(self, event=None):
+        """Show an explanatory balloon if the user clicks Next while it is disabled."""
+        try:
+            if "disabled" not in self.next_btn.state():
+                return
+        except Exception:
+            return
+
+        current_tab = self.controller.current_tab
+        if current_tab == 1 and not self.controller.selected_operation:
+            msg = self.lang_manager.get("balloon_select_op", "Please select a PDF operation first.")
+        elif current_tab == 2:
+            if self.controller.selected_operation == "merge" and len(getattr(self.controller, "selected_files", [])) < 2:
+                msg = self.lang_manager.get("balloon_select_merge", "Please select at least 2 PDF files to merge.")
+            else:
+                msg = self.lang_manager.get("balloon_select_file", "Please select a file first.")
+        else:
+            msg = self.lang_manager.get("balloon_cannot_proceed", "Cannot proceed from this step.")
+
+        self._show_next_disabled_balloon(msg)
+
+    def _show_next_disabled_balloon(self, message: str):
+        """Display a temporary speech-balloon tooltip above the Next button."""
+        existing = getattr(self, "_next_balloon", None)
+        if existing is not None:
+            try:
+                existing.destroy()
+            except Exception:
+                pass
+
+        balloon = tk.Toplevel(self.root)
+        balloon.wm_overrideredirect(True)
+        balloon.attributes("-topmost", True)
+        self._next_balloon = balloon
+
+        frame = tk.Frame(
+            balloon,
+            bg="#1e293b",
+            highlightbackground="#475569",
+            highlightthickness=1,
+            padx=10,
+            pady=6,
+        )
+        frame.pack()
+        tk.Label(
+            frame,
+            text=f"ℹ  {message}",
+            font=(CommonElements.FONT, 9),
+            bg="#1e293b",
+            fg="#f8fafc",
+        ).pack()
+
+        balloon.update_idletasks()
+        bx = self.next_btn.winfo_rootx() + (self.next_btn.winfo_width() // 2) - (balloon.winfo_width() // 2)
+        by = self.next_btn.winfo_rooty() - balloon.winfo_height() - 8
+        balloon.geometry(f"+{max(0, bx)}+{max(0, by)}")
+
+        def _close():
+            try:
+                if self._next_balloon is balloon:
+                    balloon.destroy()
+                    self._next_balloon = None
+            except Exception:
+                pass
+
+        self.root.after(2600, _close)
 
     def start_new_operation(self):
         """Reset for a new operation"""
@@ -2898,6 +3502,11 @@ class SafePDFUI:
             settings["merge_order"] = self.merge_order_var.get()  # 'end' or 'beginning'
         elif self.controller.selected_operation == "to_ocr":
             settings["ocr_output_format"] = self.ocr_output_format_var.get()
+        elif self.controller.selected_operation == "encrypt":
+            settings["encrypt_password"] = self.encrypt_password_var.get()
+        elif self.controller.selected_operation == "watermark":
+            settings["watermark_text"] = self.watermark_text_var.get()
+            settings["watermark_opacity"] = self.watermark_opacity_var.get()
 
         self.controller.set_operation_settings(settings)
 
@@ -2959,11 +3568,15 @@ class SafePDFUI:
         self.update_navigation_buttons()
 
         if success:
+            op_name = (self.controller.selected_operation or "operation").replace("_", " ").title()
+            self.add_notification(f"{op_name} Completed", message, level="success")
             messagebox.showinfo(
                 self.lang_manager.get("success", "Success"),
                 f"{self.lang_manager.get('operation_completed', 'Operation completed successfully!')}\n{message}",
             )
         else:
+            op_name = (self.controller.selected_operation or "operation").replace("_", " ").title()
+            self.add_notification(f"{op_name} Failed", message, level="error")
             messagebox.showerror(
                 self.lang_manager.get("error", "Error"),
                 f"{self.lang_manager.get('operation_failed', 'Operation failed!')}\n{message}",
@@ -2997,7 +3610,7 @@ class SafePDFUI:
                 # Require at least 2 files to be selected
                 if len(self.controller.selected_files) < 2:
                     enabled = False
-            
+
             # If results tab and output exists, Next becomes Open - leave it enabled
             if self.controller.current_tab == 4 and self.controller.current_output:
                 enabled = True
@@ -3306,7 +3919,67 @@ class SafePDFUI:
             self.notebook.select(2)
 
     def select_to_ocr(self):
-        self.show_locked_ocr_message()
+        if not self.controller.is_pro_activated:
+            self.update_manager.show_pro_dialog(self)
+            return
+        self.controller.select_operation("to_ocr")
+        self.highlight_selected_operation(9)
+        self.update_settings_for_operation()
+        self.update_file_tab_ui()
+        if self.notebook is not None:
+            self.notebook.tab(2, state="normal")
+            self.notebook.select(2)
+
+    def select_encrypt(self):
+        if not self.controller.is_pro_activated:
+            self.update_manager.show_pro_dialog(self)
+            return
+        self.controller.select_operation("encrypt")
+        self.highlight_selected_operation(11)
+        self.update_settings_for_operation()
+        self.update_file_tab_ui()
+        if self.notebook is not None:
+            self.notebook.tab(2, state="normal")
+            self.notebook.select(2)
+
+    def select_watermark(self):
+        if not self.controller.is_pro_activated:
+            self.update_manager.show_pro_dialog(self)
+            return
+        self.controller.select_operation("watermark")
+        self.highlight_selected_operation(12)
+        self.update_settings_for_operation()
+        self.update_file_tab_ui()
+        if self.notebook is not None:
+            self.notebook.tab(2, state="normal")
+            self.notebook.select(2)
+
+    def select_watch_folder(self):
+        if not self.controller.is_pro_activated:
+            self.update_manager.show_pro_dialog(self)
+            return
+        if self.controller.watch_service and self.controller.watch_service.is_running():
+            if messagebox.askyesno(
+                self.lang_manager.get("op_watch_folder", "Watch Folder"),
+                self.lang_manager.get("watch_folder_stop_prompt", "Watch Folder is active. Stop monitoring?"),
+            ):
+                self.controller.stop_watch_folder()
+                messagebox.showinfo(
+                    self.lang_manager.get("op_watch_folder", "Watch Folder"),
+                    self.lang_manager.get("watch_folder_stopped", "Watch Folder stopped."),
+                )
+            return
+
+        folder_path = filedialog.askdirectory(
+            title=self.lang_manager.get("watch_folder_select", "Select Folder to Monitor")
+        )
+        if not folder_path:
+            return
+        ok, msg = self.controller.start_watch_folder(folder_path)
+        if ok:
+            messagebox.showinfo(self.lang_manager.get("op_watch_folder", "Watch Folder"), msg)
+        else:
+            messagebox.showerror(self.lang_manager.get("error_generic", "Error"), msg)
 
     def select_extract_info(self):
         self.controller.select_operation("extract_info")

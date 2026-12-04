@@ -45,3 +45,23 @@ class CommonElements:
     # Default Language
     DEFAULT_LANGUAGE = "en"
     SELECTED_LANGUAGE: ClassVar[str] = "en"
+
+    @staticmethod
+    def apply_window_icon(window):
+        """Apply the SafePDF application icon to a Tk/Toplevel window."""
+        try:
+            import sys
+            import tkinter as tk
+            from pathlib import Path
+
+            base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+            ico_path = base / "assets" / "icon.ico"
+            png_path = base / "assets" / "icon.png"
+            if sys.platform == "win32" and ico_path.exists():
+                window.iconbitmap(str(ico_path))
+            elif png_path.exists():
+                img = tk.PhotoImage(file=str(png_path))
+                window._popup_icon_img = img
+                window.wm_iconphoto(False, img)
+        except Exception:
+            pass

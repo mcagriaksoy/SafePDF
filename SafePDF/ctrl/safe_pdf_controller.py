@@ -13,13 +13,11 @@ from os import makedirs
 from os import path as os_path
 from threading import Thread
 
+from SafePDF.licensing.license_manager import LicenseManager
 from SafePDF.logger.logging_config import get_logger
-try:
-    from SafePDF.safepdf_pro.license_manager import LicenseManager
-except ImportError:
-    LicenseManager = None
 from SafePDF.ops.pdf_operations import PDFOperations
 from SafePDF.ops.updates import SafePDFUpdates
+from SafePDF.ops.watch_folder import WatchFolderService
 
 
 class SafePDFController:
@@ -41,6 +39,12 @@ class SafePDFController:
         self.is_pro_activated = False
         self.activation_key = None
         self.pro_expiry_date = None
+        self.license_tier = None
+        self.license_org_name = None
+        self.license_seats = 1
+        self.is_lifetime_license = False
+        self.is_b2b_license = False
+        self.license_data = None
 
         # Module logger (needed for _load_pro_status)
         self.logger = get_logger("SafePDF.Controller")
@@ -71,6 +75,8 @@ class SafePDFController:
         except Exception as e:
             self.logger.error(f"Failed to initialize update subsystem: {e}", exc_info=True)
             self.updates = None
+
+        self.watch_service = None
 
         # Callbacks for UI updates
         self.progress_callback = progress_callback
@@ -132,6 +138,9 @@ class SafePDFController:
             "to_txt",
             "to_ocr",
             "extract_info",
+            "encrypt",
+            "watermark",
+            "watch_folder",
         ]
         if operation in valid_operations:
             self.selected_operation = operation
@@ -152,8 +161,19 @@ class SafePDFController:
                 return False, "Please select a file first!"
             if self.selected_operation == "merge" and len(self.selected_files) < 2:
                 return False, "Merge requires at least two files. Please select more files."
+            if self.is_batch_restricted():
+                return False, "Batch processing (multiple files) requires SafePDF Pro or B2B."
 
         return True, ""
+
+    def is_batch_restricted(self) -> bool:
+        """Return True if current file selection is a batch operation blocked in Free mode."""
+        if self.is_pro_activated:
+            return False
+        count = len(self.selected_files)
+        if self.selected_operation == "merge":
+            return count > 2
+        return count >= 2
 
     def prepare_output_paths(self, custom_output_path=None, use_default=True):
         """Optimized output path preparation"""
@@ -174,6 +194,8 @@ class SafePDFController:
             "extract_info",
             "merge",
             "jpg_to_pdf",
+            "encrypt",
+            "watermark",
         ]:
             base_name = os_path.splitext(self.selected_file)[0]
             if self.selected_operation == "to_word":
@@ -190,6 +212,10 @@ class SafePDFController:
                 return f"{base_name}_merged.pdf", None
             elif self.selected_operation == "jpg_to_pdf":
                 return f"{base_name}.pdf", None
+            elif self.selected_operation == "encrypt":
+                return f"{base_name}_encrypted.pdf", None
+            elif self.selected_operation == "watermark":
+                return f"{base_name}_watermarked.pdf", None
             else:
                 return f"{base_name}_{self.selected_operation}.pdf", None
         else:
@@ -315,6 +341,21 @@ class SafePDFController:
                 )
                 success, message = self.pdf_ops.extract_hidden_info(self.selected_file, output_path)
 
+            elif self.selected_operation == "encrypt":
+                if not self.is_pro_feature_enabled("encrypt"):
+                    success, message = False, "AES-256 Encryption requires SafePDF Pro or B2B."
+                else:
+                    password = self.operation_settings.get("encrypt_password", "")
+                    success, message = self.pdf_ops.encrypt_pdf(self.selected_file, output_path, password)
+
+            elif self.selected_operation == "watermark":
+                if not self.is_pro_feature_enabled("watermark"):
+                    success, message = False, "PDF Watermark requires SafePDF Pro or B2B."
+                else:
+                    wm_text = self.operation_settings.get("watermark_text", "CONFIDENTIAL")
+                    opacity = float(self.operation_settings.get("watermark_opacity", 0.25))
+                    success, message = self.pdf_ops.watermark_pdf(self.selected_file, output_path, wm_text, opacity)
+
             # Store current output location
             self.current_output = output_path or output_dir if success else None
 
@@ -351,47 +392,73 @@ class SafePDFController:
         # Force-clear running flag as last resort
         self.operation_running = False
 
-    def activate_pro_features(self, license_file_path):
-        """Activate pro features by verifying and copying the license file"""
+    def _apply_verified_license(self, license_data, source_path=None):
+        """Populate controller state from verified license payload."""
+        expires_at = license_data.get("expires_at") or license_data.get("expires")
+        if expires_at is None:
+            expiry_date = None
+        else:
+            try:
+                expiry_date = datetime.strptime(expires_at, "%Y-%m-%d")
+            except ValueError:
+                expiry_date = datetime.now() + timedelta(days=365)
+
+        self.is_pro_activated = True
+        self.activation_key = source_path
+        self.pro_expiry_date = expiry_date
+        self.license_tier = license_data.get("tier")
+        self.license_org_name = license_data.get("org_name")
+        self.license_seats = license_data.get("seats", 1)
+        self.is_lifetime_license = bool(license_data.get("is_lifetime", expiry_date is None))
+        self.is_b2b_license = bool(license_data.get("is_b2b", False))
+        self.license_data = license_data
+
+    def _reset_license_state(self):
+        """Reset all Pro/B2B license state to FREE mode."""
+        self.is_pro_activated = False
+        self.activation_key = None
+        self.pro_expiry_date = None
+        self.license_tier = None
+        self.license_org_name = None
+        self.license_seats = 1
+        self.is_lifetime_license = False
+        self.is_b2b_license = False
+        self.license_data = None
+
+    def activate_pro_features(self, license_file_or_key):
+        """Activate Pro/B2B features from a license file path or raw license key string."""
         if self.license_manager is None:
             return False, "Pro licensing module is not available in this build."
         try:
-            if not os_path.exists(license_file_path):
-                return False, "License file not found."
+            if not license_file_or_key or not str(license_file_or_key).strip():
+                return False, "Please provide a license file or key."
 
-            # Verify the license file using license manager
-            success, message, license_data = self.license_manager.verify_license(license_file_path)
+            raw_input = str(license_file_or_key).strip()
+            is_file = os_path.isfile(raw_input)
 
+            success, message, license_data = self.license_manager.verify_license(raw_input)
             if not success:
                 self.logger.warning(f"License verification failed: {message}")
                 return False, f"License verification failed: {message}"
 
-            # Setup config directory
-            config_dir = os_path.join(os_path.expanduser("~"), ".safepdf")
+            config_dir = self.license_manager.get_user_config_dir()
             makedirs(config_dir, exist_ok=True)
+            dest_license_path = os_path.join(config_dir, "license.key")
 
-            # Copy verified license file to config directory
-            license_filename = os_path.basename(license_file_path)
-            dest_license_path = os_path.join(config_dir, license_filename)
+            if is_file:
+                if os_path.abspath(raw_input) != os_path.abspath(dest_license_path):
+                    shutil.copy2(raw_input, dest_license_path)
+            else:
+                with open(dest_license_path, "w", encoding="utf-8") as f:
+                    f.write(raw_input)
 
-            self.logger.debug(f"Copying verified license from {license_file_path} to {dest_license_path}")
-            shutil.copy2(license_file_path, dest_license_path)
-
-            # Verify the copy was successful
             if not os_path.exists(dest_license_path):
-                self.logger.error(f"License file copy failed: {dest_license_path} does not exist")
-                return False, "Failed to copy license file to config directory."
+                return False, "Failed to save license to config directory."
 
-            # Extract expiry date from license data
-            try:
-                expiry_date = datetime.strptime(license_data["expires"], "%Y-%m-%d")
-            except (ValueError, KeyError):
-                expiry_date = datetime.now() + timedelta(days=365)  # Fallback to 1 year
-
-            self.is_pro_activated = True
-            self.activation_key = dest_license_path
-            self.pro_expiry_date = expiry_date
-            self.logger.info(f"✓ Pro features activated successfully: {dest_license_path}")
+            self._apply_verified_license(license_data, dest_license_path)
+            self.logger.info(
+                f"✓ License activated ({self.license_tier}, org={self.license_org_name}): {dest_license_path}"
+            )
             return True, "Pro features activated successfully!"
 
         except Exception as e:
@@ -399,23 +466,46 @@ class SafePDFController:
             return False, f"Activation failed: {str(e)}"
 
     def deactivate_pro_features(self):
-        """Deactivate pro features by deleting the license file"""
+        """Deactivate pro features by deleting the user license file."""
         try:
-            # Delete license file from config directory
             if self.activation_key and os_path.exists(self.activation_key):
                 os.remove(self.activation_key)
                 self.logger.info(f"License file deleted: {self.activation_key}")
         except Exception as e:
             self.logger.error(f"Error deleting license file: {e}")
 
-        self.is_pro_activated = False
-        self.activation_key = None
-        self.pro_expiry_date = None
+        self._reset_license_state()
         self.logger.info("Pro features deactivated")
 
     def is_pro_feature_enabled(self, feature_name=None):
-        """Check if pro features are enabled, optionally for a specific feature"""
-        return self.is_pro_activated
+        """Check if Pro/B2B features are enabled, optionally for a specific feature."""
+        if not self.is_pro_activated:
+            return False
+        if feature_name == "b2b_deployment":
+            return self.is_b2b_license
+        return True
+
+    def start_watch_folder(self, folder_path: str, quality: str = "medium"):
+        """Start background Watch Folder service (Pro/B2B only)."""
+        if not self.is_pro_feature_enabled("watch_folder"):
+            return False, "Watch Folder requires SafePDF Pro or B2B."
+        self.stop_watch_folder()
+        service = WatchFolderService(
+            pdf_ops=self.pdf_ops,
+            folder_path=folder_path,
+            quality=quality,
+            status_callback=self._emit_status,
+        )
+        if not service.start():
+            return False, f"Invalid folder path: {folder_path}"
+        self.watch_service = service
+        return True, f"Watching folder: {folder_path}"
+
+    def stop_watch_folder(self):
+        """Stop any running Watch Folder service."""
+        if self.watch_service is not None:
+            self.watch_service.stop()
+            self.watch_service = None
 
     def check_for_updates(self):
         """Check for available updates from GitHub Releases"""
@@ -481,83 +571,42 @@ class SafePDFController:
         }
 
     def _load_pro_status(self):
-        """Load and verify pro activation status on startup"""
+        """Load and verify Pro/B2B license on startup (user dir + system-wide silent activation)."""
         if self.license_manager is None:
-            self.logger.info("[STARTUP] Running in FREE mode (no Pro module)")
-            self.is_pro_activated = False
-            self.activation_key = None
-            self.pro_expiry_date = None
+            self.logger.info("[STARTUP] Running in FREE mode (no licensing module)")
+            self._reset_license_state()
             return
         try:
-            config_dir = os_path.join(os_path.expanduser("~"), ".safepdf")
-            makedirs(config_dir, exist_ok=True)
+            search_paths = self.license_manager.get_license_search_paths()
+            existing_files = [p for p in search_paths if os_path.isfile(p)]
 
-            self.logger.info(f"[STARTUP] Checking for license files in: {config_dir}")
-
-            # Look for license files (.lic extension only)
-            license_files = []
-
-            if os_path.exists(config_dir):
-                for filename in os.listdir(config_dir):
-                    _, ext = os_path.splitext(filename)
-                    if ext.lower() == ".lic":
-                        license_files.append(os_path.join(config_dir, filename))
-
-            if license_files:
-                self.logger.info(f"[STARTUP] Found {len(license_files)} license file(s)")
-
-                # Verify each license file found
-                for idx, license_file_path in enumerate(license_files, 1):
-                    self.logger.info(
-                        f"[STARTUP] Verifying license {idx}/{len(license_files)}: {os_path.basename(license_file_path)}"
-                    )
-
-                    # Verify the license file using license manager
+            if existing_files:
+                self.logger.info(f"[STARTUP] Checking {len(existing_files)} license candidate(s)")
+                for license_file_path in existing_files:
                     success, message, license_data = self.license_manager.verify_license(license_file_path)
-
-                    if success:
-                        # Extract expiry date from verified license
-                        try:
-                            expiry_date = datetime.strptime(license_data["expires"], "%Y-%m-%d")
-                            remaining_days = (expiry_date - datetime.now()).days
-                        except (ValueError, KeyError):
-                            expiry_date = datetime.now() + timedelta(days=365)
-                            remaining_days = 365
-
-                        self.is_pro_activated = True
-                        self.activation_key = license_file_path
-                        self.pro_expiry_date = expiry_date
-                        self.logger.info("[STARTUP] ✓ License verified successfully!")
-                        self.logger.info(f"[STARTUP] ✓ User: {license_data.get('user', 'N/A')}")
-                        self.logger.info(f"[STARTUP] ✓ Type: {license_data.get('type', 'N/A')}")
-                        self.logger.info(f"[STARTUP] ✓ Expires: {license_data.get('expires', 'N/A')}")
-                        self.logger.info(f"[STARTUP] ✓ Remaining: {remaining_days} days")
-                        self.logger.info("[STARTUP] ✓ Pro features ACTIVATED")
+                    if success and license_data:
+                        self._apply_verified_license(license_data, license_file_path)
+                        self.logger.info(
+                            f"[STARTUP] License verified ({self.license_tier}, "
+                            f"org={self.license_org_name or 'N/A'}, seats={self.license_seats})"
+                        )
                         return
                     else:
-                        self.logger.warning(f"[STARTUP] ✗ License verification failed: {message}")
-                        self.logger.warning(f"[STARTUP]   License file: {license_file_path}")
+                        self.logger.warning(f"[STARTUP] License invalid ({license_file_path}): {message}")
             else:
-                self.logger.info(f"[STARTUP] No license files found in {config_dir}")
+                self.logger.info("[STARTUP] No license files found in user or system directories")
 
-            # No valid license file found - reset pro status
-            self.logger.info("[STARTUP] Running in FREE mode")
-            self.is_pro_activated = False
-            self.activation_key = None
-            self.pro_expiry_date = None
+            self._reset_license_state()
 
         except Exception as e:
             self.logger.error(f"[STARTUP] Error loading pro status: {e}", exc_info=True)
-            # Reset to defaults on error
-            self.is_pro_activated = False
-            self.pro_expiry_date = None
-            self.activation_key = None
-            self.logger.info("[STARTUP] Running in FREE mode (error occurred)")
+            self._reset_license_state()
 
     def get_pro_remaining_days(self):
-        """Get remaining days for pro license"""
-        if not self.is_pro_activated or not self.pro_expiry_date:
+        """Get remaining days for expiring license, or None for lifetime licenses."""
+        if not self.is_pro_activated:
             return 0
-
+        if self.is_lifetime_license or self.pro_expiry_date is None:
+            return None
         remaining = self.pro_expiry_date - datetime.now()
         return max(0, remaining.days)
