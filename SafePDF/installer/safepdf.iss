@@ -63,3 +63,24 @@ Name: "{autodesktop}\SafePDF"; Filename: "{app}\SafePDF.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\SafePDF.exe"; Description: "{cm:LaunchProgram,SafePDF}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  LicenseKey: String;
+  TargetDir: String;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    LicenseKey := ExpandConstant('{param:LICENSEKEY|}');
+    if LicenseKey <> '' then
+    begin
+      TargetDir := ExpandConstant('{commonappdata}\SafePDF');
+      ForceDirectories(TargetDir);
+      if FileExists(LicenseKey) then
+        FileCopy(LicenseKey, TargetDir + '\license.key', False)
+      else
+        SaveStringToFile(TargetDir + '\license.key', LicenseKey, False);
+    end;
+  end;
+end;

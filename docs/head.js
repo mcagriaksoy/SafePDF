@@ -104,6 +104,16 @@ function createCommonHead(pageConfig = {}) {
   // Insert into head
   document.head.insertAdjacentHTML('beforeend', headContent);
 
+  // Load Cookiebot CMP across all pages unless already present
+  if (!document.getElementById('Cookiebot')) {
+    const cb = document.createElement('script');
+    cb.id = 'Cookiebot';
+    cb.src = 'https://consent.cookiebot.com/uc.js';
+    cb.setAttribute('data-cbid', 'cf2f0abf-8e12-4582-8ebd-b84ff5f1b35b');
+    cb.type = 'text/javascript';
+    document.head.appendChild(cb);
+  }
+
 }
 
 function loadDeferredFonts() {

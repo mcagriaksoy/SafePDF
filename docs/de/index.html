@@ -74,9 +74,6 @@
     <header class="hero" id="hero">
         <div class="container hero-inner">
             <div class="hero-text">
-                <div class="hero-pill">
-                    <span class="hero-pill-icon" aria-hidden="true"></span> 100% offline - Ihre Dateien verlassen Ihr Gerät nie
-                </div>
                 <h1>Alle PDF-Werkzeuge, die Sie brauchen - ohne eine einzige Datei hochzuladen.</h1>
                 <p class="lead">SafePDF ist eine kostenlose Open-Source-Desktop-App für Windows, macOS und Linux. PDFs
                     zusammenfügen, teilen, komprimieren, konvertieren, drehen und reparieren - direkt auf Ihrem Rechner.
@@ -227,9 +224,9 @@
                                 <line x1="12" y1="19" x2="20" y2="19" />
                             </svg>
                         </div>
-                        <h3 class="feature-title">OCR & Stapel</h3>
+                        <h3 class="feature-title">Sicherheit, OCR &amp; Automatisierung</h3>
                     </div>
-                    <p class="feature-desc">Bild-PDFs per OCR scannen und Wiederholungen per Kommandozeile automatisieren.</p>
+                    <p class="feature-desc">AES-256-Verschlüsselung, Wasserzeichen, lokales OCR, Stapelverarbeitung und Ordnerüberwachung.</p>
                 </div>
             </div>
         </section>
@@ -396,39 +393,62 @@
     </main>
 
     <section class="buy-pro container" id="buy-pro">
-        <h2>Kostenlos nutzbar. Pro, wenn Sie mehr brauchen.</h2>
-        <p class="lead">Die Kern-App ist kostenlos und Open Source. Pro ist eine Jahreslizenz für intensive Arbeitsabläufe.</p>
+        <h2>Kostenlos für den Alltag. Pro &amp; B2B für Teams.</h2>
+        <p class="lead">Einzeldatei-Werkzeuge sind kostenlos und Open Source. Pro &amp; B2B erweitern SafePDF um Stapelverarbeitung, AES-256-Schutz und Watch Folder — 100 % offline per Ed25519 verifiziert.</p>
 
-        <div class="plans-grid two">
+        <div class="plans-grid four">
             <article class="plan-card">
                 <h3>Free</h3>
                 <p class="price"><span class="price-new">0 €</span> <span class="period">für immer</span></p>
                 <ul>
-                    <li>Zusammenfügen, teilen, komprimieren, drehen, reparieren</li>
-                    <li>Konvertieren zu Word, Excel, PPTX, JPG, PNG und Text</li>
-                    <li>Metadaten-Bearbeitung und OCR</li>
+                    <li>Komprimieren, teilen, drehen, reparieren</li>
+                    <li>Bis zu 2 PDF-Dateien zusammenfügen</li>
+                    <li>Konvertieren in Word, Excel, PPTX, JPG, PNG &amp; Text</li>
                     <li>Windows, macOS und Linux</li>
                 </ul>
                 <a class="btn primary buy-btn" href="../downloads.html">Kostenlos herunterladen</a>
             </article>
 
-            <article class="plan-card recommended">
-                <h3>Pro</h3>
-                <p class="price"><span class="price-new">12 €</span> <span class="period">/ Jahr</span></p>
+            <article class="plan-card">
+                <h3>Pro Jährlich</h3>
+                <p class="price"><span class="price-new">7 €</span> <span class="period">/ Jahr</span></p>
                 <ul>
-                    <li>Alles aus Free</li>
-                    <li>Stapelverarbeitung für viele Dateien auf einmal</li>
-                    <li>Ultra-Qualität und verlustfreie Kompression</li>
-                    <li>Prioritäts-Support und signierte Updates</li>
+                    <li>Stapelverarbeitung (2+ Dateien gleichzeitig)</li>
+                    <li>Unbegrenztes OCR &amp; Ultra-Komprimierung</li>
+                    <li>AES-256-Verschlüsselung &amp; Wasserzeichen</li>
+                    <li>Automatische Ordnerüberwachung (Watch Folder)</li>
                 </ul>
-                <a class="btn primary buy-btn" href="https://safepdf.gumroad.com/l/cozefx" target="_blank" rel="noopener">Pro für ein Jahr</a>
+                <a class="btn primary buy-btn" href="https://safepdf.gumroad.com/l/annual" target="_blank" rel="noopener">Pro Jährlich wählen</a>
+            </article>
+
+            <article class="plan-card recommended">
+                <span class="plan-badge">Beliebteste</span>
+                <h3>Pro Lifetime</h3>
+                <p class="price"><span class="price-new">14 €</span> <span class="period">einmalig</span></p>
+                <ul>
+                    <li>Alles aus Pro Jährlich, zeitlich unbegrenzt</li>
+                    <li>100 % Offline-Ed25519-Lizenzschlüssel</li>
+                    <li>Keine Telemetrie, keine Server-Abfragen</li>
+                    <li>Kostenlose Versionsupdates inklusive</li>
+                </ul>
+                <a class="btn primary buy-btn" href="https://safepdf.gumroad.com/l/lifetime" target="_blank" rel="noopener">Pro Lifetime sichern</a>
+            </article>
+
+            <article class="plan-card">
+                <span class="plan-badge b2b">B2B Team</span>
+                <h3>B2B Büro</h3>
+                <p class="price"><span class="price-new">ab 29 €</span> <span class="period">Teampakete</span></p>
+                <ul>
+                    <li>Mehrplatzlizenzen (5+ / Unbegrenzt)</li>
+                    <li>Firmen-Badge in der App-Kopfzeile</li>
+                    <li>Silent IT-Deployment (<code>ProgramData</code> / <code>/etc/safepdf</code>)</li>
+                    <li>CLI (<code>--activate-key</code>) &amp; Installer-Parameter</li>
+                </ul>
+                <a class="btn primary buy-btn" href="../contact.html">B2B-Lizenz anfragen</a>
             </article>
         </div>
 
-        <p class="buy-note">Kürzere Laufzeit gefällig?
-            <a href="https://safepdf.gumroad.com/l/safepdf" target="_blank" rel="noopener">30 Tage</a> oder
-            <a href="../contact.html">90 Tage</a>. Zahlungen über Gumroad; es werden niemals Dateien auf unsere Server
-            hochgeladen.</p>
+        <p class="buy-note">Alle Lizenzen sind kryptografisch signiert (Ed25519) und werden 100 % offline auf Ihrem Gerät geprüft — ohne Internetverbindung oder Konto. Individuelles Angebot gewünscht? <a href="../contact.html">Kontaktieren Sie uns</a>.</p>
     </section>
 
     <footer class="site-footer" id="contact"></footer>

@@ -163,6 +163,7 @@ class SettingsUI:
             dlg.transient(self.root)
             dlg.grab_set()
             dlg.resizable(False, False)
+            CommonElements.apply_window_icon(dlg)
             dlg.geometry("400x320")
             x = self.root.winfo_x() + (self.root.winfo_width() // 2) - (400 // 2)
             y = self.root.winfo_y() + (self.root.winfo_height() // 2) - (320 // 2)
@@ -252,6 +253,7 @@ class SettingsUI:
             log_dlg.title(log_title)
             log_dlg.geometry("700x500")
             log_dlg.transient(self.root)
+            CommonElements.apply_window_icon(log_dlg)
             x = self.root.winfo_x() + (self.root.winfo_width() // 2) - 350
             y = self.root.winfo_y() + (self.root.winfo_height() // 2) - 250
             log_dlg.geometry(f"+{x}+{y}")

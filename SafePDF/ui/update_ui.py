@@ -3,7 +3,6 @@ Update UI Components - Handles update-related dialogs and interactions
 """
 
 import logging
-import os
 import sys
 import tkinter as tk
 from datetime import datetime
@@ -21,6 +20,21 @@ class UpdateUI:
         self.controller = controller
         self.font = font
         self.language_manager = language_manager
+
+    def _apply_window_icon(self, window):
+        """Apply the SafePDF application icon to a popup Toplevel window."""
+        try:
+            base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+            ico_path = base / "assets" / "icon.ico"
+            png_path = base / "assets" / "icon.png"
+            if sys.platform == "win32" and ico_path.exists():
+                window.iconbitmap(str(ico_path))
+            elif png_path.exists():
+                img = tk.PhotoImage(file=str(png_path))
+                window._popup_icon_img = img
+                window.wm_iconphoto(False, img)
+        except Exception:
+            pass
 
     def load_pro_features(self):
         """Load pro features list from pro_features.txt or return fallback list"""
@@ -80,7 +94,11 @@ class UpdateUI:
             if hasattr(ui, "pro_status_btn"):
                 if is_pro:
                     remaining_days = self.controller.get_pro_remaining_days()
-                    is_expired = self.controller.pro_expiry_date and datetime.now() > self.controller.pro_expiry_date
+                    is_expired = (
+                        not getattr(self.controller, "is_lifetime_license", False)
+                        and self.controller.pro_expiry_date is not None
+                        and datetime.now() > self.controller.pro_expiry_date
+                    )
                     if is_expired:
                         status_text = (
                             self.language_manager.get("pro_status_expired", "✓ PRO (EXPIRED)")
@@ -88,6 +106,17 @@ class UpdateUI:
                             else "✓ PRO (EXPIRED)"
                         )
                         status_color = "#ff6b35"
+                    elif getattr(self.controller, "is_b2b_license", False):
+                        org = getattr(self.controller, "license_org_name", None) or "Team"
+                        status_text = f"✓ B2B: {org}"
+                        status_color = "#1e293b"
+                    elif remaining_days is None:
+                        status_text = (
+                            self.language_manager.get("pro_status_lifetime", "✓ PRO Lifetime")
+                            if self.language_manager
+                            else "✓ PRO Lifetime"
+                        )
+                        status_color = "#00b386"
                     else:
                         days_plural = "" if remaining_days == 1 else "s"
                         status_text = (
@@ -107,6 +136,21 @@ class UpdateUI:
                     status_color = "#888888"
                 try:
                     ui.pro_status_btn.config(text=status_text, bg=status_color)
+                except Exception:
+                    pass
+
+            if hasattr(ui, "refresh_b2b_badge"):
+                try:
+                    ui.refresh_b2b_badge()
+                except Exception:
+                    pass
+
+            # Refresh operation cards so [PRO] locks/badges reflect new state
+            if hasattr(ui, "operation_frame") and ui.operation_frame is not None:
+                try:
+                    for w in ui.operation_frame.winfo_children():
+                        w.destroy()
+                    ui.create_operation_tab()
                 except Exception:
                     pass
 
@@ -152,25 +196,38 @@ class UpdateUI:
             dlg.transient(self.root)
             dlg.grab_set()
             dlg.resizable(False, False)
+            self._apply_window_icon(dlg)
 
-            dlg.geometry(CommonElements.PRO_POPUP_SIZE)
-            x = self.root.winfo_x() + (self.root.winfo_width() // 2) - (CommonElements.PRO_POPUP_SIZE_LIST[0] // 2)
-            y = self.root.winfo_y() + (self.root.winfo_height() // 2) - (CommonElements.PRO_POPUP_SIZE_LIST[1] // 2)
+            dlg.geometry("720x580")
+            x = self.root.winfo_x() + max(0, (self.root.winfo_width() // 2) - 360)
+            y = self.root.winfo_y() + max(0, (self.root.winfo_height() // 2) - 290)
             dlg.geometry(f"+{x}+{y}")
             dlg.configure(bg="#ffffff")
 
             if self.controller.is_pro_activated:
+                tier_label = (getattr(self.controller, "license_tier", None) or "pro").replace("_", " ").upper()
+                header_title = (
+                    f"🎉 B2B License Active — {self.controller.license_org_name}"
+                    if getattr(self.controller, "is_b2b_license", False) and getattr(self.controller, "license_org_name", None)
+                    else (
+                        self.language_manager.get("pro_active_header", "🎉 Pro Version Active!")
+                        if self.language_manager
+                        else "🎉 Pro Version Active!"
+                    )
+                )
                 ttk.Label(
                     dlg,
-                    text=self.language_manager.get("pro_active_header", "🎉 Pro Version Active!")
-                    if self.language_manager
-                    else "🎉 Pro Version Active!",
+                    text=header_title,
                     font=(CommonElements.FONT, 14, "bold"),
                     foreground="#00b386",
-                ).pack(pady=(20, 10))
+                ).pack(pady=(18, 6))
 
                 remaining_days = self.controller.get_pro_remaining_days()
-                is_expired = self.controller.pro_expiry_date and datetime.now() > self.controller.pro_expiry_date
+                is_expired = (
+                    not getattr(self.controller, "is_lifetime_license", False)
+                    and self.controller.pro_expiry_date is not None
+                    and datetime.now() > self.controller.pro_expiry_date
+                )
                 if is_expired:
                     expiry_text = (
                         self.language_manager.get("pro_expired", "Your Pro license has expired")
@@ -178,22 +235,62 @@ class UpdateUI:
                         else "Your Pro license has expired"
                     )
                     expiry_color = "#ff6b35"
+                elif remaining_days is None:
+                    seats = getattr(self.controller, "license_seats", 1)
+                    expiry_text = f"Tier: {tier_label}  •  Lifetime (Never Expires)  •  Seats: {seats}"
+                    expiry_color = "#00b386"
                 else:
+                    seats = getattr(self.controller, "license_seats", 1)
                     day_text = (
-                        self.language_manager.get("pro_remaining_single", "day remaining on your Pro license")
+                        self.language_manager.get("pro_remaining_single", "day remaining")
                         if remaining_days == 1
-                        else self.language_manager.get("pro_remaining", "days remaining on your Pro license")
+                        else self.language_manager.get("pro_remaining", "days remaining")
                     )
-                    expiry_text = (
-                        f"{remaining_days} {day_text}"
-                        if self.language_manager
-                        else f"{remaining_days} day{'s' if remaining_days != 1 else ''} remaining on your Pro license"
-                    )
+                    expiry_text = f"Tier: {tier_label}  •  {remaining_days} {day_text}  •  Seats: {seats}"
                     expiry_color = "#00b386"
 
                 ttk.Label(
                     dlg, text=expiry_text, font=(CommonElements.FONT, CommonElements.FONT_SIZE), foreground=expiry_color
-                ).pack(pady=(0, 20))
+                ).pack(pady=(0, 6))
+
+                lic_data = getattr(self.controller, "license_data", None) or {}
+                lic_id = lic_data.get("license_id") or "-"
+                issued_at = lic_data.get("issued_at") or "-"
+                meta_text = f"License ID: {lic_id}  •  Issued: {issued_at}"
+                ttk.Label(
+                    dlg, text=meta_text, font=(CommonElements.FONT, 8), foreground="#64748b"
+                ).pack(pady=(0, 6))
+
+                def copy_license_details():
+                    details = (
+                        f"SafePDF License\n"
+                        f"Tier: {tier_label}\n"
+                        f"License ID: {lic_id}\n"
+                        f"Organization: {getattr(self.controller, 'license_org_name', None) or 'N/A'}\n"
+                        f"Seats: {getattr(self.controller, 'license_seats', 1)}\n"
+                        f"Issued: {issued_at}\n"
+                        f"Expires: {lic_data.get('expires_at') or 'Never (Lifetime)'}"
+                    )
+                    dlg.clipboard_clear()
+                    dlg.clipboard_append(details)
+                    messagebox.showinfo(
+                        self.language_manager.get("pro_copy_details_title", "Copied")
+                        if self.language_manager
+                        else "Copied",
+                        self.language_manager.get(
+                            "pro_copy_details_msg", "License details copied to clipboard."
+                        )
+                        if self.language_manager
+                        else "License details copied to clipboard.",
+                    )
+
+                ttk.Button(
+                    dlg,
+                    text=self.language_manager.get("pro_copy_details", "Copy License Details")
+                    if self.language_manager
+                    else "Copy License Details",
+                    command=copy_license_details,
+                ).pack(pady=(0, 10))
 
                 features_frame = ttk.Frame(dlg)
                 features_frame.pack(fill="both", expand=True, padx=20, pady=(0, 10))
@@ -297,7 +394,7 @@ class UpdateUI:
                             self.language_manager.get("pro_file_type", "License files")
                             if self.language_manager
                             else "License files",
-                            "*.lic",
+                            "*.key *.lic",
                         ),
                         ("All files", "*.*"),
                     ],
@@ -313,28 +410,20 @@ class UpdateUI:
             browse_btn.pack(side="left", padx=(10, 0))
 
             def activate_pro():
-                license_path = license_var.get().strip()
-                if not license_path:
+                license_input = license_var.get().strip()
+                if not license_input:
                     messagebox.showwarning(
                         self.language_manager.get("pro_activation", "Activation")
                         if self.language_manager
                         else "Activation",
-                        self.language_manager.get("pro_select_file_warning", "Please select a license file.")
+                        self.language_manager.get(
+                            "pro_select_file_warning", "Please enter a license key or select a license file."
+                        )
                         if self.language_manager
-                        else "Please select a license file.",
+                        else "Please enter a license key or select a license file.",
                     )
                     return
-                if not os.path.exists(license_path):
-                    messagebox.showerror(
-                        self.language_manager.get("pro_activation", "Activation")
-                        if self.language_manager
-                        else "Activation",
-                        self.language_manager.get("pro_file_not_exist", "License file does not exist.")
-                        if self.language_manager
-                        else "License file does not exist.",
-                    )
-                    return
-                success, message = self.controller.activate_pro_features(license_path)
+                success, message = self.controller.activate_pro_features(license_input)
                 if success:
                     messagebox.showinfo(
                         self.language_manager.get("pro_activation_success", "🎉 Activation Successful!")
@@ -345,6 +434,9 @@ class UpdateUI:
                     dlg.destroy()
                     try:
                         self.update_pro_ui(ui)
+                        if hasattr(ui, "add_notification"):
+                            tier = (getattr(self.controller, "license_tier", None) or "pro").replace("_", " ").upper()
+                            ui.add_notification("License Activated", f"{tier} unlocked.", level="success")
                     except Exception:
                         pass
                 else:
@@ -365,39 +457,11 @@ class UpdateUI:
             activate_btn.pack(side="left", padx=(10, 0))
 
             if not self.controller.is_pro_activated:
-                features_frame = ttk.Frame(dlg)
-                features_frame.pack(fill="both", expand=True, padx=20, pady=(0, 10))
-
-                ttk.Label(
-                    features_frame,
-                    text=self.language_manager.get("pro_features_include", "💎 Pro Features Include:")
-                    if self.language_manager
-                    else "💎 Pro Features Include:",
-                    font=(CommonElements.FONT, 12, "bold"),
-                ).pack(anchor="w", pady=(0, 10))
-
-                features = self.load_pro_features()
-                for feature in features:
-                    ttk.Label(features_frame, text=feature, font=(CommonElements.FONT, 9)).pack(anchor="w", pady=1)
-
-                cta_frame = ttk.Frame(dlg)
-                cta_frame.pack(fill="x", padx=20, pady=(10, 20))
-
                 def open_website():
                     try:
                         import webbrowser
 
                         webbrowser.open("https://safepdf.de/")
-                        messagebox.showinfo(
-                            self.language_manager.get("pro_redirecting", "Redirecting")
-                            if self.language_manager
-                            else "Redirecting",
-                            self.language_manager.get(
-                                "pro_opening_website", "Opening SafePDF website for purchase information..."
-                            )
-                            if self.language_manager
-                            else "Opening SafePDF website for purchase information...",
-                        )
                     except Exception:
                         messagebox.showerror(
                             "Error",
@@ -406,22 +470,133 @@ class UpdateUI:
                             else "Could not open website.",
                         )
 
-                purchase_btn = tk.Button(
-                    cta_frame,
-                    text=self.language_manager.get("pro_get_now", "🌐 Get Pro Version Now")
-                    if self.language_manager
-                    else "🌐 Get Pro Version Now",
-                    command=open_website,
-                    font=(CommonElements.FONT, 11, "bold"),
-                    fg=CommonElements.BUTTON_TEXT_DARK,
-                    bg="#00b386",
-                    bd=0,
-                    padx=20,
-                    pady=8,
-                    cursor="hand2",
-                    relief=tk.FLAT,
-                )
-                purchase_btn.pack(pady=5)
+                plans_frame = tk.Frame(dlg, bg="#ffffff")
+                plans_frame.pack(fill="both", expand=True, padx=20, pady=(4, 16))
+                for col in range(3):
+                    plans_frame.grid_columnconfigure(col, weight=1, uniform="plans")
+
+                plans = [
+                    {
+                        "title": self.language_manager.get("plan_annual_title", "Pro Annual")
+                        if self.language_manager
+                        else "Pro Annual",
+                        "price": self.language_manager.get("plan_annual_price", "€7 / year")
+                        if self.language_manager
+                        else "€7 / year",
+                        "badge": None,
+                        "desc": self.language_manager.get(
+                            "plan_annual_desc",
+                            "• Batch Processing (2+ files)\n• Unlimited OCR & Ultra Compression\n• AES-256 Encryption & Watermark\n• Watch Folder Automation",
+                        )
+                        if self.language_manager
+                        else "• Batch Processing (2+ files)\n• Unlimited OCR & Ultra Compression\n• AES-256 Encryption & Watermark\n• Watch Folder Automation",
+                        "highlight": False,
+                        "btn_bg": "#334155",
+                    },
+                    {
+                        "title": self.language_manager.get("plan_lifetime_title", "Pro Lifetime")
+                        if self.language_manager
+                        else "Pro Lifetime",
+                        "price": self.language_manager.get("plan_lifetime_price", "€14 - One-Time")
+                        if self.language_manager
+                        else "€14 - One-Time",
+                        "badge": self.language_manager.get("plan_popular_badge", "MOST POPULAR")
+                        if self.language_manager
+                        else "MOST POPULAR",
+                        "desc": self.language_manager.get(
+                            "plan_lifetime_desc",
+                            "• One-time payment, use forever\n• All Pro features included\n• 100% Offline Ed25519 License\n• Free version updates",
+                        )
+                        if self.language_manager
+                        else "• One-time payment, use forever\n• All Pro features included\n• 100% Offline Ed25519 License\n• Free version updates",
+                        "highlight": True,
+                        "btn_bg": "#b62020",
+                    },
+                    {
+                        "title": self.language_manager.get("plan_b2b_title", "B2B Office & Team")
+                        if self.language_manager
+                        else "B2B Office & Team",
+                        "price": self.language_manager.get("plan_b2b_price", "From €29")
+                        if self.language_manager
+                        else "From €29",
+                        "badge": "B2B TEAM",
+                        "desc": self.language_manager.get(
+                            "plan_b2b_desc",
+                            "• Multi-seat packs (5+ / Unlimited)\n• Organization badge in app\n• IT Silent Deployment\n• CLI (--activate-key) support",
+                        )
+                        if self.language_manager
+                        else "• Multi-seat packs (5+ / Unlimited)\n• Organization badge in app\n• IT Silent Deployment\n• CLI (--activate-key) support",
+                        "highlight": False,
+                        "btn_bg": "#1e293b",
+                    },
+                ]
+
+                for idx, plan in enumerate(plans):
+                    border_color = "#b62020" if plan["highlight"] else "#cbd5e1"
+                    card_bg = "#fff8f8" if plan["highlight"] else "#f8fafc"
+                    card = tk.Frame(
+                        plans_frame,
+                        bg=card_bg,
+                        highlightbackground=border_color,
+                        highlightthickness=2 if plan["highlight"] else 1,
+                        padx=12,
+                        pady=12,
+                    )
+                    card.grid(row=0, column=idx, sticky="nsew", padx=6, pady=4)
+
+                    if plan["badge"]:
+                        tk.Label(
+                            card,
+                            text=plan["badge"],
+                            font=(CommonElements.FONT, 8, "bold"),
+                            bg="#b62020" if plan["highlight"] else "#1e293b",
+                            fg="#ffffff",
+                            padx=8,
+                            pady=2,
+                        ).pack(pady=(0, 6))
+                    else:
+                        tk.Label(card, text="", bg=card_bg, font=(CommonElements.FONT, 8)).pack(pady=(0, 6))
+
+                    tk.Label(
+                        card,
+                        text=plan["title"],
+                        font=(CommonElements.FONT, 11, "bold"),
+                        bg=card_bg,
+                        fg="#0f172a",
+                    ).pack(pady=(2, 4))
+
+                    tk.Label(
+                        card,
+                        text=plan["price"],
+                        font=(CommonElements.FONT, 12, "bold"),
+                        bg=card_bg,
+                        fg="#b62020" if plan["highlight"] else "#0f172a",
+                    ).pack(pady=(0, 8))
+
+                    tk.Label(
+                        card,
+                        text=plan["desc"],
+                        font=(CommonElements.FONT, 9),
+                        bg=card_bg,
+                        fg="#475569",
+                        justify="left",
+                    ).pack(fill="both", expand=True, pady=(0, 10))
+
+                    tk.Button(
+                        card,
+                        text=self.language_manager.get("pro_get_now", "Planı Seç")
+                        if self.language_manager
+                        else "Planı Seç",
+                        command=open_website,
+                        font=(CommonElements.FONT, 9, "bold"),
+                        fg="#ffffff",
+                        bg=plan["btn_bg"],
+                        bd=0,
+                        padx=12,
+                        pady=6,
+                        cursor="hand2",
+                        relief=tk.FLAT,
+                    ).pack(fill="x")
 
         except Exception as e:
             logger.error(f"Error showing pro dialog: {e}", exc_info=True)
@@ -520,6 +695,7 @@ class UpdateUI:
             dlg.transient(self.root)
             dlg.grab_set()
             dlg.resizable(False, False)
+            self._apply_window_icon(dlg)
             dlg.geometry("550x420")
             x = self.root.winfo_x() + (self.root.winfo_width() // 2) - (550 // 2)
             y = self.root.winfo_y() + (self.root.winfo_height() // 2) - (420 // 2)
@@ -623,6 +799,7 @@ class UpdateUI:
             )
             download_dlg.transient(self.root)
             download_dlg.grab_set()
+            self._apply_window_icon(download_dlg)
             download_dlg.geometry("400x150")
             download_dlg.resizable(False, False)
             x = self.root.winfo_x() + (self.root.winfo_width() // 2) - (400 // 2)

@@ -122,8 +122,39 @@ class SafePDFApp:
             pass
 
 
-def main():
+def parse_args(argv=None):
+    """Parse SafePDF command-line arguments."""
+    import argparse
+
+    parser = argparse.ArgumentParser(description="SafePDF - Privacy-first Offline PDF Toolkit")
+    parser.add_argument(
+        "--activate-key",
+        metavar="KEY_OR_FILE",
+        help="Silently activate a Pro/B2B license key or license file path and exit.",
+    )
+    args, _ = parser.parse_known_args(argv)
+    return args
+
+
+def handle_cli_activation(key_or_file: str) -> int:
+    """Activate a license key or file from CLI without launching the GUI."""
+    controller = SafePDFController()
+    success, message = controller.activate_pro_features(key_or_file)
+    if success:
+        tier = controller.license_tier or "pro"
+        org = f" | Org: {controller.license_org_name}" if controller.license_org_name else ""
+        print(f"[OK] {message} (Tier: {tier}{org})")
+        return 0
+    print(f"[ERROR] {message}", file=sys.stderr)
+    return 1
+
+
+def main(argv=None):
     """Main application entry point"""
+    args = parse_args(argv)
+    if args.activate_key:
+        sys.exit(handle_cli_activation(args.activate_key))
+
     try:
         if TkinterDnD is None:
             raise ImportError

@@ -267,14 +267,32 @@ def apply_ttk_styles(style, pal=None, font_family=None, base_size=None) -> None:
     )
     style.map(
         "Accent.TButton",
-        background=[("active", accent_hover), ("pressed", accent_active), ("disabled", pal["badge_free_bg"])],
-        foreground=[("disabled", "#ffffff")],
+        background=[("disabled", "#cbd5e1"), ("active", accent_hover), ("pressed", accent_active)],
+        foreground=[("disabled", "#64748b")],
+    )
+
+    disabled_bg = pal["secondary_button_bg"]
+    disabled_fg = muted
+    style.configure(
+        "DisabledAccent.TButton",
+        font=bold_font,
+        padding=(18, 9),
+        background=disabled_bg,
+        foreground=disabled_fg,
+        borderwidth=0,
+        relief="flat",
+        focuscolor=disabled_bg,
+    )
+    style.map(
+        "DisabledAccent.TButton",
+        background=[("disabled", disabled_bg), ("active", disabled_bg), ("pressed", disabled_bg)],
+        foreground=[("disabled", disabled_fg), ("active", disabled_fg), ("pressed", disabled_fg)],
     )
 
     style.configure(
         "Secondary.TButton",
-        font=base_font,
-        padding=(14, 8),
+        font=bold_font,
+        padding=(18, 9),
         background=pal["secondary_button_bg"],
         foreground=fg_text,
         borderwidth=0,
@@ -290,7 +308,7 @@ def apply_ttk_styles(style, pal=None, font_family=None, base_size=None) -> None:
     style.configure(
         "Danger.TButton",
         font=bold_font,
-        padding=(14, 8),
+        padding=(18, 9),
         background="#dc2626",
         foreground="#ffffff",
         borderwidth=0,
