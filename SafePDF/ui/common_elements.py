@@ -65,3 +65,25 @@ class CommonElements:
                 window.wm_iconphoto(False, img)
         except Exception:
             pass
+
+    @staticmethod
+    def safe_grab_set(window, retries: int = 10):
+        """Acquire a modal grab safely once the Toplevel window becomes viewable."""
+
+        def _attempt(remaining: int):
+            try:
+                if not window.winfo_exists():
+                    return
+                window.update_idletasks()
+                if window.winfo_viewable():
+                    window.grab_set()
+                elif remaining > 0:
+                    window.after(30, lambda: _attempt(remaining - 1))
+            except Exception:
+                if remaining > 0:
+                    try:
+                        window.after(30, lambda: _attempt(remaining - 1))
+                    except Exception:
+                        pass
+
+        _attempt(retries)
