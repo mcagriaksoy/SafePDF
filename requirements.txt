@@ -7,6 +7,7 @@ python-docx>=0.8.11
 PyGitHub>=1.55.0
 python-gnupg>=0.4.8
 tkinterdnd2>=0.3.0
+cryptography>=41.0.0
 
 # Optional features:
 # - OCR: pip install SafePDF[ocr]      -> adds pytesseract (requires system Tesseract)
