@@ -117,7 +117,7 @@
   "settings_to_ocr_bullet_language": "• Verwendet die App-Sprache, wenn ein OCR-Sprachpaket verfugbar ist",
   "settings_to_ocr_bullet_output_hint": "• TXT ist am besten zum schnellen Kopieren/Bearbeiten, DOCX besser zum Teilen",
   "settings_to_ocr_bullet_future_pdf": "• Durchsuchbares OCR-PDF kann spater als separate Ausgabeoption hinzugefugt werden",
-  "settings_to_ocr_bullet_requires": "• Benotigt Tesseract OCR und pypdfium2",
+  "settings_to_ocr_bullet_requires": "• Nutzt integriertes Windows-OCR (oder Tesseract OCR) lokal",
   "settings_ocr_output_format": "OCR-Ausgabeformat",
   "settings_ocr_output_txt": "TXT (Empfohlen)",
   "settings_ocr_output_docx": "DOCX",

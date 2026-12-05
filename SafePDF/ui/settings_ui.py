@@ -161,7 +161,7 @@ class SettingsUI:
             )
             dlg.title(dialog_title)
             dlg.transient(self.root)
-            dlg.grab_set()
+            CommonElements.safe_grab_set(dlg)
             dlg.resizable(False, False)
             CommonElements.apply_window_icon(dlg)
             dlg.geometry("400x320")
