@@ -16,12 +16,12 @@
   #define Version "0.0.0"
 #endif
 
-#ifndef SourceExe
-  #define SourceExe "..\dist\SafePdf_v" + Version + "_portable_win64.exe"
-#endif
-
 #ifndef OutputDir
   #define OutputDir "..\dist"
+#endif
+
+#if !defined(SourceDir) && !defined(SourceExe)
+  #define SourceExe "..\dist\SafePdf_v" + Version + "_portable_win64.exe"
 #endif
 
 [Setup]
@@ -55,7 +55,11 @@ Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
+#ifdef SourceDir
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+#else
 Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "SafePDF.exe"; Flags: ignoreversion
+#endif
 
 [Icons]
 Name: "{autoprograms}\SafePDF"; Filename: "{app}\SafePDF.exe"
