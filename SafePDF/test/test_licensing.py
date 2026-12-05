@@ -143,11 +143,11 @@ class TestOfflineLicensing(unittest.TestCase):
         self.assertFalse(ctrl.is_batch_restricted())
 
     def test_encrypt_watermark_and_watch_folder(self):
-        import fitz
+        import pymupdf
 
         with tempfile.TemporaryDirectory() as tmpdir:
             sample_pdf = os.path.join(tmpdir, "sample.pdf")
-            doc = fitz.open()
+            doc = pymupdf.open()
             page = doc.new_page()
             page.insert_text((72, 72), "SafePDF Test")
             doc.save(sample_pdf)

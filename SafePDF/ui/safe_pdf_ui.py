@@ -530,17 +530,17 @@ class SafePDFUI:
             svg_path = resource_path(f"assets/{filename}")
             if not svg_path.exists():
                 return None
-            import fitz
+            import pymupdf
 
             Image, ImageTk = _get_pil()
             if not Image or not ImageTk:
                 return None
 
-            doc = fitz.open(str(svg_path))
+            doc = pymupdf.open(str(svg_path))
             try:
                 page = doc[0]
                 scale = size / max(1.0, page.rect.width)
-                pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=True)
+                pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=True)
                 img = Image.frombytes("RGBA", [pix.width, pix.height], pix.samples)
             finally:
                 doc.close()
