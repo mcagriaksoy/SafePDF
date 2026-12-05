@@ -17,9 +17,9 @@ from typing import Any, Dict, List, Optional, Tuple
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-# Embedded Ed25519 Public Key (raw 32 bytes, URL-safe base64).
-# Replace with your production public key; never ship the private key in the app.
-EMBEDDED_PUBLIC_KEY_B64 = "CZO_Cj-Ckp6CTea7pEN3Nqw5xTca8KSct7XcCwBS0k8="
+# Embedded Production Ed25519 Public Key (raw 32 bytes, URL-safe base64).
+# Private key is stored offline outside this repository; never ship it in the app.
+EMBEDDED_PUBLIC_KEY_B64 = "9u4-5M1tocsIL7J7n4IrBw9MRpZLCTNG7wb-umgyQLE="
 
 VALID_TIERS = ("pro_annual", "pro_lifetime", "b2b_team", "b2b_enterprise")
 B2B_TIERS = ("b2b_team", "b2b_enterprise")

@@ -3273,6 +3273,8 @@ class SafePDFUI:
 
     def update_navigation_buttons(self):
         """Update navigation button states and label"""
+        if self.back_btn is None or self.next_btn is None:
+            return
         current_tab = self.controller.current_tab
 
         # Hide/show back button based on current tab
