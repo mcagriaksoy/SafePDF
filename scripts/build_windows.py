@@ -31,13 +31,17 @@ def get_version() -> str:
     return match.group(1)
 
 
-def build_command(name: str, dist_dir: Path, build_dir: Path, version: str) -> list[str]:
+def build_command(
+    name: str, dist_dir: Path, build_dir: Path, version: str, mode: str = "onefile"
+) -> list[str]:
     """Assemble the PyInstaller command line."""
     # PyInstaller uses ``;`` as the add-data separator on Windows and ``:`` elsewhere.
     sep = ";" if os.name == "nt" else ":"
 
     def add_data(sub: str) -> str:
         return f"{SAFE_PDF_DIR / sub}{sep}{sub}"
+
+    mode_flag = "--onedir" if mode == "onedir" else "--onefile"
 
     cmd = [
         sys.executable,
@@ -46,7 +50,8 @@ def build_command(name: str, dist_dir: Path, build_dir: Path, version: str) -> l
         "--noconfirm",
         "--clean",
         "--windowed",
-        "--onefile",
+        "--noupx",
+        mode_flag,
         "--name",
         name,
         "--icon",
@@ -98,10 +103,16 @@ def main(argv: list[str] | None = None) -> int:
         "--name",
         help="Output base name without extension (default: SafePdf_v<version>_portable_win64).",
     )
+    parser.add_argument(
+        "--mode",
+        choices=("onefile", "onedir", "both"),
+        default="onefile",
+        help="PyInstaller packaging mode: onefile (portable), onedir (installer bundle), or both.",
+    )
     args = parser.parse_args(argv)
 
     version = args.version or get_version()
-    name = args.name or f"SafePdf_v{version}_portable_win64"
+    portable_name = args.name or f"SafePdf_v{version}_portable_win64"
     dist_dir = Path(args.dist_dir).resolve()
     build_dir = SAFE_PDF_DIR / "build"
 
@@ -109,21 +120,30 @@ def main(argv: list[str] | None = None) -> int:
         shutil.rmtree(folder, ignore_errors=True)
     dist_dir.mkdir(parents=True, exist_ok=True)
 
-    cmd = build_command(name, dist_dir, build_dir, version)
-    print("Running:", " ".join(cmd), flush=True)
-    subprocess.run(cmd, cwd=str(SAFE_PDF_DIR), check=True)
+    exe = dist_dir / f"{portable_name}.exe"
+    if args.mode in ("onefile", "both"):
+        cmd = build_command(portable_name, dist_dir, build_dir, version, mode="onefile")
+        print("Running (onefile):", " ".join(cmd), flush=True)
+        subprocess.run(cmd, cwd=str(SAFE_PDF_DIR), check=True)
+        if not exe.exists():
+            fallback = dist_dir / portable_name
+            exe = fallback if fallback.exists() else exe
+        print(f"Built portable: {exe}")
 
-    exe = dist_dir / f"{name}.exe"
-    if not exe.exists():
-        fallback = dist_dir / name  # non-Windows builds have no .exe suffix
-        exe = fallback if fallback.exists() else exe
-    print(f"Built: {exe}")
+    if args.mode in ("onedir", "both"):
+        onedir_build = build_dir / "onedir"
+        shutil.rmtree(onedir_build, ignore_errors=True)
+        cmd_dir = build_command("SafePDF", dist_dir, onedir_build, version, mode="onedir")
+        print("Running (onedir):", " ".join(cmd_dir), flush=True)
+        subprocess.run(cmd_dir, cwd=str(SAFE_PDF_DIR), check=True)
+        print(f"Built installer bundle: {dist_dir / 'SafePDF'}")
 
     github_output = os.environ.get("GITHUB_OUTPUT")
     if github_output:
         with open(github_output, "a", encoding="utf-8") as handle:
             handle.write(f"exe={exe}\n")
             handle.write(f"name={exe.name}\n")
+            handle.write(f"onedir={dist_dir / 'SafePDF'}\n")
 
     return 0
 
