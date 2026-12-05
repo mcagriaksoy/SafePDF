@@ -665,15 +665,15 @@ class PDFOperations:
         if not password:
             return False, "Please provide an encryption password."
         try:
-            import fitz
+            import pymupdf
 
             self.update_progress(10)
-            doc = fitz.open(input_path)
+            doc = pymupdf.open(input_path)
             try:
                 def _write_encrypted(tmp_path):
                     doc.save(
                         tmp_path,
-                        encryption=fitz.PDF_ENCRYPT_AES_256,
+                        encryption=pymupdf.PDF_ENCRYPT_AES_256,
                         user_pw=password,
                         owner_pw=password,
                     )
@@ -692,23 +692,23 @@ class PDFOperations:
         """Add a text watermark across all pages of a PDF (Pro/B2B)."""
         wm_text = (text or "CONFIDENTIAL").strip()
         try:
-            import fitz
+            import pymupdf
 
             self.update_progress(10)
-            doc = fitz.open(input_path)
+            doc = pymupdf.open(input_path)
             try:
                 total = max(1, len(doc))
                 gray = max(0.1, min(0.85, 1.0 - float(opacity)))
                 for idx, page in enumerate(doc):
                     rect = page.rect
                     font_size = max(24, min(64, rect.width / 10))
-                    point = fitz.Point(rect.width * 0.15, rect.height * 0.55)
+                    point = pymupdf.Point(rect.width * 0.15, rect.height * 0.55)
                     page.insert_text(
                         point,
                         wm_text,
                         fontsize=font_size,
                         color=(gray, gray, gray),
-                        morph=(point, fitz.Matrix(45)),
+                        morph=(point, pymupdf.Matrix(45)),
                         overlay=True,
                     )
                     self.update_progress(10 + int(80 * (idx + 1) / total))

@@ -13,7 +13,7 @@ repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 if repo_root not in sys.path:
     sys.path.insert(0, repo_root)
 
-import fitz  # noqa: E402
+import pymupdf  # noqa: E402
 from PIL import Image  # noqa: E402
 
 import SafePDF.ops.pdf_ocr as pdf_ocr_mod  # noqa: E402
@@ -21,7 +21,7 @@ from SafePDF.ops.pdf_ocr import PDFOCRConverter  # noqa: E402
 
 
 def _make_sample_pdf(path: str) -> None:
-    doc = fitz.open()
+    doc = pymupdf.open()
     page = doc.new_page(width=400, height=600)
     page.insert_text((40, 80), "SafePDF OCR Test")
     doc.save(path)
