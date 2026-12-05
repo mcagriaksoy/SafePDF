@@ -40,7 +40,40 @@
             return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k+' : n + '+';
         }
 
-        function applyReleaseUI(tagName, instUrl, portUrl, totalDownloads) {
+        function fmtBytes(bytes) {
+            if (!bytes || typeof bytes !== 'number') return '';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function escHtml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function renderChecksums(assets, tagName) {
+            const box = document.getElementById('checksum-list');
+            const verifyCmd = document.getElementById('attestation-cmd');
+            if (verifyCmd && tagName) {
+                verifyCmd.textContent = `gh attestation verify SafePdf_${tagName}_iwin64.exe --repo mcagriaksoy/SafePDF`;
+            }
+            if (!box || !Array.isArray(assets) || assets.length === 0) return;
+            const rows = assets
+                .filter(a => a && a.name)
+                .map(a => {
+                    const hash = a.digest ? a.digest.replace(/^sha256:/, '') : 'Available on GitHub Releases';
+                    const size = a.size ? ` (${fmtBytes(a.size)})` : '';
+                    return `
+                        <div style="margin-bottom: 10px;">
+                            <div style="font-weight: 600; color: #0f172a; font-size: 0.92rem;">${escHtml(a.name)}${escHtml(size)}</div>
+                            <code style="display: block; word-break: break-all; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px 10px; font-size: 0.82rem; color: #334155; margin-top: 4px;">SHA-256: ${escHtml(hash)}</code>
+                        </div>
+                    `;
+                });
+            if (rows.length > 0) {
+                box.innerHTML = rows.join('');
+            }
+        }
+
+        function applyReleaseUI(tagName, instUrl, portUrl, totalDownloads, assets) {
             if (tagName) latestVersion = tagName;
             if (instUrl) installerDownloadUrl = instUrl;
             if (portUrl) portableDownloadUrl = portUrl;
@@ -62,6 +95,7 @@
                     link.href = portableDownloadUrl;
                 });
             }
+            renderChecksums(assets, latestVersion);
         }
 
         async function fetchLatestRelease() {
@@ -74,7 +108,8 @@
                             cached.latest.tag_name,
                             cached.latest.installer_url,
                             cached.latest.portable_url,
-                            cached.total_downloads
+                            cached.total_downloads,
+                            cached.latest.assets
                         );
                         return;
                     }
@@ -108,7 +143,7 @@
                     if (portableAsset) portUrl = portableAsset.browser_download_url;
                 }
 
-                applyReleaseUI(data && data.tag_name, instUrl, portUrl, null);
+                applyReleaseUI(data && data.tag_name, instUrl, portUrl, null, data && data.assets);
             } catch (error) {
                 console.error('Failed to fetch latest release:', error);
             }
@@ -328,14 +363,30 @@
                 </div>
             </div>
 
+            <!-- Verification & Windows SmartScreen Note -->
+            <div class="verification-box" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px; margin: 32px 0;">
+                <h3 style="margin-top: 0; color: #0f172a;">Verify Download Integrity &amp; Windows SmartScreen</h3>
+                <p style="color: #475569; margin-bottom: 14px;">
+                    Every Windows release is compiled cleanly on <strong>GitHub Actions</strong> from the public source code with a signed build-provenance attestation. Because SafePDF is an independent open-source project without a paid commercial Authenticode certificate yet, Windows Defender SmartScreen may show an <em>"Unknown publisher"</em> prompt on newly published releases.
+                </p>
+                <div id="checksum-list" style="margin: 14px 0;">
+                    <div style="font-size: 0.9rem; color: #64748b;">Loading latest SHA-256 checksums…</div>
+                </div>
+                <div style="margin-top: 12px; font-size: 0.9rem; color: #475569;">
+                    Verify provenance with GitHub CLI:
+                    <code id="attestation-cmd" style="display: block; word-break: break-all; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px; margin-top: 6px; color: #0f172a;">gh attestation verify SafePdf_v1.2.0_iwin64.exe --repo mcagriaksoy/SafePDF</code>
+                </div>
+            </div>
+
             <!-- What's New -->
             <div class="whats-new">
                 <h3>What's New in <span class="version-number"></span></h3>
                 <ul class="changelog">
-                    <li>License system is fully adapted for pro features</li>
-                    <li>Texts, UI elements and language support fixed for executables</li>
-                    <li>Enhanced security and stability improvements</li>
-                    <li>Various bug fixes and performance optimizations</li>
+                    <li>100% offline Ed25519 Pro &amp; B2B licensing (zero network calls, zero telemetry)</li>
+                    <li>AES-256 PDF encryption, custom text watermarking, and background Watch Folder automation</li>
+                    <li>Batch processing (2+ files), Ultra compression, and unlimited local Tesseract OCR</li>
+                    <li>Silent IT deployment (<code>--activate-key</code>, system license paths, Inno Setup <code>/LICENSEKEY=</code>)</li>
+                    <li>Refreshed 5-column operation grid, notification center, and magnified PDF preview modal</li>
                 </ul>
                 <p><strong>Previous version highlights:</strong></p>
                 <ul class="changelog">
