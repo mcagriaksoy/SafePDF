@@ -34,6 +34,15 @@ def build_executable(version, safe_pdf_dir, dist_dir):
         "--add-data", f"{os.path.join(safe_pdf_dir, 'keys')};keys/",
         "--exclude-module", "scipy",
         "--exclude-module", "networkx",
+        "--exclude-module", "matplotlib",
+        "--exclude-module", "pandas",
+        "--exclude-module", "numpy",
+        "--exclude-module", "pytest",
+        "--exclude-module", "IPython",
+        "--exclude-module", "jupyter",
+        "--exclude-module", "notebook",
+        "--exclude-module", "tkinter.test",
+        "--exclude-module", "test",
         os.path.join(safe_pdf_dir, "safe_pdf_app.py")
     ]
     

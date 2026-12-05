@@ -21,6 +21,20 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SAFE_PDF_DIR = REPO_ROOT / "SafePDF"
 
+EXCLUDED_MODULES = (
+    "scipy",
+    "networkx",
+    "matplotlib",
+    "pandas",
+    "numpy",
+    "pytest",
+    "IPython",
+    "jupyter",
+    "notebook",
+    "tkinter.test",
+    "test",
+)
+
 
 def get_version() -> str:
     """Read ``__version__`` from ``SafePDF/__init__.py``."""
@@ -70,10 +84,10 @@ def build_command(
         add_data("text"),
         "--add-data",
         add_data("keys"),
-        "--exclude-module",
-        "scipy",
-        "--exclude-module",
-        "networkx",
+    ]
+    for mod in EXCLUDED_MODULES:
+        cmd += ["--exclude-module", mod]
+    cmd += [
         "--distpath",
         str(dist_dir),
         "--workpath",
