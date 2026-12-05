@@ -578,7 +578,7 @@ class OperationSettingsUI:
             info_frame,
             text=self.lang_manager.get(
                 "settings_to_ocr_bullet_requires",
-                "• Requires Tesseract OCR and pypdfium2",
+                "• Uses built-in Windows OCR (or Tesseract OCR) locally",
             ),
             foreground=CommonElements.FG_SECONDARY,
         ).pack(anchor="w")

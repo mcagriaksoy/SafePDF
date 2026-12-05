@@ -117,7 +117,7 @@
   "settings_to_ocr_bullet_language": "• OCR dil paketi varsa uygulama dilini kullanir",
   "settings_to_ocr_bullet_output_hint": "• TXT hizli kopyalama/duzenleme icin daha iyi, DOCX paylasim icin daha iyidir",
   "settings_to_ocr_bullet_future_pdf": "• Aranabilir OCR PDF daha sonra ayri bir cikti secenegi olarak eklenebilir",
-  "settings_to_ocr_bullet_requires": "• Tesseract OCR ve pypdfium2 gerektirir",
+  "settings_to_ocr_bullet_requires": "• Yerlesik Windows OCR (veya Tesseract OCR) ile yerel calisir",
   "settings_ocr_output_format": "OCR Cikti Bicimi",
   "settings_ocr_output_txt": "TXT (Onerilen)",
   "settings_ocr_output_docx": "DOCX",

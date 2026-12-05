@@ -194,7 +194,7 @@ class UpdateUI:
                 self.language_manager.get("pro_dialog_title", "SafePDF Pro") if self.language_manager else "SafePDF Pro"
             )
             dlg.transient(self.root)
-            dlg.grab_set()
+            CommonElements.safe_grab_set(dlg)
             dlg.resizable(False, False)
             self._apply_window_icon(dlg)
 
@@ -616,7 +616,7 @@ class UpdateUI:
                 else "🔍 Checking for Updates"
             )
             progress_dlg.transient(self.root)
-            progress_dlg.grab_set()
+            CommonElements.safe_grab_set(progress_dlg)
             progress_dlg.geometry("350x120")
             progress_dlg.resizable(False, False)
             x = self.root.winfo_x() + (self.root.winfo_width() // 2) - (350 // 2)
@@ -693,7 +693,7 @@ class UpdateUI:
                 else "Update Available"
             )
             dlg.transient(self.root)
-            dlg.grab_set()
+            CommonElements.safe_grab_set(dlg)
             dlg.resizable(False, False)
             self._apply_window_icon(dlg)
             dlg.geometry("550x420")
@@ -798,7 +798,7 @@ class UpdateUI:
                 else "⬇️ Downloading Update"
             )
             download_dlg.transient(self.root)
-            download_dlg.grab_set()
+            CommonElements.safe_grab_set(download_dlg)
             self._apply_window_icon(download_dlg)
             download_dlg.geometry("400x150")
             download_dlg.resizable(False, False)
