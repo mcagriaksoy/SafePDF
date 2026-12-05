@@ -166,3 +166,75 @@ function initializeNavigation(flags, currentLang) {
         updateFlag();
     }
 }
+
+function initHeroGalleries() {
+    document.querySelectorAll('[data-hero-gallery]').forEach(gallery => {
+        const mainImg = gallery.querySelector('.hero-shot > img');
+        const captionText = gallery.querySelector('.hero-shot-caption-text');
+        const counterText = gallery.querySelector('.hero-shot-counter');
+        const thumbs = Array.from(gallery.querySelectorAll('.hero-thumb'));
+        const prevBtn = gallery.querySelector('.hero-nav-prev');
+        const nextBtn = gallery.querySelector('.hero-nav-next');
+        if (!mainImg || thumbs.length === 0) return;
+
+        let activeIndex = Math.max(0, thumbs.findIndex(t => t.classList.contains('is-active')));
+        let timer = null;
+
+        function selectSlide(index, userTriggered) {
+            activeIndex = (index + thumbs.length) % thumbs.length;
+            const thumb = thumbs[activeIndex];
+            const src = thumb.dataset.src;
+            const alt = thumb.dataset.alt || mainImg.alt;
+            const caption = thumb.dataset.caption || '';
+
+            if (src && mainImg.getAttribute('src') !== src) {
+                mainImg.src = src;
+            }
+            mainImg.alt = alt;
+            if (captionText) captionText.textContent = caption;
+            if (counterText) counterText.textContent = `${activeIndex + 1} / ${thumbs.length}`;
+
+            thumbs.forEach((btn, idx) => {
+                const isActive = idx === activeIndex;
+                btn.classList.toggle('is-active', isActive);
+                btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+
+            if (userTriggered) restartAutoplay();
+        }
+
+        function stopAutoplay() {
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+        }
+
+        function restartAutoplay() {
+            stopAutoplay();
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            timer = setInterval(() => selectSlide(activeIndex + 1, false), 5000);
+        }
+
+        thumbs.forEach((btn, idx) => {
+            btn.addEventListener('click', () => selectSlide(idx, true));
+        });
+
+        if (prevBtn) prevBtn.addEventListener('click', () => selectSlide(activeIndex - 1, true));
+        if (nextBtn) nextBtn.addEventListener('click', () => selectSlide(activeIndex + 1, true));
+
+        gallery.addEventListener('mouseenter', stopAutoplay);
+        gallery.addEventListener('mouseleave', restartAutoplay);
+        gallery.addEventListener('focusin', stopAutoplay);
+        gallery.addEventListener('focusout', restartAutoplay);
+
+        selectSlide(activeIndex, false);
+        restartAutoplay();
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHeroGalleries);
+} else {
+    initHeroGalleries();
+}
