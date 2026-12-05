@@ -20,6 +20,7 @@ def build_executable(version, safe_pdf_dir, dist_dir):
         "pyinstaller",
         "--noconfirm",
         "--windowed",
+        "--noupx",
         "--onefile",
         "--name", portable_name,
         "--icon", os.path.join(safe_pdf_dir, "assets", "icon.ico"),

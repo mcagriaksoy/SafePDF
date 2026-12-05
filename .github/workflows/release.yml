@@ -63,10 +63,10 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install pyinstaller
 
-      - name: Build portable executable
+      - name: Build portable and installer bundles
         env:
           VERSION: ${{ needs.verify.outputs.version }}
-        run: python scripts/build_windows.py --version "$env:VERSION"
+        run: python scripts/build_windows.py --version "$env:VERSION" --mode both
 
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
@@ -76,12 +76,13 @@ jobs:
         run: |
           $version = "${{ needs.verify.outputs.version }}"
           $portable = (Resolve-Path "SafePDF/dist/SafePdf_v${version}_portable_win64.exe").Path
+          $onedir = (Resolve-Path "SafePDF/dist/SafePDF").Path
           $out = Join-Path $PWD "release-artifacts"
           New-Item -ItemType Directory -Force -Path $out | Out-Null
 
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { $iscc = "iscc" }
-          & $iscc "/DVersion=$version" "/DSourceExe=$portable" "/DOutputDir=$out" "SafePDF/installer/safepdf.iss"
+          & $iscc "/DVersion=$version" "/DSourceDir=$onedir" "/DOutputDir=$out" "SafePDF/installer/safepdf.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           Copy-Item $portable $out
