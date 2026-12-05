@@ -62,7 +62,7 @@
         "priceCurrency": "EUR"
       },
       "description": "Free, open-source desktop app that converts, compresses, merges, splits and repairs PDF files locally without uploading them.",
-      "softwareVersion": "1.0.0",
+      "softwareVersion": "1.2.0",
       "license": "https://opensource.org/licenses/GPL-3.0",
       "downloadUrl": "https://safepdf.de/downloads.html",
       "author": {
@@ -77,10 +77,10 @@
     <!-- Fonts & Stylesheet -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="style.css?v=1793974194">
+    <link rel="stylesheet" href="style.css?v=1.2.0-gallery">
 
     <!-- Speed up the hero screenshot (largest element on the page) -->
-    <link rel="preload" as="image" href="assets/app-operation.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/app-operation.webp?v=1.2.0" fetchpriority="high">
 
     <!-- Additional head elements loaded via JavaScript -->
     <script src="head.js"></script>
@@ -162,10 +162,48 @@
             </div>
 
             <div class="hero-media">
-                <figure class="hero-shot">
-                    <img src="assets/app-operation.webp" width="1000" height="650" fetchpriority="high"
-                        alt="SafePDF desktop app showing its operation picker with compress, split, merge, convert and repair tools" />
-                </figure>
+                <div class="hero-gallery" data-hero-gallery>
+                    <figure class="hero-shot">
+                        <img src="assets/app-operation.webp?v=1.2.0" width="1000" height="650" fetchpriority="high"
+                            alt="SafePDF v1.2.0 desktop app showing its 5-column operation picker with compress, split, merge, convert, repair, AES-256 encryption, watermark, OCR and watch folder tools" />
+                        <button type="button" class="hero-nav hero-nav-prev" aria-label="Previous screenshot">&#8249;</button>
+                        <button type="button" class="hero-nav hero-nav-next" aria-label="Next screenshot">&#8250;</button>
+                        <figcaption class="hero-shot-caption">
+                            <span class="hero-shot-caption-text">14 local PDF tools including AES-256 Encrypt, Watermark &amp; Watch Folder</span>
+                            <span class="hero-shot-counter">1 / 4</span>
+                        </figcaption>
+                    </figure>
+                    <div class="hero-thumbs" role="tablist" aria-label="Application screenshots">
+                        <button type="button" class="hero-thumb is-active" role="tab" aria-selected="true"
+                            data-src="assets/app-operation.webp?v=1.2.0"
+                            data-alt="SafePDF v1.2.0 desktop app showing its 5-column operation picker with compress, split, merge, convert, repair, AES-256 encryption, watermark, OCR and watch folder tools"
+                            data-caption="14 local PDF tools including AES-256 Encrypt, Watermark &amp; Watch Folder">
+                            <img src="assets/app-operation.webp?v=1.2.0" width="200" height="130" alt="" loading="lazy" />
+                            <span>Operations</span>
+                        </button>
+                        <button type="button" class="hero-thumb" role="tab" aria-selected="false"
+                            data-src="assets/app-file-preview.webp?v=1.2.0"
+                            data-alt="SafePDF v1.2.0 drag-and-drop file selector with live PDF preview and magnifier zoom"
+                            data-caption="Drag &amp; drop files with instant local preview &amp; magnifier zoom">
+                            <img src="assets/app-file-preview.webp?v=1.2.0" width="200" height="130" alt="" loading="lazy" />
+                            <span>File Preview</span>
+                        </button>
+                        <button type="button" class="hero-thumb" role="tab" aria-selected="false"
+                            data-src="assets/app-settings.webp?v=1.2.0"
+                            data-alt="SafePDF v1.2.0 compression settings and output path selection with side-by-side PDF preview"
+                            data-caption="Fine-tune compression presets &amp; output paths offline">
+                            <img src="assets/app-settings.webp?v=1.2.0" width="200" height="130" alt="" loading="lazy" />
+                            <span>Settings</span>
+                        </button>
+                        <button type="button" class="hero-thumb" role="tab" aria-selected="false"
+                            data-src="assets/app-dark-mode.webp?v=1.2.0"
+                            data-alt="SafePDF v1.2.0 dark mode interface showing all PDF tools"
+                            data-caption="Native light &amp; dark themes for long workstation sessions">
+                            <img src="assets/app-dark-mode.webp?v=1.2.0" width="200" height="130" alt="" loading="lazy" />
+                            <span>Dark Mode</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -531,8 +569,9 @@
     </script>
 
     <script>
-        // Lightweight, honest social proof from the public GitHub API.
+        // Lightweight, honest social proof via Cloudflare Edge-cached GitHub stats (fallback to GitHub API).
         (function () {
+            const cachedEndpoint = 'https://safepdf-license-webhook.organicmehmet.workers.dev/github-stats';
             const repo = 'mcagriaksoy/SafePDF';
             const api = 'https://api.github.com/repos/' + repo;
             const githubEl = document.getElementById('proof-github');
@@ -543,27 +582,36 @@
                 return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
             }
 
-            // Stars: show the live count whenever the public API responds.
-            fetch(api)
+            function renderStats(stars, totalDownloads) {
+                if (githubEl && typeof stars === 'number') {
+                    githubEl.textContent = fmt(stars) + ' stars on GitHub';
+                }
+                if (downloadsItem && downloadsEl && typeof totalDownloads === 'number' && totalDownloads > 0) {
+                    downloadsEl.textContent = fmt(totalDownloads);
+                    downloadsItem.hidden = false;
+                }
+            }
+
+            fetch(cachedEndpoint)
                 .then(r => (r.ok ? r.json() : Promise.reject()))
                 .then(d => {
-                    if (githubEl && d && typeof d.stargazers_count === 'number') {
-                        githubEl.textContent = fmt(d.stargazers_count) + ' stars on GitHub';
-                    }
+                    if (!d || !d.ok) return Promise.reject();
+                    renderStats(d.stars, d.total_downloads);
                 })
-                .catch(function () { });
-
-            fetch(api + '/releases?per_page=100')
-                .then(r => (r.ok ? r.json() : Promise.reject()))
-                .then(list => {
-                    let total = 0;
-                    (list || []).forEach(rel => (rel.assets || []).forEach(a => { total += a.download_count || 0; }));
-                    if (downloadsItem && downloadsEl && total > 0) {
-                        downloadsEl.textContent = fmt(total);
-                        downloadsItem.hidden = false;
-                    }
-                })
-                .catch(function () { });
+                .catch(function () {
+                    fetch(api)
+                        .then(r => (r.ok ? r.json() : Promise.reject()))
+                        .then(d => renderStats(d && d.stargazers_count, null))
+                        .catch(function () { });
+                    fetch(api + '/releases?per_page=100')
+                        .then(r => (r.ok ? r.json() : Promise.reject()))
+                        .then(list => {
+                            let total = 0;
+                            (list || []).forEach(rel => (rel.assets || []).forEach(a => { total += a.download_count || 0; }));
+                            renderStats(null, total);
+                        })
+                        .catch(function () { });
+                });
         })();
     </script>
 </body>

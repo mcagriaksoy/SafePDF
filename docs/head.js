@@ -114,6 +114,16 @@ function createCommonHead(pageConfig = {}) {
     document.head.appendChild(cb);
   }
 
+  // Cookie-free, privacy-first Cloudflare Web Analytics
+  if (!document.getElementById('cf-web-analytics')) {
+    const cf = document.createElement('script');
+    cf.id = 'cf-web-analytics';
+    cf.defer = true;
+    cf.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    cf.setAttribute('data-cf-beacon', '{"token": "e1bcf9cda85f4d55aeecc0167ea234c8"}');
+    document.head.appendChild(cf);
+  }
+
 }
 
 function loadDeferredFonts() {

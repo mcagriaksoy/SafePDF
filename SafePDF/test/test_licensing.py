@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if repo_root not in sys.path:
@@ -18,13 +19,33 @@ os.environ["HOME"] = _TEST_TMP
 os.environ["SAFEPDF_CONFIG_DIR"] = os.path.join(_TEST_TMP, ".safepdf")
 
 from SafePDF.ctrl.safe_pdf_controller import SafePDFController  # noqa: E402
-from SafePDF.generate_test_keys import generate_license_key  # noqa: E402
-from SafePDF.licensing.license_manager import LicenseManager  # noqa: E402
+from SafePDF.generate_test_keys import DEV_PUBLIC_KEY_B64, generate_license_key  # noqa: E402
+from SafePDF.licensing.license_manager import EMBEDDED_PUBLIC_KEY_B64, LicenseManager  # noqa: E402
 from SafePDF.safe_pdf_app import handle_cli_activation, parse_args  # noqa: E402
+
+
+class TestProductionKeySecurity(unittest.TestCase):
+    def test_dev_key_rejected_by_production_public_key(self):
+        """Production builds must never accept keys signed with the public repo dev key."""
+        self.assertNotEqual(EMBEDDED_PUBLIC_KEY_B64, DEV_PUBLIC_KEY_B64)
+        prod_lm = LicenseManager()
+        for tier in ("pro_annual", "pro_lifetime", "b2b_team", "b2b_enterprise"):
+            dev_key = generate_license_key(tier=tier, seats=10, org_name="Forged Corp")
+            ok, msg, data = prod_lm.verify_license(dev_key)
+            self.assertFalse(ok, f"Dev key for tier={tier} must be rejected by production public key")
+            self.assertIn("signature", msg.lower())
+            self.assertIsNone(data)
 
 
 class TestOfflineLicensing(unittest.TestCase):
     def setUp(self):
+        self._pub_patcher = patch(
+            "SafePDF.licensing.license_manager.EMBEDDED_PUBLIC_KEY_B64",
+            DEV_PUBLIC_KEY_B64,
+        )
+        self._pub_patcher.start()
+        self.addCleanup(self._pub_patcher.stop)
+
         self.config_dir = Path(os.environ["SAFEPDF_CONFIG_DIR"])
         self.config_dir.mkdir(parents=True, exist_ok=True)
         for item in self.config_dir.glob("*.key"):
