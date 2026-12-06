@@ -32,7 +32,7 @@
     <link rel="alternate" hreflang="x-default" href="https://safepdf.de/pdf-to-excel.html">
 
     <link rel="icon" href="../favicon.ico">
-    <link rel="stylesheet" href="../style.css?v=1793974194">
+    <link rel="stylesheet" href="../style.css?v=1.2.0-mobile">
 
     <script type="application/ld+json">
     {
@@ -43,7 +43,7 @@
       "applicationCategory": "UtilitiesApplication",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
       "description": "Kostenlose Offline-App zum Umwandeln von PDF-Tabellen und -Daten in Excel-Tabellen (XLSX), ohne sie hochzuladen.",
-      "softwareVersion": "1.0.0",
+      "softwareVersion": "1.2.0",
       "license": "https://opensource.org/licenses/GPL-3.0",
       "downloadUrl": "https://safepdf.de/downloads.html",
       "inLanguage": "de",
@@ -71,61 +71,104 @@
 
                 <div class="badges">
                     <a class="btn primary" href="../downloads.html">SafePDF kostenlos herunterladen</a>
-                    <a class="btn" href="../index.html#buy-pro">Tarife vergleichen</a>
+                    <a class="btn" href="index.html#buy-pro">Tarife vergleichen</a>
+                </div>
+
+                <div class="proof-bar">
+                    <span class="proof-item"><span>100 % offline</span></span>
+                    <span class="proof-item"><span>Strukturierte XLSX-Tabellen</span></span>
+                    <span class="proof-item"><span>Windows · macOS · Linux</span></span>
                 </div>
             </div>
 
             <div class="hero-media">
-                <img class="hero-banner" src="../assets/app-file-preview.webp"
-                    fetchpriority="high" width="1536" height="764"
-                    alt="SafePDF Benutzeroberfläche zum Umwandeln von PDF in Excel" />
+                <figure class="hero-shot">
+                    <img src="../assets/app-operation.webp?v=1.2.0"
+                        fetchpriority="high" width="1000" height="650"
+                        alt="SafePDF-Oberfläche für die lokale PDF-zu-Excel-Konvertierung" />
+                    <figcaption class="hero-shot-caption">
+                        <span class="hero-shot-caption-text">Lokaler PDF-zu-Excel-(XLSX)-Export — Tabellen bleiben auf Ihrem Rechner</span>
+                    </figcaption>
+                </figure>
             </div>
         </div>
     </header>
 
     <main class="content">
-        <section class="container">
-            <h2>Warum PDF mit SafePDF in Excel umwandeln?</h2>
-
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <h3>Tabellen werden zu Zellen</h3>
-                    <p>Zeilen und Spalten werden in eine bearbeitbare Tabelle übernommen.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Zahlen behalten ihr Format</h3>
-                    <p>Beträge, Datumsangaben und Summen werden übernommen.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Lokale Verarbeitung</h3>
-                    <p>Finanzdokumente werden nie hochgeladen.</p>
-                </div>
+        <section class="container workflow-section">
+            <div class="section-heading">
+                <p class="eyebrow">So funktioniert's</p>
+                <h2>In drei Schritten von PDF zu Excel</h2>
+                <p class="lead">Alles läuft direkt in der Desktop-App auf Ihrem Computer — ohne Wartezeiten und ohne Cloud.</p>
             </div>
 
-            <h2>So wandeln Sie PDF in Excel um</h2>
-            <ol class="steps-list">
-                <li><strong>SafePDF herunterladen:</strong> Laden Sie die kostenlose Version von unserer <a href="../downloads.html">Downloadseite</a> herunter</li>
-                <li><strong>Ihr PDF öffnen:</strong> Starten Sie SafePDF und wählen Sie Ihre PDF-Datei aus</li>
-                <li><strong>Konvertieren wählen:</strong> Wählen Sie die Option "PDF in Excel"</li>
-                <li><strong>Ihr XLSX speichern:</strong> Exportieren Sie Ihre Excel-Tabelle</li>
-            </ol>
+            <div class="workflow-steps">
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-operation.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="PDF in Excel wählen" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">1</span>
+                            <h3>PDF in Excel wählen</h3>
+                        </div>
+                        <p>Starten Sie SafePDF und wählen Sie die Konvertierung <strong>PDF in Excel</strong>.</p>
+                    </div>
+                </article>
 
-            <h2>Funktionen der PDF-zu-Excel-Umwandlung</h2>
-            <ul class="features-list">
-                <li>PDF in das XLSX-Format umwandeln</li>
-                <li>Tabellen aus PDF-Dateien extrahieren</li>
-                <li>Zellformatierung und Daten beibehalten</li>
-                <li>Spalten- und Zeilenstruktur erhalten</li>
-                <li>Keine Dateigrößenbeschränkungen</li>
-                <li>Batch-Konvertierung (Pro-Version)</li>
-                <li>100 % Offline-Verarbeitung</li>
-                <li>Keine Wasserzeichen auf konvertierten Dateien</li>
-            </ul>
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-file-preview.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="PDF hineinziehen & prüfen" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">2</span>
+                            <h3>PDF hineinziehen & prüfen</h3>
+                        </div>
+                        <p>Ziehen Sie Ihre PDF-Datei ins Fenster und prüfen Sie die Tabellenseiten in der lokalen Vorschau.</p>
+                    </div>
+                </article>
+
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-settings.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Zielordner wählen & speichern" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">3</span>
+                            <h3>Zielordner wählen & speichern</h3>
+                        </div>
+                        <p>Wählen Sie den Ausgabeordner und exportieren Sie Ihre strukturierte XLSX-Datei lokal.</p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="converter-specs">
+                <div>
+                    <h2>Das steckt drin</h2>
+                    <ul class="features-list">
+                        <li>PDF in das XLSX-Format umwandeln</li>
+                        <li>Tabellen aus PDF-Dateien extrahieren</li>
+                        <li>Zellformatierung und Daten beibehalten</li>
+                        <li>Spalten- und Zeilenstruktur erhalten</li>
+                        <li>Keine Dateigrößenbeschränkungen</li>
+                        <li>Batch-Konvertierung (Pro-Version)</li>
+                        <li>100 % Offline-Verarbeitung</li>
+                        <li>Keine Wasserzeichen auf konvertierten Dateien</li>
+                    </ul>
+                </div>
+
+                <aside class="converter-privacy-note">
+                    <h3>Warum keinen Online-Konverter für PDF zu Excel verwenden?</h3>
+                    <p>Online-Tools erfordern, dass Sie sensible Finanzdaten, Tabellen und Kalkulationen auf externe Server hochladen. SafePDF behält alle Konvertierungen auf Ihrem Gerät.</p>
+                    <p><a class="text-link" href="../secure-pdf-processing.html">Erfahren Sie, warum Offline-Verarbeitung wichtig ist →</a></p>
+                </aside>
+            </div>
 
             <h2>Häufig gestellte Fragen</h2>
-
             <div class="faq-section">
                 <div class="faq-item">
                     <h3>Ist die Umwandlung von PDF in Excel wirklich kostenlos?</h3>
@@ -151,39 +194,46 @@
                     <h3>Was ist der Unterschied zwischen der kostenlosen und der Pro-Version?</h3>
                     <p>Die kostenlose Version enthält die grundlegende Umwandlung von PDF in Excel. Die Pro-Version ergänzt Batch-Konvertierung, erweiterte Extraktionsoptionen und prioritären Support.</p>
                 </div>
-
-                <div class="faq-item">
-                    <h3>Warum keinen Online-Konverter für PDF zu Excel verwenden?</h3>
-                    <p>Online-Tools erfordern, dass Sie sensible Finanzdaten, Tabellen und Kalkulationen auf externe Server hochladen. SafePDF behält alle Konvertierungen auf Ihrem Gerät. <a href="../secure-pdf-processing.html">Erfahren Sie, warum Offline-Verarbeitung wichtig ist</a>.</p>
-                </div>
             </div>
 
-            <h2>Weitere PDF-Konverter, die Sie brauchen könnten</h2>
-            <div class="features-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-word.html" style="text-decoration: none;">PDF in Word</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PDFs in bearbeitbare Word-Dokumente umwandeln</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-powerpoint.html" style="text-decoration: none;">PDF in PowerPoint</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PDFs in bearbeitbare Präsentationen umwandeln</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-jpg.html" style="text-decoration: none;">PDF in JPG</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PDF-Seiten als JPG-Bilder exportieren</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-text.html" style="text-decoration: none;">PDF in Text</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Reinen Text aus PDFs extrahieren</p>
-                </div>
+            <h2>Weitere PDF-Konverter</h2>
+            <div class="related-converters-grid">
+                <a class="related-converter-link" href="pdf-to-word.html">
+                    <div>
+                        <strong>PDF in Word</strong>
+                        <span>PDFs in bearbeitbare Word-Dokumente umwandeln</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="pdf-to-powerpoint.html">
+                    <div>
+                        <strong>PDF in PowerPoint</strong>
+                        <span>PDFs in bearbeitbare Präsentationen umwandeln</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="pdf-to-jpg.html">
+                    <div>
+                        <strong>PDF in JPG</strong>
+                        <span>PDF-Seiten als JPG-Bilder exportieren</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="pdf-to-text.html">
+                    <div>
+                        <strong>PDF in Text</strong>
+                        <span>Reinen Text aus PDFs extrahieren</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
             </div>
 
             <div class="cta-section">
                 <h2>Bereit, PDF in Excel umzuwandeln?</h2>
                 <p>Laden Sie SafePDF noch heute herunter und beginnen Sie, Ihre PDF-Dateien mit vollständigem Datenschutz in Excel-Tabellen umzuwandeln.</p>
-                <div style="text-align: center;">
+                <div>
                     <a class="btn primary large" href="../downloads.html">SafePDF kostenlos herunterladen</a>
-                    <p style="font-size: 0.85em; color: #666; margin: 4px 0 0 0;">Keine Registrierung erforderlich</p>
+                    <p class="cta-subtext">Keine Registrierung · Windows, macOS, Linux</p>
                 </div>
             </div>
         </section>

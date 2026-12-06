@@ -1,52 +1,139 @@
 // Footer component for SafePDF website
 // Links use root-absolute paths so the footer works on the homepage, on
 // subpages and on the /de/ and /tr/ localised pages alike.
+const footerLabels = {
+    en: {
+        tagline: "Offline PDF toolkit for secure local processing. Merge, split, compress, convert, and repair without uploading files.",
+        licensePrefix: "Released under",
+        popularTools: "Popular Tools",
+        pdfToWord: "PDF to Word",
+        pdfToExcel: "PDF to Excel",
+        pdfToPptx: "PDF to PPTX",
+        pdfToJpg: "PDF to JPG",
+        wordToPdf: "Word to PDF",
+        jpgToPdf: "JPG to PDF",
+        resources: "Resources",
+        downloads: "Downloads",
+        offlineGuide: "Offline PDF Guide",
+        secureProcessing: "Secure PDF Processing",
+        sustainability: "Sustainability",
+        terms: "Terms of Use",
+        privacy: "Privacy",
+        cookiePolicy: "Cookie Policy",
+        impressum: "Impressum",
+        sitemap: "Sitemap",
+        contact: "Contact",
+        contactForm: "Contact Form",
+        cookieSettings: "Cookie Settings",
+        rights: "All rights reserved.",
+        repository: "Repository",
+        backToTop: "Back to top"
+    },
+    de: {
+        tagline: "Offline-PDF-Werkzeug für sichere lokale Verarbeitung. Zusammenfügen, teilen, komprimieren, konvertieren und reparieren – ohne Uploads.",
+        licensePrefix: "Veröffentlicht unter",
+        popularTools: "Beliebte Tools",
+        pdfToWord: "PDF in Word",
+        pdfToExcel: "PDF in Excel",
+        pdfToPptx: "PDF in PPTX",
+        pdfToJpg: "PDF in JPG",
+        wordToPdf: "Word in PDF",
+        jpgToPdf: "JPG in PDF",
+        resources: "Ressourcen",
+        downloads: "Downloads",
+        offlineGuide: "Offline-PDF-Ratgeber",
+        secureProcessing: "Sichere PDF-Verarbeitung",
+        sustainability: "Nachhaltigkeit",
+        terms: "Nutzungsbedingungen",
+        privacy: "Datenschutz",
+        cookiePolicy: "Cookie-Richtlinie",
+        impressum: "Impressum",
+        sitemap: "Sitemap",
+        contact: "Kontakt",
+        contactForm: "Kontaktformular",
+        cookieSettings: "Cookie-Einstellungen",
+        rights: "Alle Rechte vorbehalten.",
+        repository: "Quellcode",
+        backToTop: "Nach oben"
+    },
+    tr: {
+        tagline: "Güvenli yerel işleme için çevrimdışı PDF araç seti. Dosyaları yüklemeden birleştirin, bölün, sıkıştırın, dönüştürün ve onarın.",
+        licensePrefix: "Lisans:",
+        popularTools: "Popüler Araçlar",
+        pdfToWord: "PDF'ten Word'e",
+        pdfToExcel: "PDF'ten Excel'e",
+        pdfToPptx: "PDF'ten PPTX'e",
+        pdfToJpg: "PDF'ten JPG'ye",
+        wordToPdf: "Word'den PDF'e",
+        jpgToPdf: "JPG'den PDF'e",
+        resources: "Kaynaklar",
+        downloads: "İndirmeler",
+        offlineGuide: "Çevrimdışı PDF Rehberi",
+        secureProcessing: "Güvenli PDF İşleme",
+        sustainability: "Sürdürülebilirlik",
+        terms: "Kullanım Koşulları",
+        privacy: "Gizlilik",
+        cookiePolicy: "Çerez Politikası",
+        impressum: "Impressum",
+        sitemap: "Site Haritası",
+        contact: "İletişim",
+        contactForm: "İletişim Formu",
+        cookieSettings: "Çerez Ayarları",
+        rights: "Tüm hakları saklıdır.",
+        repository: "Depo",
+        backToTop: "Yukarı çık"
+    }
+};
+
 function createFooter() {
-    // Converter pages exist in /de/ and /tr/ too, so link to the localised
-    // version when the visitor is on a localised page.
-    const langPrefix = /^\/(de|tr)\//.test(window.location.pathname)
-        ? window.location.pathname.match(/^\/(de|tr)\//)[1] + '/'
-        : '';
+    // Converter pages exist in /de/ and /tr/ too, so link to the active
+    // localised version both on localised pages and on shared pages.
+    const detectedLang = typeof window.getSafePdfLang === 'function'
+        ? window.getSafePdfLang()
+        : ((window.location.pathname.match(/^\/(de|tr)(\/|$)/) || [])[1] || 'en');
+    const lang = footerLabels[detectedLang] ? detectedLang : 'en';
+    const t = footerLabels[lang];
+    const langPrefix = (lang === 'de' || lang === 'tr') ? `${lang}/` : '';
     const footerHTML = `
     <div class="container footer-grid">
         <div class="footer-col footer-brand-col">
             <h3>SafePDF</h3>
-            <p class="muted">Offline PDF toolkit for secure local processing. Merge, split, compress, convert, and repair without uploading files.</p>
-            <p class="small">Released under <a href="https://github.com/mcagriaksoy/SafePDF/blob/main/LICENSE">GPL-3.0</a></p>
+            <p class="muted">${t.tagline}</p>
+            <p class="small">${t.licensePrefix} <a href="https://github.com/mcagriaksoy/SafePDF/blob/main/LICENSE">GPL-3.0</a></p>
         </div>
 
         <div class="footer-col">
-            <h3>Popular Tools</h3>
+            <h3>${t.popularTools}</h3>
             <ul class="footer-links">
-                <li><a href="/${langPrefix}pdf-to-word.html">PDF to Word</a></li>
-                <li><a href="/${langPrefix}pdf-to-excel.html">PDF to Excel</a></li>
-                <li><a href="/${langPrefix}pdf-to-powerpoint.html">PDF to PPTX</a></li>
-                <li><a href="/${langPrefix}pdf-to-jpg.html">PDF to JPG</a></li>
-                <li><a href="/${langPrefix}word-to-pdf.html">Word to PDF</a></li>
-                <li><a href="/${langPrefix}jpg-to-pdf.html">JPG to PDF</a></li>
+                <li><a href="/${langPrefix}pdf-to-word.html">${t.pdfToWord}</a></li>
+                <li><a href="/${langPrefix}pdf-to-excel.html">${t.pdfToExcel}</a></li>
+                <li><a href="/${langPrefix}pdf-to-powerpoint.html">${t.pdfToPptx}</a></li>
+                <li><a href="/${langPrefix}pdf-to-jpg.html">${t.pdfToJpg}</a></li>
+                <li><a href="/${langPrefix}word-to-pdf.html">${t.wordToPdf}</a></li>
+                <li><a href="/${langPrefix}jpg-to-pdf.html">${t.jpgToPdf}</a></li>
             </ul>
         </div>
 
         <div class="footer-col">
-            <h3>Resources</h3>
+            <h3>${t.resources}</h3>
             <ul class="footer-links">
-                <li><a href="/downloads.html">Downloads</a></li>
-                <li><a href="/offline-pdf-tools.html">Offline PDF Guide</a></li>
-                <li><a href="/secure-pdf-processing.html">Secure PDF Processing</a></li>
-                <li><a href="/sustainability.html">Sustainability</a></li>
-                <li><a href="/terms.html">Terms of Use</a></li>
-                <li><a href="/privacy.html">Privacy</a></li>
-                <li><a href="/cookie-policy.html">Cookie Policy</a></li>
-                <li><a href="/impressum.html">Impressum</a></li>
-                <li><a href="/sitemap.xml">Sitemap</a></li>
+                <li><a href="/downloads.html">${t.downloads}</a></li>
+                <li><a href="/offline-pdf-tools.html">${t.offlineGuide}</a></li>
+                <li><a href="/secure-pdf-processing.html">${t.secureProcessing}</a></li>
+                <li><a href="/sustainability.html">${t.sustainability}</a></li>
+                <li><a href="/terms.html">${t.terms}</a></li>
+                <li><a href="/privacy.html">${t.privacy}</a></li>
+                <li><a href="/cookie-policy.html">${t.cookiePolicy}</a></li>
+                <li><a href="/impressum.html">${t.impressum}</a></li>
+                <li><a href="/sitemap.xml">${t.sitemap}</a></li>
             </ul>
         </div>
 
         <div class="footer-col">
-            <h3>Contact</h3>
+            <h3>${t.contact}</h3>
             <p class="small"><a href="mailto:info@safepdf.de">info@safepdf.de</a></p>
-            <p class="small"><a href="/contact.html">Contact Form</a></p>
-            <p class="small"><a href="/cookie-policy.html" id="cookie-settings-footer">Cookie Settings</a></p>
+            <p class="small"><a href="/contact.html">${t.contactForm}</a></p>
+            <p class="small"><a href="/cookie-policy.html" id="cookie-settings-footer">${t.cookieSettings}</a></p>
             <div class="footer-social-buttons">
                 <a href="https://github.com/mcagriaksoy/SafePDF" class="footer-social-btn" title="GitHub" aria-label="GitHub">
                     <i class="fab fa-github"></i>
@@ -62,7 +149,7 @@ function createFooter() {
     </div>
 
     <div class="container footer-bottom">
-        <p class="muted">© <span id="copy-year"></span> SafePDF. All rights reserved. <a href="https://github.com/mcagriaksoy/SafePDF">Repository</a></p>
+        <p class="muted">© <span id="copy-year"></span> SafePDF. ${t.rights} <a href="https://github.com/mcagriaksoy/SafePDF">${t.repository}</a></p>
         <div class="footer-trust-badges">
             <a href="https://www.checkdomain.de/unternehmen/garantie/ssl/popup/"
                onclick="window.open(this.href + '?host=' + window.location.host,'','height=600,width=560,scrollbars=yes'); return false;" class="ssl-seal-link" title="SSL-Zertifikat">
@@ -78,7 +165,7 @@ function createFooter() {
         </div>
     </div>
 
-    <button id="back-to-top" class="back-to-top" title="Back to top" aria-label="Back to top">↑</button>
+    <button id="back-to-top" class="back-to-top" title="${t.backToTop}" aria-label="${t.backToTop}">↑</button>
     `;
 
     const footer = document.querySelector("footer.site-footer#contact");

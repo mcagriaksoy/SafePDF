@@ -39,7 +39,7 @@
       "applicationCategory": "UtilitiesApplication",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
       "description": "Kostenloser, offline arbeitender Konverter zum Umwandeln von Word-Dokumenten in PDF, ohne sie hochzuladen.",
-      "softwareVersion": "1.0.0",
+      "softwareVersion": "1.2.0",
       "license": "https://opensource.org/licenses/GPL-3.0",
       "downloadUrl": "https://safepdf.de/downloads.html",
       "inLanguage": "de",
@@ -48,7 +48,7 @@
     }
     </script>
 
-    <link rel="stylesheet" href="../style.css?v=1793974194">
+    <link rel="stylesheet" href="../style.css?v=1.2.0-mobile">
     <script src="../head.js"></script>
     <script>
         const pageConfig = { baseUrl: "https://safepdf.de/", jsonLd: false };
@@ -68,62 +68,105 @@
 
                 <div class="badges">
                     <a class="btn primary" href="../downloads.html">SafePDF kostenlos herunterladen</a>
-                    <a class="btn" href="../index.html#buy-pro">Tarife vergleichen</a>
+                    <a class="btn" href="index.html#buy-pro">Tarife vergleichen</a>
+                </div>
+
+                <div class="proof-bar">
+                    <span class="proof-item"><span>100 % offline</span></span>
+                    <span class="proof-item"><span>Layout & Schriften erhalten</span></span>
+                    <span class="proof-item"><span>Windows · macOS · Linux</span></span>
                 </div>
             </div>
 
             <div class="hero-media">
-                <img class="hero-banner" src="../assets/app-file-preview.webp"
-                    fetchpriority="high" width="1536" height="764"
-                    alt="SafePDF Word-zu-PDF-Konverter-Oberfläche" />
+                <figure class="hero-shot">
+                    <img src="../assets/app-operation.webp?v=1.2.0"
+                        fetchpriority="high" width="1000" height="650"
+                        alt="SafePDF-Oberfläche für die lokale Word-zu-PDF-Konvertierung" />
+                    <figcaption class="hero-shot-caption">
+                        <span class="hero-shot-caption-text">Lokale Word-zu-PDF-Konvertierung — Verträge und Berichte bleiben bei Ihnen</span>
+                    </figcaption>
+                </figure>
             </div>
         </div>
     </header>
 
     <main class="content">
-        <section class="container">
-            <h2>Warum Word mit SafePDF in PDF umwandeln?</h2>
-            
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <h3>Festes, teilbares Layout</h3>
-                    <p>Verwandeln Sie eine DOCX in ein PDF, das auf jedem Gerät gleich aussieht.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Schriften und Bilder bleiben erhalten</h3>
-                    <p>Eingebettete Schriften, Bilder und Tabellen bleiben genau an ihrem Platz.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Funktioniert offline</h3>
-                    <p>Konvertieren Sie lokal, ohne das Dokument an einen Server zu senden.</p>
-                </div>
+        <section class="container workflow-section">
+            <div class="section-heading">
+                <p class="eyebrow">So funktioniert's</p>
+                <h2>In drei Schritten von Word zu PDF</h2>
+                <p class="lead">Alles läuft direkt in der Desktop-App auf Ihrem Computer — ohne Wartezeiten und ohne Cloud.</p>
             </div>
 
-            <h2>So wandeln Sie Word in PDF um</h2>
-            <ol class="steps-list">
-                <li><strong>SafePDF herunterladen:</strong> Holen Sie die kostenlose Version von unserer <a href="../downloads.html">Download-Seite</a></li>
-                <li><strong>Word-Datei öffnen:</strong> Starten Sie SafePDF und wählen Sie Ihre DOCX- oder DOC-Datei aus</li>
-                <li><strong>Konvertieren wählen:</strong> Wählen Sie die Konvertierungsoption „Word in PDF“</li>
-                <li><strong>PDF speichern:</strong> Exportieren Sie Ihr PDF-Dokument</li>
-            </ol>
+            <div class="workflow-steps">
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-operation.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Word in PDF wählen" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">1</span>
+                            <h3>Word in PDF wählen</h3>
+                        </div>
+                        <p>Starten Sie SafePDF und wählen Sie die Option <strong>Word in PDF</strong>.</p>
+                    </div>
+                </article>
 
-            <h2>Funktionen der Word-in-PDF-Konvertierung</h2>
-            <ul class="features-list">
-                <li>DOCX und DOC in PDF umwandeln</li>
-                <li>Alle Formatierungen und Stile beibehalten</li>
-                <li>Bilder und Grafiken beibehalten</li>
-                <li>Das Dokumentlayout unverändert lassen</li>
-                <li>Unterstützung für Schriften und Sonderzeichen</li>
-                <li>Keine Dateigrößenbeschränkungen</li>
-                <li>Stapelkonvertierung (Pro-Version)</li>
-                <li>100 % Offline-Verarbeitung</li>
-                <li>Keine Wasserzeichen auf konvertierten Dateien</li>
-            </ul>
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-file-preview.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Word-Dokument laden" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">2</span>
+                            <h3>Word-Dokument laden</h3>
+                        </div>
+                        <p>Wählen Sie Ihre DOC- oder DOCX-Datei aus oder ziehen Sie sie direkt ins Fenster.</p>
+                    </div>
+                </article>
 
-            <h2>Häufige Fragen</h2>
-            
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-settings.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Zielordner wählen & speichern" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">3</span>
+                            <h3>Zielordner wählen & speichern</h3>
+                        </div>
+                        <p>Legen Sie den Ausgabeordner fest und speichern Sie das fertige PDF ohne Upload lokal.</p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="converter-specs">
+                <div>
+                    <h2>Das steckt drin</h2>
+                    <ul class="features-list">
+                        <li>DOCX und DOC in PDF umwandeln</li>
+                        <li>Alle Formatierungen und Stile beibehalten</li>
+                        <li>Bilder und Grafiken beibehalten</li>
+                        <li>Das Dokumentlayout unverändert lassen</li>
+                        <li>Unterstützung für Schriften und Sonderzeichen</li>
+                        <li>Keine Dateigrößenbeschränkungen</li>
+                        <li>Stapelkonvertierung (Pro-Version)</li>
+                        <li>100 % Offline-Verarbeitung</li>
+                        <li>Keine Wasserzeichen auf konvertierten Dateien</li>
+                    </ul>
+                </div>
+
+                <aside class="converter-privacy-note">
+                    <h3>Warum ist die Offline-Konvertierung wichtig?</h3>
+                    <p>Wenn Sie Word lokal in PDF umwandeln, ohne etwas hochzuladen, bleiben Ihre Dokumente auf Ihrem Gerät. Das ist besonders wichtig für Verträge, sensible Berichte und Geschäftsdokumente.</p>
+                    <p><a class="text-link" href="../secure-pdf-processing.html">Mehr über sichere PDF-Verarbeitung erfahren →</a></p>
+                </aside>
+            </div>
+
+            <h2>Häufig gestellte Fragen</h2>
             <div class="faq-section">
                 <div class="faq-item">
                     <h3>Ist die Word-in-PDF-Konvertierung wirklich kostenlos?</h3>
@@ -149,39 +192,46 @@
                     <h3>Brauche ich eine Internetverbindung?</h3>
                     <p>Es ist keine Internetverbindung erforderlich. SafePDF funktioniert vollständig offline.</p>
                 </div>
-
-                <div class="faq-item">
-                    <h3>Warum ist die Offline-Konvertierung wichtig?</h3>
-                    <p>Wenn Sie Word lokal in PDF umwandeln, ohne etwas hochzuladen, bleiben Ihre Dokumente auf Ihrem Gerät. Das ist besonders wichtig für Verträge, sensible Berichte und Geschäftsdokumente. <a href="../secure-pdf-processing.html">Mehr über sichere PDF-Verarbeitung erfahren</a>.</p>
-                </div>
             </div>
 
-            <h2>Weitere PDF-Konverter, die Sie vielleicht brauchen</h2>
-            <div class="features-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-word.html" style="text-decoration: none;">PDF in Word</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Wandeln Sie Ihre PDFs zurück in bearbeitbares Word</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="jpg-to-pdf.html" style="text-decoration: none;">JPG in PDF</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Bilder in PDF-Dokumente umwandeln</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="png-to-pdf.html" style="text-decoration: none;">PNG in PDF</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PNG-Bilder zu PDF-Dateien zusammenfügen</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-text.html" style="text-decoration: none;">PDF in Text</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Reinen Text aus PDF-Dateien extrahieren</p>
-                </div>
+            <h2>Weitere PDF-Konverter</h2>
+            <div class="related-converters-grid">
+                <a class="related-converter-link" href="pdf-to-word.html">
+                    <div>
+                        <strong>PDF in Word</strong>
+                        <span>Wandeln Sie Ihre PDFs zurück in bearbeitbares Word</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="jpg-to-pdf.html">
+                    <div>
+                        <strong>JPG in PDF</strong>
+                        <span>Bilder in PDF-Dokumente umwandeln</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="png-to-pdf.html">
+                    <div>
+                        <strong>PNG in PDF</strong>
+                        <span>PNG-Bilder zu PDF-Dateien zusammenfügen</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="pdf-to-text.html">
+                    <div>
+                        <strong>PDF in Text</strong>
+                        <span>Reinen Text aus PDF-Dateien extrahieren</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
             </div>
 
             <div class="cta-section">
                 <h2>Bereit, Word in PDF umzuwandeln?</h2>
                 <p>Laden Sie SafePDF noch heute herunter und konvertieren Sie Ihre Word-Dokumente mit vollständiger Privatsphäre in PDF.</p>
-                <div style="text-align: center;">
+                <div>
                     <a class="btn primary large" href="../downloads.html">SafePDF kostenlos herunterladen</a>
-                    <p style="font-size: 0.85em; color: #666; margin: 4px 0 0 0;">Keine Registrierung erforderlich</p>
+                    <p class="cta-subtext">Keine Registrierung · Windows, macOS, Linux</p>
                 </div>
             </div>
         </section>

@@ -39,7 +39,7 @@
       "applicationCategory": "UtilitiesApplication",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
       "description": "Word belgelerini yüklemeden PDF'e dönüştürmek için ücretsiz, çevrimdışı çalışan dönüştürücü.",
-      "softwareVersion": "1.0.0",
+      "softwareVersion": "1.2.0",
       "license": "https://opensource.org/licenses/GPL-3.0",
       "downloadUrl": "https://safepdf.de/downloads.html",
       "inLanguage": "tr",
@@ -48,7 +48,7 @@
     }
     </script>
 
-    <link rel="stylesheet" href="../style.css?v=1793974194">
+    <link rel="stylesheet" href="../style.css?v=1.2.0-mobile">
     <script src="../head.js"></script>
     <script>
         const pageConfig = { baseUrl: "https://safepdf.de/", jsonLd: false };
@@ -68,62 +68,105 @@
 
                 <div class="badges">
                     <a class="btn primary" href="../downloads.html">SafePDF'i ücretsiz indir</a>
-                    <a class="btn" href="../index.html#buy-pro">Planları karşılaştır</a>
+                    <a class="btn" href="index.html#buy-pro">Planları karşılaştır</a>
+                </div>
+
+                <div class="proof-bar">
+                    <span class="proof-item"><span>%100 çevrimdışı</span></span>
+                    <span class="proof-item"><span>Düzen ve yazı tiplerini korur</span></span>
+                    <span class="proof-item"><span>Windows · macOS · Linux</span></span>
                 </div>
             </div>
 
             <div class="hero-media">
-                <img class="hero-banner" src="../assets/app-file-preview.webp"
-                    fetchpriority="high" width="1536" height="764"
-                    alt="SafePDF Word'den PDF'e dönüştürücü arayüzü" />
+                <figure class="hero-shot">
+                    <img src="../assets/app-operation.webp?v=1.2.0"
+                        fetchpriority="high" width="1000" height="650"
+                        alt="Yerel Word'den PDF'ye dönüştürme için SafePDF arayüzü" />
+                    <figcaption class="hero-shot-caption">
+                        <span class="hero-shot-caption-text">Yerel Word → PDF dönüştürme — sözleşme ve raporlar cihazınızda kalır</span>
+                    </figcaption>
+                </figure>
             </div>
         </div>
     </header>
 
     <main class="content">
-        <section class="container">
-            <h2>Word'ü neden SafePDF ile PDF'e dönüştürmelisiniz?</h2>
-            
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <h3>Sabit ve paylaşılabilir düzen</h3>
-                    <p>Bir DOCX'i her cihazda aynı görünen bir PDF'e dönüştürün.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Yazı tipleri ve resimler korunur</h3>
-                    <p>Gömülü yazı tipleri, resimler ve tablolar tam yerinde kalır.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Çevrimdışı çalışır</h3>
-                    <p>Belgeyi bir sunucuya göndermeden yerel olarak dönüştürün.</p>
-                </div>
+        <section class="container workflow-section">
+            <div class="section-heading">
+                <p class="eyebrow">Nasıl çalışır</p>
+                <h2>3 adımda Word'den PDF'e</h2>
+                <p class="lead">Tüm işlem kendi makinenizdeki masaüstü uygulamasında gerçekleşir; tarayıcı yükleme kuyruğu yoktur.</p>
             </div>
 
-            <h2>Word'ü PDF'e nasıl dönüştürürsünüz</h2>
-            <ol class="steps-list">
-                <li><strong>SafePDF'i indirin:</strong> Ücretsiz sürümü <a href="../downloads.html">indirmeler sayfamızdan</a> edinin</li>
-                <li><strong>Word dosyanızı açın:</strong> SafePDF'i başlatın ve DOCX veya DOC dosyanızı seçin</li>
-                <li><strong>Dönüştür'ü seçin:</strong> „Word'den PDF'e“ dönüştürme seçeneğini seçin</li>
-                <li><strong>PDF'inizi kaydedin:</strong> PDF belgenizi dışa aktarın</li>
-            </ol>
+            <div class="workflow-steps">
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-operation.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Word'den PDF'e seçin" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">1</span>
+                            <h3>Word'den PDF'e seçin</h3>
+                        </div>
+                        <p>SafePDF'i açın ve <strong>Word'den PDF'e</strong> dönüştürme seçeneğini seçin.</p>
+                    </div>
+                </article>
 
-            <h2>Word'den PDF'e dönüştürme özellikleri</h2>
-            <ul class="features-list">
-                <li>DOCX ve DOC'u PDF'e dönüştürün</li>
-                <li>Tüm biçimlendirmeyi ve stilleri koruyun</li>
-                <li>Resimleri ve grafikleri koruyun</li>
-                <li>Belge düzenini bozmadan saklayın</li>
-                <li>Yazı tipleri ve özel karakter desteği</li>
-                <li>Dosya boyutu sınırı yok</li>
-                <li>Toplu dönüştürme desteği (Pro sürüm)</li>
-                <li>%100 çevrimdışı işleme</li>
-                <li>Dönüştürülen dosyalarda filigran yok</li>
-            </ul>
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-file-preview.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Word belgenizi yükleyin" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">2</span>
+                            <h3>Word belgenizi yükleyin</h3>
+                        </div>
+                        <p>DOC veya DOCX dosyanızı bilgisayarınızdan seçin ya da pencereye sürükleyin.</p>
+                    </div>
+                </article>
 
-            <h2>Sıkça Sorulan Sorular</h2>
-            
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-settings.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Klasörü seçip PDF kaydedin" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">3</span>
+                            <h3>Klasörü seçip PDF kaydedin</h3>
+                        </div>
+                        <p>Çıktı klasörünü belirleyin ve paylaşmaya hazır PDF'yi yükleme olmadan kaydedin.</p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="converter-specs">
+                <div>
+                    <h2>Neler sunar?</h2>
+                    <ul class="features-list">
+                        <li>DOCX ve DOC'u PDF'e dönüştürün</li>
+                        <li>Tüm biçimlendirmeyi ve stilleri koruyun</li>
+                        <li>Resimleri ve grafikleri koruyun</li>
+                        <li>Belge düzenini bozmadan saklayın</li>
+                        <li>Yazı tipleri ve özel karakter desteği</li>
+                        <li>Dosya boyutu sınırı yok</li>
+                        <li>Toplu dönüştürme desteği (Pro sürüm)</li>
+                        <li>%100 çevrimdışı işleme</li>
+                        <li>Dönüştürülen dosyalarda filigran yok</li>
+                    </ul>
+                </div>
+
+                <aside class="converter-privacy-note">
+                    <h3>Çevrimdışı dönüştürme neden önemli?</h3>
+                    <p>Word'ü yükleme yapmadan yerel olarak PDF'e dönüştürdüğünüzde belgeleriniz cihazınızda kalır. Bu özellikle sözleşmeler, hassas raporlar ve iş belgeleri için önemlidir.</p>
+                    <p><a class="text-link" href="../secure-pdf-processing.html">Güvenli PDF işleme hakkında daha fazla bilgi edinin →</a></p>
+                </aside>
+            </div>
+
+            <h2>Sıkça sorulan sorular</h2>
             <div class="faq-section">
                 <div class="faq-item">
                     <h3>Word'den PDF'e dönüştürme gerçekten ücretsiz mi?</h3>
@@ -149,39 +192,46 @@
                     <h3>İnternet bağlantısına ihtiyacım var mı?</h3>
                     <p>İnternet bağlantısı gerekmez. SafePDF tamamen çevrimdışı çalışır.</p>
                 </div>
-
-                <div class="faq-item">
-                    <h3>Çevrimdışı dönüştürme neden önemli?</h3>
-                    <p>Word'ü yükleme yapmadan yerel olarak PDF'e dönüştürdüğünüzde belgeleriniz cihazınızda kalır. Bu özellikle sözleşmeler, hassas raporlar ve iş belgeleri için önemlidir. <a href="../secure-pdf-processing.html">Güvenli PDF işleme hakkında daha fazla bilgi edinin</a>.</p>
-                </div>
             </div>
 
-            <h2>İhtiyacınız Olabilecek Diğer PDF Dönüştürücüler</h2>
-            <div class="features-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-word.html" style="text-decoration: none;">PDF'ten Word'e</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PDF'lerinizi tekrar düzenlenebilir Word'e dönüştürün</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="jpg-to-pdf.html" style="text-decoration: none;">JPG'den PDF'e</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Görüntüleri PDF belgelerine dönüştürün</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="png-to-pdf.html" style="text-decoration: none;">PNG'den PDF'e</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PNG görüntülerini PDF dosyalarında birleştirin</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-text.html" style="text-decoration: none;">PDF'ten Metne</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PDF dosyalarından düz metin çıkarın</p>
-                </div>
+            <h2>Diğer PDF dönüştürücüler</h2>
+            <div class="related-converters-grid">
+                <a class="related-converter-link" href="pdf-to-word.html">
+                    <div>
+                        <strong>PDF'ten Word'e</strong>
+                        <span>PDF'lerinizi tekrar düzenlenebilir Word'e dönüştürün</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="jpg-to-pdf.html">
+                    <div>
+                        <strong>JPG'den PDF'e</strong>
+                        <span>Görüntüleri PDF belgelerine dönüştürün</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="png-to-pdf.html">
+                    <div>
+                        <strong>PNG'den PDF'e</strong>
+                        <span>PNG görüntülerini PDF dosyalarında birleştirin</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="pdf-to-text.html">
+                    <div>
+                        <strong>PDF'ten Metne</strong>
+                        <span>PDF dosyalarından düz metin çıkarın</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
             </div>
 
             <div class="cta-section">
                 <h2>Word'ü PDF'e dönüştürmeye hazır mısınız?</h2>
                 <p>SafePDF'i bugün indirin ve Word belgelerinizi tam gizlilikle PDF'e dönüştürmeye başlayın.</p>
-                <div style="text-align: center;">
+                <div>
                     <a class="btn primary large" href="../downloads.html">SafePDF'i ücretsiz indir</a>
-                    <p style="font-size: 0.85em; color: #666; margin: 4px 0 0 0;">Kayıt gerekmez</p>
+                    <p class="cta-subtext">Kayıt gerekmez · Windows, macOS, Linux</p>
                 </div>
             </div>
         </section>
