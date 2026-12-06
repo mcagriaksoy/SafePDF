@@ -39,7 +39,7 @@
       "applicationCategory": "UtilitiesApplication",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
       "description": "Kostenlose Offline-Desktop-App zum Extrahieren von Text aus PDF-Dateien, ohne sie hochzuladen.",
-      "softwareVersion": "1.0.0",
+      "softwareVersion": "1.2.0",
       "license": "https://opensource.org/licenses/GPL-3.0",
       "downloadUrl": "https://safepdf.de/downloads.html",
       "inLanguage": "de",
@@ -48,7 +48,7 @@
     }
     </script>
 
-    <link rel="stylesheet" href="../style.css?v=1793974194">
+    <link rel="stylesheet" href="../style.css?v=1.2.0-mobile">
     <script src="../head.js"></script>
     <script>
         const pageConfig = { baseUrl: "https://safepdf.de/", jsonLd: false };
@@ -68,61 +68,104 @@
 
                 <div class="badges">
                     <a class="btn primary" href="../downloads.html">SafePDF kostenlos herunterladen</a>
-                    <a class="btn" href="../index.html#buy-pro">Tarife vergleichen</a>
+                    <a class="btn" href="index.html#buy-pro">Tarife vergleichen</a>
+                </div>
+
+                <div class="proof-bar">
+                    <span class="proof-item"><span>100 % offline</span></span>
+                    <span class="proof-item"><span>Sauberer UTF-8-Text</span></span>
+                    <span class="proof-item"><span>Windows · macOS · Linux</span></span>
                 </div>
             </div>
 
             <div class="hero-media">
-                <img class="hero-banner" src="../assets/app-file-preview.webp"
-                    fetchpriority="high" width="1536" height="764"
-                    alt="SafePDF-Oberfläche zum Umwandeln von PDF in Text" />
+                <figure class="hero-shot">
+                    <img src="../assets/app-operation.webp?v=1.2.0"
+                        fetchpriority="high" width="1000" height="650"
+                        alt="SafePDF-Oberfläche zum lokalen Extrahieren von Text aus PDF-Dateien" />
+                    <figcaption class="hero-shot-caption">
+                        <span class="hero-shot-caption-text">Lokale PDF-zu-Text-Extraktion — sauberer UTF-8-Text auf Ihrem Rechner</span>
+                    </figcaption>
+                </figure>
             </div>
         </div>
     </header>
 
     <main class="content">
-        <section class="container">
-            <h2>Warum PDF mit SafePDF in Text umwandeln?</h2>
-            
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <h3>Sauberer, auswählbarer Text</h3>
-                    <p>Extrahieren Sie Text, den Sie kopieren, durchsuchen und weiterverwenden können.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Behält die Lesereihenfolge</h3>
-                    <p>Absätze und Zeilenumbrüche bleiben sinnvoll.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Private Extraktion</h3>
-                    <p>Das Dokument verlässt Ihr Gerät nie.</p>
-                </div>
+        <section class="container workflow-section">
+            <div class="section-heading">
+                <p class="eyebrow">So funktioniert's</p>
+                <h2>In drei Schritten von PDF zu Text</h2>
+                <p class="lead">Alles läuft direkt in der Desktop-App auf Ihrem Computer — ohne Wartezeiten und ohne Cloud.</p>
             </div>
 
-            <h2>So wandeln Sie PDF in Text um</h2>
-            <ol class="steps-list">
-                <li><strong>SafePDF herunterladen:</strong> Holen Sie die kostenlose Version von unserer <a href="../downloads.html">Download-Seite</a></li>
-                <li><strong>PDF öffnen:</strong> Starten Sie SafePDF und wählen Sie Ihre PDF-Datei</li>
-                <li><strong>Umwandeln wählen:</strong> Wählen Sie die Option "PDF in Text"</li>
-                <li><strong>Text speichern:</strong> Exportieren Sie Ihre Textdatei</li>
-            </ol>
+            <div class="workflow-steps">
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-operation.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Extract Text wählen" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">1</span>
+                            <h3>Extract Text wählen</h3>
+                        </div>
+                        <p>Starten Sie SafePDF und klicken Sie auf die Karte <strong>Extract Text</strong>.</p>
+                    </div>
+                </article>
 
-            <h2>Funktionen der PDF-in-Text-Umwandlung</h2>
-            <ul class="features-list">
-                <li>Gesamten Text aus PDF-Dateien extrahieren</li>
-                <li>In das Format reiner Text (.txt) umwandeln</li>
-                <li>Textinhalt und -struktur beibehalten</li>
-                <li>Aus einzelnen oder mehreren Seiten extrahieren</li>
-                <li>Keine Beschränkung der Dateigröße</li>
-                <li>Stapelverarbeitung (Pro-Version)</li>
-                <li>100 % Offline-Verarbeitung</li>
-                <li>Unterstützung verschiedener PDF-Kodierungen</li>
-            </ul>
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-file-preview.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="PDF hineinziehen & prüfen" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">2</span>
+                            <h3>PDF hineinziehen & prüfen</h3>
+                        </div>
+                        <p>Ziehen Sie Ihre PDF-Datei ins Fenster und prüfen Sie die Seiten in der lokalen Vorschau.</p>
+                    </div>
+                </article>
+
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-settings.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Zielordner wählen & speichern" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">3</span>
+                            <h3>Zielordner wählen & speichern</h3>
+                        </div>
+                        <p>Legen Sie den Ausgabeordner fest und speichern Sie durchsuchbaren Reintext lokal als TXT.</p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="converter-specs">
+                <div>
+                    <h2>Das steckt drin</h2>
+                    <ul class="features-list">
+                        <li>Gesamten Text aus PDF-Dateien extrahieren</li>
+                        <li>In das Format reiner Text (.txt) umwandeln</li>
+                        <li>Textinhalt und -struktur beibehalten</li>
+                        <li>Aus einzelnen oder mehreren Seiten extrahieren</li>
+                        <li>Keine Beschränkung der Dateigröße</li>
+                        <li>Stapelverarbeitung (Pro-Version)</li>
+                        <li>100 % Offline-Verarbeitung</li>
+                        <li>Unterstützung verschiedener PDF-Kodierungen</li>
+                    </ul>
+                </div>
+
+                <aside class="converter-privacy-note">
+                    <h3>Warum Text lokal aus PDFs extrahieren?</h3>
+                    <p>Wenn Ihre PDFs sensible Daten, Recherchen oder interne Dokumente enthalten, hält die lokale Textextraktion die Inhalte privat.</p>
+                    <p><a class="text-link" href="../offline-pdf-tools.html">Erfahren Sie, warum Offline-Werkzeuge wichtig sind →</a></p>
+                </aside>
+            </div>
 
             <h2>Häufig gestellte Fragen</h2>
-            
             <div class="faq-section">
                 <div class="faq-item">
                     <h3>Ist die Umwandlung von PDF in Text wirklich kostenlos?</h3>
@@ -148,39 +191,46 @@
                     <h3>Brauche ich eine Internetverbindung?</h3>
                     <p>Es ist keine Internetverbindung erforderlich. SafePDF funktioniert vollständig offline.</p>
                 </div>
-
-                <div class="faq-item">
-                    <h3>Warum Text lokal aus PDFs extrahieren?</h3>
-                    <p>Wenn Ihre PDFs sensible Daten, Recherchen oder interne Dokumente enthalten, hält die lokale Textextraktion die Inhalte privat. <a href="../offline-pdf-tools.html">Erfahren Sie, warum Offline-Werkzeuge wichtig sind</a>.</p>
-                </div>
             </div>
 
-            <h2>Weitere PDF-Konverter, die Sie brauchen könnten</h2>
-            <div class="features-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-word.html" style="text-decoration: none;">PDF in Word</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PDFs in bearbeitbare Dokumente umwandeln</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-excel.html" style="text-decoration: none;">PDF in Excel</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Tabellen aus PDFs extrahieren</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-jpg.html" style="text-decoration: none;">PDF in JPG</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PDF-Seiten als Bilder exportieren</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="../secure-pdf-processing.html" style="text-decoration: none;">Sicherheitsratgeber</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Erfahren Sie mehr über sichere PDF-Verarbeitung</p>
-                </div>
+            <h2>Weitere PDF-Konverter</h2>
+            <div class="related-converters-grid">
+                <a class="related-converter-link" href="pdf-to-word.html">
+                    <div>
+                        <strong>PDF in Word</strong>
+                        <span>PDFs in bearbeitbare Dokumente umwandeln</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="pdf-to-excel.html">
+                    <div>
+                        <strong>PDF in Excel</strong>
+                        <span>Tabellen aus PDFs extrahieren</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="pdf-to-jpg.html">
+                    <div>
+                        <strong>PDF in JPG</strong>
+                        <span>PDF-Seiten als Bilder exportieren</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="../secure-pdf-processing.html">
+                    <div>
+                        <strong>Sicherheitsratgeber</strong>
+                        <span>Erfahren Sie mehr über sichere PDF-Verarbeitung</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
             </div>
 
             <div class="cta-section">
                 <h2>Bereit, PDF in Text umzuwandeln?</h2>
                 <p>Laden Sie SafePDF noch heute herunter und beginnen Sie, Text mit vollständiger Privatsphäre aus Ihren PDF-Dateien zu extrahieren.</p>
-                <div style="text-align: center;">
+                <div>
                     <a class="btn primary large" href="../downloads.html">SafePDF kostenlos herunterladen</a>
-                    <p style="font-size: 0.85em; color: #666; margin: 4px 0 0 0;">Keine Registrierung erforderlich</p>
+                    <p class="cta-subtext">Keine Registrierung · Windows, macOS, Linux</p>
                 </div>
             </div>
         </section>

@@ -39,7 +39,7 @@
       "applicationCategory": "UtilitiesApplication",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
       "description": "Kostenloser, offline arbeitender Konverter zum Umwandeln von Excel-Tabellen in PDF, ohne sie hochzuladen.",
-      "softwareVersion": "1.0.0",
+      "softwareVersion": "1.2.0",
       "license": "https://opensource.org/licenses/GPL-3.0",
       "downloadUrl": "https://safepdf.de/downloads.html",
       "inLanguage": "de",
@@ -48,7 +48,7 @@
     }
     </script>
 
-    <link rel="stylesheet" href="../style.css?v=1793974194">
+    <link rel="stylesheet" href="../style.css?v=1.2.0-mobile">
     <script src="../head.js"></script>
     <script>
         const pageConfig = { baseUrl: "https://safepdf.de/", jsonLd: false };
@@ -68,62 +68,105 @@
 
                 <div class="badges">
                     <a class="btn primary" href="../downloads.html">SafePDF kostenlos herunterladen</a>
-                    <a class="btn" href="../index.html#buy-pro">Tarife vergleichen</a>
+                    <a class="btn" href="index.html#buy-pro">Tarife vergleichen</a>
+                </div>
+
+                <div class="proof-bar">
+                    <span class="proof-item"><span>100 % offline</span></span>
+                    <span class="proof-item"><span>Sauberer Tabellenumbruch</span></span>
+                    <span class="proof-item"><span>Windows · macOS · Linux</span></span>
                 </div>
             </div>
 
             <div class="hero-media">
-                <img class="hero-banner" src="../assets/app-file-preview.webp"
-                    fetchpriority="high" width="1536" height="764"
-                    alt="SafePDF Excel-zu-PDF-Konverter-Oberfläche" />
+                <figure class="hero-shot">
+                    <img src="../assets/app-operation.webp?v=1.2.0"
+                        fetchpriority="high" width="1000" height="650"
+                        alt="SafePDF-Oberfläche für die lokale Excel-zu-PDF-Konvertierung" />
+                    <figcaption class="hero-shot-caption">
+                        <span class="hero-shot-caption-text">Lokale Excel-zu-PDF-Konvertierung — Finanzdaten bleiben auf Ihrem Rechner</span>
+                    </figcaption>
+                </figure>
             </div>
         </div>
     </header>
 
     <main class="content">
-        <section class="container">
-            <h2>Warum Excel mit SafePDF in PDF umwandeln?</h2>
-            
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <h3>Tabellen bleiben lesbar</h3>
-                    <p>Die Struktur aus Zeilen und Spalten bleibt erhalten, damit die Zahlen weiterhin ausgerichtet sind.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Druckfertige Seiten</h3>
-                    <p>Erhalten Sie ein sauberes PDF, das auf die Seite passt, statt eines Bildschirmlayouts.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Standardmäßig privat</h3>
-                    <p>Ihre Tabelle wird auf Ihrem eigenen Gerät verarbeitet.</p>
-                </div>
+        <section class="container workflow-section">
+            <div class="section-heading">
+                <p class="eyebrow">So funktioniert's</p>
+                <h2>In drei Schritten von Excel zu PDF</h2>
+                <p class="lead">Alles läuft direkt in der Desktop-App auf Ihrem Computer — ohne Wartezeiten und ohne Cloud.</p>
             </div>
 
-            <h2>So wandeln Sie Excel in PDF um</h2>
-            <ol class="steps-list">
-                <li><strong>SafePDF herunterladen:</strong> Holen Sie die kostenlose Version von unserer <a href="../downloads.html">Download-Seite</a></li>
-                <li><strong>Excel-Datei öffnen:</strong> Starten Sie SafePDF und wählen Sie Ihre XLSX- oder XLS-Datei aus</li>
-                <li><strong>Konvertieren wählen:</strong> Wählen Sie die Konvertierungsoption „Excel in PDF“</li>
-                <li><strong>PDF speichern:</strong> Exportieren Sie Ihr PDF-Dokument</li>
-            </ol>
+            <div class="workflow-steps">
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-operation.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Excel in PDF wählen" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">1</span>
+                            <h3>Excel in PDF wählen</h3>
+                        </div>
+                        <p>Starten Sie SafePDF und wählen Sie die Option <strong>Excel in PDF</strong>.</p>
+                    </div>
+                </article>
 
-            <h2>Funktionen der Excel-in-PDF-Konvertierung</h2>
-            <ul class="features-list">
-                <li>XLSX und XLS in PDF umwandeln</li>
-                <li>Tabellenstruktur und Daten beibehalten</li>
-                <li>Zellformatierung und -stile beibehalten</li>
-                <li>Unterstützung für mehrere Arbeitsblätter</li>
-                <li>Diagramme und Grafiken beibehalten</li>
-                <li>Keine Dateigrößenbeschränkungen</li>
-                <li>Stapelkonvertierung (Pro-Version)</li>
-                <li>100 % Offline-Verarbeitung</li>
-                <li>Keine Wasserzeichen auf konvertierten Dateien</li>
-            </ul>
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-file-preview.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Arbeitsmappe laden" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">2</span>
+                            <h3>Arbeitsmappe laden</h3>
+                        </div>
+                        <p>Wählen Sie Ihre XLS- oder XLSX-Datei aus oder ziehen Sie sie lokal ins Fenster.</p>
+                    </div>
+                </article>
 
-            <h2>Häufige Fragen</h2>
-            
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-settings.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Zielordner wählen & speichern" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">3</span>
+                            <h3>Zielordner wählen & speichern</h3>
+                        </div>
+                        <p>Wählen Sie Ausrichtung und Ausgabeordner und speichern Sie das fertige PDF lokal.</p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="converter-specs">
+                <div>
+                    <h2>Das steckt drin</h2>
+                    <ul class="features-list">
+                        <li>XLSX und XLS in PDF umwandeln</li>
+                        <li>Tabellenstruktur und Daten beibehalten</li>
+                        <li>Zellformatierung und -stile beibehalten</li>
+                        <li>Unterstützung für mehrere Arbeitsblätter</li>
+                        <li>Diagramme und Grafiken beibehalten</li>
+                        <li>Keine Dateigrößenbeschränkungen</li>
+                        <li>Stapelkonvertierung (Pro-Version)</li>
+                        <li>100 % Offline-Verarbeitung</li>
+                        <li>Keine Wasserzeichen auf konvertierten Dateien</li>
+                    </ul>
+                </div>
+
+                <aside class="converter-privacy-note">
+                    <h3>Warum sollten Finanztabellen lokal konvertiert werden?</h3>
+                    <p>Excel-Dateien enthalten oft Finanzdaten, Budgets und sensible Zahlen. Die lokale Konvertierung stellt sicher, dass geschäftliche und persönliche Daten Ihr Gerät nie verlassen.</p>
+                    <p><a class="text-link" href="../secure-pdf-processing.html">Mehr über sichere PDF-Verarbeitung erfahren →</a></p>
+                </aside>
+            </div>
+
+            <h2>Häufig gestellte Fragen</h2>
             <div class="faq-section">
                 <div class="faq-item">
                     <h3>Ist die Excel-in-PDF-Konvertierung wirklich kostenlos?</h3>
@@ -149,39 +192,46 @@
                     <h3>Brauche ich eine Internetverbindung?</h3>
                     <p>Es ist keine Internetverbindung erforderlich. SafePDF funktioniert vollständig offline.</p>
                 </div>
-
-                <div class="faq-item">
-                    <h3>Warum sollten Finanztabellen lokal konvertiert werden?</h3>
-                    <p>Excel-Dateien enthalten oft Finanzdaten, Budgets und sensible Zahlen. Die lokale Konvertierung stellt sicher, dass geschäftliche und persönliche Daten Ihr Gerät nie verlassen. <a href="../secure-pdf-processing.html">Mehr über sichere PDF-Verarbeitung erfahren</a>.</p>
-                </div>
             </div>
 
-            <h2>Weitere PDF-Konverter, die Sie vielleicht brauchen</h2>
-            <div class="features-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-excel.html" style="text-decoration: none;">PDF in Excel</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Tabellen aus PDFs nach Excel extrahieren</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="word-to-pdf.html" style="text-decoration: none;">Word in PDF</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Word-Dokumente in PDF umwandeln</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="powerpoint-to-pdf.html" style="text-decoration: none;">PowerPoint in PDF</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Präsentationen in PDF umwandeln</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="../offline-pdf-tools.html" style="text-decoration: none;">Offline-Anleitung</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Warum Offline-Werkzeuge wichtig sind</p>
-                </div>
+            <h2>Weitere PDF-Konverter</h2>
+            <div class="related-converters-grid">
+                <a class="related-converter-link" href="pdf-to-excel.html">
+                    <div>
+                        <strong>PDF in Excel</strong>
+                        <span>Tabellen aus PDFs nach Excel extrahieren</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="word-to-pdf.html">
+                    <div>
+                        <strong>Word in PDF</strong>
+                        <span>Word-Dokumente in PDF umwandeln</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="powerpoint-to-pdf.html">
+                    <div>
+                        <strong>PowerPoint in PDF</strong>
+                        <span>Präsentationen in PDF umwandeln</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="../offline-pdf-tools.html">
+                    <div>
+                        <strong>Offline-Anleitung</strong>
+                        <span>Warum Offline-Werkzeuge wichtig sind</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
             </div>
 
             <div class="cta-section">
                 <h2>Bereit, Excel in PDF umzuwandeln?</h2>
                 <p>Laden Sie SafePDF noch heute herunter und konvertieren Sie Ihre Excel-Tabellen mit vollständiger Privatsphäre in PDF.</p>
-                <div style="text-align: center;">
+                <div>
                     <a class="btn primary large" href="../downloads.html">SafePDF kostenlos herunterladen</a>
-                    <p style="font-size: 0.85em; color: #666; margin: 4px 0 0 0;">Keine Registrierung erforderlich</p>
+                    <p class="cta-subtext">Keine Registrierung · Windows, macOS, Linux</p>
                 </div>
             </div>
         </section>

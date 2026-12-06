@@ -35,20 +35,38 @@ const navLabels = {
     }
 };
 
-function getCurrentLang() {
-    if (/^\/de(\/|$)/.test(window.location.pathname)) return "de";
-    if (/^\/tr(\/|$)/.test(window.location.pathname)) return "tr";
+const SUPPORTED_LANGS = new Set(["en", "de", "tr"]);
+const LANG_STORAGE_KEY = "safepdf-language-choice";
+const NAV_LANG_SESSION_KEY = "safepdf-nav-lang";
+
+function safeStorageGet(storage, key) {
+    try {
+        return storage.getItem(key);
+    } catch (_) {
+        return null;
+    }
+}
+
+function safeStorageSet(storage, key, value) {
+    try {
+        storage.setItem(key, value);
+    } catch (_) {
+        // Ignore storage errors in restricted browsing contexts.
+    }
+}
+
+function getPathLang(pathname = window.location.pathname) {
+    if (/^\/de(\/|$)/.test(pathname)) return "de";
+    if (/^\/tr(\/|$)/.test(pathname)) return "tr";
     return "en";
 }
 
-function shouldSuggestGerman() {
-    const isEnglishHomepage = window.location.pathname === "/" ||
-        window.location.pathname.endsWith("/index.html");
-    const hasLanguageChoice = window.localStorage.getItem("safepdf-language-choice");
-    const browserLanguages = navigator.languages || [navigator.language || ""];
-
-    return isEnglishHomepage && !hasLanguageChoice &&
-        browserLanguages.some(language => language.toLowerCase().startsWith("de"));
+function getNormalizedSlug(pathname = window.location.pathname) {
+    const path = pathname.replace(/^\/(de|tr)(\/|$)/, "/");
+    const rel = path.replace(/index\.html$/, "");
+    const isHome = rel === "/" || rel === "";
+    const slug = isHome ? "" : rel.replace(/^\//, "");
+    return { isHome, slug };
 }
 
 // Pages that have a static de/tr translation. When the current page has one,
@@ -61,11 +79,75 @@ const TRANSLATED_PAGES = new Set([
     "jpg-to-pdf.html", "png-to-pdf.html"
 ]);
 
+function isLocalizedPage(pathname = window.location.pathname) {
+    if (getPathLang(pathname) !== "en") return true;
+    const { isHome, slug } = getNormalizedSlug(pathname);
+    return isHome || TRANSLATED_PAGES.has(slug);
+}
+
+function hasGermanBrowserLanguage() {
+    const browserLanguages = navigator.languages || [navigator.language || ""];
+    return browserLanguages.some(language => String(language).toLowerCase().startsWith("de"));
+}
+
+function getGermanRedirectTarget() {
+    if (getPathLang() !== "en" || !isLocalizedPage()) return null;
+    if (safeStorageGet(window.localStorage, LANG_STORAGE_KEY)) return null;
+    if (!hasGermanBrowserLanguage()) return null;
+
+    const { isHome, slug } = getNormalizedSlug();
+    const targetPath = isHome ? "/de/" : "/de/" + slug;
+    return targetPath + window.location.search + window.location.hash;
+}
+
+function getReferrerLang() {
+    if (!document.referrer) return null;
+    try {
+        const refUrl = new URL(document.referrer, window.location.href);
+        if (refUrl.origin !== window.location.origin) return null;
+        const refLang = getPathLang(refUrl.pathname);
+        if (refLang !== "en") return refLang;
+        if (isLocalizedPage(refUrl.pathname)) return "en";
+    } catch (_) {
+        // Ignore malformed referrer.
+    }
+    return null;
+}
+
+function getCurrentLang() {
+    if (isLocalizedPage()) {
+        const pageLang = getPathLang();
+        safeStorageSet(window.sessionStorage, NAV_LANG_SESSION_KEY, pageLang);
+        return pageLang;
+    }
+
+    const sessionLang = safeStorageGet(window.sessionStorage, NAV_LANG_SESSION_KEY);
+    if (SUPPORTED_LANGS.has(sessionLang)) return sessionLang;
+
+    const refLang = getReferrerLang();
+    if (SUPPORTED_LANGS.has(refLang)) {
+        safeStorageSet(window.sessionStorage, NAV_LANG_SESSION_KEY, refLang);
+        return refLang;
+    }
+
+    const storedLang = safeStorageGet(window.localStorage, LANG_STORAGE_KEY);
+    if (SUPPORTED_LANGS.has(storedLang)) {
+        safeStorageSet(window.sessionStorage, NAV_LANG_SESSION_KEY, storedLang);
+        return storedLang;
+    }
+
+    if (hasGermanBrowserLanguage()) {
+        safeStorageSet(window.sessionStorage, NAV_LANG_SESSION_KEY, "de");
+        return "de";
+    }
+
+    return "en";
+}
+
+window.getSafePdfLang = getCurrentLang;
+
 function buildLangUrl(lang) {
-    const path = window.location.pathname.replace(/^\/(de|tr)(\/|$)/, "/");
-    const rel = path.replace(/index\.html$/, "");
-    const isHome = rel === "/" || rel === "";
-    const slug = isHome ? "" : rel.replace(/^\//, "");
+    const { isHome, slug } = getNormalizedSlug();
     if (lang === "en") {
         return isHome ? "/" : "/" + slug;
     }
@@ -77,9 +159,11 @@ function buildLangUrl(lang) {
 }
 
 function createNavigation() {
-    if (shouldSuggestGerman()) {
-        window.localStorage.setItem("safepdf-language-choice", "de");
-        window.location.replace("/de/");
+    const redirectTarget = getGermanRedirectTarget();
+    if (redirectTarget) {
+        safeStorageSet(window.localStorage, LANG_STORAGE_KEY, "de");
+        safeStorageSet(window.sessionStorage, NAV_LANG_SESSION_KEY, "de");
+        window.location.replace(redirectTarget);
         return;
     }
 
@@ -90,9 +174,9 @@ function createNavigation() {
     const lang = getCurrentLang();
     const labels = navLabels[lang] || navLabels.en;
     const base = inLangFolder ? '../' : '';
-    const anchorPrefix = isIndex ? '' : 'index.html';
-    // index.html always lives in the same folder as the current page.
-    const brandLink = 'index.html';
+    const anchorPrefix = isIndex ? '' : (inLangFolder ? 'index.html' : (lang === 'en' ? 'index.html' : '/' + lang + '/'));
+    // Keep users in their active language when clicking the brand logo from shared root pages.
+    const brandLink = inLangFolder ? 'index.html' : (lang === 'en' ? 'index.html' : '/' + lang + '/');
     const flags = inLangFolder ? flagMapLangFolder : flagMap;
 
     const links = [
@@ -158,13 +242,52 @@ function initializeNavigation(flags, currentLang) {
         langSelect.addEventListener('change', function () {
             const selected = langSelect.value;
             updateFlag();
-            window.localStorage.setItem("safepdf-language-choice", selected);
+            safeStorageSet(window.localStorage, LANG_STORAGE_KEY, selected);
+            safeStorageSet(window.sessionStorage, NAV_LANG_SESSION_KEY, selected);
             if (selected === currentLang) return;
             window.location.href = buildLangUrl(selected);
         });
 
         updateFlag();
     }
+}
+
+function rewriteSharedPageLinks() {
+    if (isLocalizedPage()) return;
+    const lang = getCurrentLang();
+    if (lang === "en") return;
+
+    const prefix = window.location.protocol === "file:" ? lang + "/" : "/" + lang + "/";
+
+    document.querySelectorAll("a[href]").forEach(anchor => {
+        if (anchor.closest(".navbar, .top-news-bar, .site-footer")) return;
+        const rawHref = anchor.getAttribute("href");
+        if (!rawHref || rawHref.startsWith("#") || /^(mailto:|tel:|javascript:)/i.test(rawHref)) return;
+
+        try {
+            const resolved = new URL(rawHref, window.location.href);
+            if (resolved.origin !== window.location.origin) return;
+            if (getPathLang(resolved.pathname) !== "en") return;
+
+            let isHome = false;
+            let slug = "";
+            if (window.location.protocol === "file:") {
+                const fileName = resolved.pathname.split("/").pop() || "";
+                isHome = fileName === "" || fileName === "index.html";
+                slug = isHome ? "" : fileName;
+            } else {
+                ({ isHome, slug } = getNormalizedSlug(resolved.pathname));
+            }
+
+            if (isHome) {
+                anchor.setAttribute("href", prefix + (window.location.protocol === "file:" ? "index.html" : "") + resolved.search + resolved.hash);
+            } else if (TRANSLATED_PAGES.has(slug)) {
+                anchor.setAttribute("href", prefix + slug + resolved.search + resolved.hash);
+            }
+        } catch (_) {
+            // Ignore unparseable href values.
+        }
+    });
 }
 
 function initHeroGalleries() {
@@ -233,8 +356,13 @@ function initHeroGalleries() {
     });
 }
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initHeroGalleries);
-} else {
+function initNavEnhancements() {
+    rewriteSharedPageLinks();
     initHeroGalleries();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNavEnhancements);
+} else {
+    initNavEnhancements();
 }

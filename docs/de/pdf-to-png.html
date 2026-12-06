@@ -39,7 +39,7 @@
       "applicationCategory": "UtilitiesApplication",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
       "description": "Kostenlose Offline-Desktop-App zum Umwandeln von PDF-Seiten in PNG-Bilder, ohne die Dateien hochzuladen.",
-      "softwareVersion": "1.0.0",
+      "softwareVersion": "1.2.0",
       "license": "https://opensource.org/licenses/GPL-3.0",
       "downloadUrl": "https://safepdf.de/downloads.html",
       "inLanguage": "de",
@@ -48,7 +48,7 @@
     }
     </script>
 
-    <link rel="stylesheet" href="../style.css?v=1793974194">
+    <link rel="stylesheet" href="../style.css?v=1.2.0-mobile">
     <script src="../head.js"></script>
     <script>
         const pageConfig = { baseUrl: "https://safepdf.de/", jsonLd: false };
@@ -68,62 +68,105 @@
 
                 <div class="badges">
                     <a class="btn primary" href="../downloads.html">SafePDF kostenlos herunterladen</a>
-                    <a class="btn" href="../index.html#buy-pro">Tarife vergleichen</a>
+                    <a class="btn" href="index.html#buy-pro">Tarife vergleichen</a>
+                </div>
+
+                <div class="proof-bar">
+                    <span class="proof-item"><span>100 % offline</span></span>
+                    <span class="proof-item"><span>Verlustfreier PNG-Export</span></span>
+                    <span class="proof-item"><span>Windows · macOS · Linux</span></span>
                 </div>
             </div>
 
             <div class="hero-media">
-                <img class="hero-banner" src="../assets/app-file-preview.webp"
-                    fetchpriority="high" width="1536" height="764"
-                    alt="SafePDF-Oberfläche zum Umwandeln von PDF in PNG" />
+                <figure class="hero-shot">
+                    <img src="../assets/app-operation.webp?v=1.2.0"
+                        fetchpriority="high" width="1000" height="650"
+                        alt="SafePDF-Oberfläche für die verlustfreie lokale PDF-zu-PNG-Konvertierung" />
+                    <figcaption class="hero-shot-caption">
+                        <span class="hero-shot-caption-text">Lokaler PDF-zu-PNG-Export — verlustfreie Bilder ohne Uploads</span>
+                    </figcaption>
+                </figure>
             </div>
         </div>
     </header>
 
     <main class="content">
-        <section class="container">
-            <h2>Warum PDF mit SafePDF in PNG umwandeln?</h2>
-            
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <h3>Verlustfreie Seiten</h3>
-                    <p>Exportieren Sie Seiten ohne Kompressionsartefakte.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Transparenz-Unterstützung</h3>
-                    <p>Nützlich für Grafik- und Designarbeiten.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Keine Uploads</h3>
-                    <p>Ihre PDF wird lokal gerendert.</p>
-                </div>
+        <section class="container workflow-section">
+            <div class="section-heading">
+                <p class="eyebrow">So funktioniert's</p>
+                <h2>In drei Schritten von PDF zu PNG</h2>
+                <p class="lead">Alles läuft direkt in der Desktop-App auf Ihrem Computer — ohne Wartezeiten und ohne Cloud.</p>
             </div>
 
-            <h2>So wandeln Sie PDF in PNG um</h2>
-            <ol class="steps-list">
-                <li><strong>SafePDF herunterladen:</strong> Holen Sie die kostenlose Version von unserer <a href="../downloads.html">Download-Seite</a></li>
-                <li><strong>PDF öffnen:</strong> Starten Sie SafePDF und wählen Sie Ihre PDF-Datei</li>
-                <li><strong>Umwandeln wählen:</strong> Wählen Sie die Option "PDF in PNG"</li>
-                <li><strong>Bilder speichern:</strong> Exportieren Sie Ihre PNG-Bilder</li>
-            </ol>
+            <div class="workflow-steps">
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-operation.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="PDF in PNG wählen" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">1</span>
+                            <h3>PDF in PNG wählen</h3>
+                        </div>
+                        <p>Starten Sie SafePDF und wählen Sie die Option <strong>PDF in PNG</strong>.</p>
+                    </div>
+                </article>
 
-            <h2>Funktionen der PDF-in-PNG-Umwandlung</h2>
-            <ul class="features-list">
-                <li>PDF-Seiten in PNG-Bilder umwandeln</li>
-                <li>Alle Seiten oder ausgewählte Seiten umwandeln</li>
-                <li>Verlustfreie Bildqualität</li>
-                <li>Transparenz-Unterstützung</li>
-                <li>Ausgabe in hoher Auflösung</li>
-                <li>Keine Beschränkung der Dateigröße</li>
-                <li>Stapelverarbeitung (Pro-Version)</li>
-                <li>100 % Offline-Verarbeitung</li>
-                <li>Keine Wasserzeichen auf den umgewandelten Bildern</li>
-            </ul>
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-file-preview.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="PDF hineinziehen & prüfen" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">2</span>
+                            <h3>PDF hineinziehen & prüfen</h3>
+                        </div>
+                        <p>Ziehen Sie Ihre PDF-Datei ins Fenster und prüfen Sie die Seiten vorab in der lokalen Vorschau.</p>
+                    </div>
+                </article>
+
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-settings.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Auflösung wählen & speichern" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">3</span>
+                            <h3>Auflösung wählen & speichern</h3>
+                        </div>
+                        <p>Wählen Sie Seitenbereich und Ausgabeordner und speichern Sie verlustfreie PNGs lokal.</p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="converter-specs">
+                <div>
+                    <h2>Das steckt drin</h2>
+                    <ul class="features-list">
+                        <li>PDF-Seiten in PNG-Bilder umwandeln</li>
+                        <li>Alle Seiten oder ausgewählte Seiten umwandeln</li>
+                        <li>Verlustfreie Bildqualität</li>
+                        <li>Transparenz-Unterstützung</li>
+                        <li>Ausgabe in hoher Auflösung</li>
+                        <li>Keine Beschränkung der Dateigröße</li>
+                        <li>Stapelverarbeitung (Pro-Version)</li>
+                        <li>100 % Offline-Verarbeitung</li>
+                        <li>Keine Wasserzeichen auf den umgewandelten Bildern</li>
+                    </ul>
+                </div>
+
+                <aside class="converter-privacy-note">
+                    <h3>Sollte ich mir Sorgen machen, PDFs auf Online-Konverter hochzuladen?</h3>
+                    <p>Ja - das Hochladen sensibler PDFs, Scans oder Design-Dateien auf externe Dienste birgt unnötige Risiken. SafePDF behält alle Umwandlungen auf Ihrem Gerät, für besseren Datenschutz.</p>
+                    <p><a class="text-link" href="../secure-pdf-processing.html">Mehr über sichere PDF-Verarbeitung erfahren →</a></p>
+                </aside>
+            </div>
 
             <h2>Häufig gestellte Fragen</h2>
-            
             <div class="faq-section">
                 <div class="faq-item">
                     <h3>Ist die Umwandlung von PDF in PNG wirklich kostenlos?</h3>
@@ -149,39 +192,46 @@
                     <h3>Brauche ich eine Internetverbindung?</h3>
                     <p>Es ist keine Internetverbindung erforderlich. SafePDF funktioniert vollständig offline.</p>
                 </div>
-
-                <div class="faq-item">
-                    <h3>Sollte ich mir Sorgen machen, PDFs auf Online-Konverter hochzuladen?</h3>
-                    <p>Ja - das Hochladen sensibler PDFs, Scans oder Design-Dateien auf externe Dienste birgt unnötige Risiken. SafePDF behält alle Umwandlungen auf Ihrem Gerät, für besseren Datenschutz. <a href="../secure-pdf-processing.html">Mehr über sichere PDF-Verarbeitung erfahren</a>.</p>
-                </div>
             </div>
 
-            <h2>Weitere PDF-Konverter, die Sie brauchen könnten</h2>
-            <div class="features-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-jpg.html" style="text-decoration: none;">PDF in JPG</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PDFs in JPG-Bilder umwandeln</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-word.html" style="text-decoration: none;">PDF in Word</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PDFs in bearbeitbare Word-Dokumente umwandeln</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="png-to-pdf.html" style="text-decoration: none;">PNG in PDF</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PNG-Bilder zu PDF zusammenfügen</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-text.html" style="text-decoration: none;">PDF in Text</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Text aus PDFs extrahieren</p>
-                </div>
+            <h2>Weitere PDF-Konverter</h2>
+            <div class="related-converters-grid">
+                <a class="related-converter-link" href="pdf-to-jpg.html">
+                    <div>
+                        <strong>PDF in JPG</strong>
+                        <span>PDFs in JPG-Bilder umwandeln</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="pdf-to-word.html">
+                    <div>
+                        <strong>PDF in Word</strong>
+                        <span>PDFs in bearbeitbare Word-Dokumente umwandeln</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="png-to-pdf.html">
+                    <div>
+                        <strong>PNG in PDF</strong>
+                        <span>PNG-Bilder zu PDF zusammenfügen</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="pdf-to-text.html">
+                    <div>
+                        <strong>PDF in Text</strong>
+                        <span>Text aus PDFs extrahieren</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
             </div>
 
             <div class="cta-section">
                 <h2>Bereit, PDF in PNG umzuwandeln?</h2>
                 <p>Laden Sie SafePDF noch heute herunter und wandeln Sie Ihre PDF-Seiten mit vollständiger Privatsphäre in PNG-Bilder um.</p>
-                <div style="text-align: center;">
+                <div>
                     <a class="btn primary large" href="../downloads.html">SafePDF kostenlos herunterladen</a>
-                    <p style="font-size: 0.85em; color: #666; margin: 4px 0 0 0;">Keine Registrierung erforderlich</p>
+                    <p class="cta-subtext">Keine Registrierung · Windows, macOS, Linux</p>
                 </div>
             </div>
         </section>

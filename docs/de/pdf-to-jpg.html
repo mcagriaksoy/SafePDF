@@ -39,7 +39,7 @@
       "applicationCategory": "UtilitiesApplication",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
       "description": "Kostenlose Offline-Desktop-App zum Umwandeln von PDF-Seiten in JPG-Bilder, ohne die Dateien hochzuladen.",
-      "softwareVersion": "1.0.0",
+      "softwareVersion": "1.2.0",
       "license": "https://opensource.org/licenses/GPL-3.0",
       "downloadUrl": "https://safepdf.de/downloads.html",
       "inLanguage": "de",
@@ -48,7 +48,7 @@
     }
     </script>
 
-    <link rel="stylesheet" href="../style.css?v=1793974194">
+    <link rel="stylesheet" href="../style.css?v=1.2.0-mobile">
     <script src="../head.js"></script>
     <script>
         const pageConfig = { baseUrl: "https://safepdf.de/", jsonLd: false };
@@ -64,123 +64,166 @@
         <div class="container hero-inner">
             <div class="hero-text">
                 <h1>PDF in JPG umwandeln</h1>
-                <p class="lead">Wandeln Sie Ihre PDF-Seiten mit SafePDF offline in hochwertige JPG-Bilder um. Ihre Dateien verlassen Ihr Gerät nie - 100 % Datenschutz garantiert.</p>
+                <p class="lead">Exportieren Sie PDF-Seiten direkt auf Ihrem Rechner als scharfe JPG-Bilder. Keine Uploads, kein Dateigrößenlimit und keine Registrierung.</p>
 
                 <div class="badges">
                     <a class="btn primary" href="../downloads.html">SafePDF kostenlos herunterladen</a>
-                    <a class="btn" href="../index.html#buy-pro">Tarife vergleichen</a>
+                    <a class="btn" href="index.html#buy-pro">Tarife vergleichen</a>
+                </div>
+
+                <div class="proof-bar">
+                    <span class="proof-item"><span>100 % offline</span></span>
+                    <span class="proof-item"><span>Alle oder einzelne Seiten</span></span>
+                    <span class="proof-item"><span>Windows · macOS · Linux</span></span>
                 </div>
             </div>
 
             <div class="hero-media">
-                <img class="hero-banner" src="../assets/app-file-preview.webp"
-                    fetchpriority="high" width="1536" height="764"
-                    alt="SafePDF-Oberfläche zum Umwandeln von PDF in JPG" />
+                <figure class="hero-shot">
+                    <img src="../assets/app-operation.webp?v=1.2.0"
+                        fetchpriority="high" width="1000" height="650"
+                        alt="SafePDF-Oberfläche zum lokalen Umwandeln von PDF in JPG" />
+                    <figcaption class="hero-shot-caption">
+                        <span class="hero-shot-caption-text">Lokaler PDF-zu-JPG-Export — Dateien bleiben auf Ihrem Gerät</span>
+                    </figcaption>
+                </figure>
             </div>
         </div>
     </header>
 
     <main class="content">
-        <section class="container">
-            <h2>Warum PDF mit SafePDF in JPG umwandeln?</h2>
-            
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <h3>Auflösung wählen</h3>
-                    <p>Wählen Sie die Ausgabequalität, die zu Ihrem Einsatz passt.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Jede Seite exportiert</h3>
-                    <p>Verwandeln Sie jede Seite in eine eigene Bilddatei.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Privater Export</h3>
-                    <p>Das Rendern erfolgt auf Ihrem Gerät.</p>
-                </div>
+        <section class="container workflow-section">
+            <div class="section-heading">
+                <p class="eyebrow">So funktioniert's</p>
+                <h2>In drei Schritten von PDF zu JPG</h2>
+                <p class="lead">Alles läuft direkt in der Desktop-App auf Ihrem Computer — ohne Wartezeiten und ohne Cloud.</p>
             </div>
 
-            <h2>So wandeln Sie PDF in JPG um</h2>
-            <ol class="steps-list">
-                <li><strong>SafePDF herunterladen:</strong> Holen Sie die kostenlose Version von unserer <a href="../downloads.html">Download-Seite</a></li>
-                <li><strong>PDF öffnen:</strong> Starten Sie SafePDF und wählen Sie Ihre PDF-Datei</li>
-                <li><strong>Umwandeln wählen:</strong> Wählen Sie die Option "PDF in JPG"</li>
-                <li><strong>Bilder speichern:</strong> Exportieren Sie Ihre JPG-Bilder</li>
-            </ol>
+            <div class="workflow-steps">
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-operation.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Schritt 1: PDF in JPG in der SafePDF-Funktionsübersicht auswählen" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">1</span>
+                            <h3>PDF in JPG wählen</h3>
+                        </div>
+                        <p>Starten Sie SafePDF und klicken Sie auf der Startansicht auf die Karte <strong>PDF to JPG</strong>.</p>
+                    </div>
+                </article>
 
-            <h2>Funktionen der PDF-in-JPG-Umwandlung</h2>
-            <ul class="features-list">
-                <li>PDF-Seiten in JPG-Bilder umwandeln</li>
-                <li>Alle Seiten oder ausgewählte Seiten umwandeln</li>
-                <li>Einstellungen für die Bildqualität anpassen</li>
-                <li>Ausgabe in hoher Auflösung</li>
-                <li>Keine Beschränkung der Dateigröße</li>
-                <li>Stapelverarbeitung (Pro-Version)</li>
-                <li>100 % Offline-Verarbeitung</li>
-                <li>Keine Wasserzeichen auf den umgewandelten Bildern</li>
-            </ul>
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-file-preview.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Schritt 2: PDF per Drag & Drop öffnen und in der lokalen Vorschau prüfen" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">2</span>
+                            <h3>PDF hineinziehen &amp; prüfen</h3>
+                        </div>
+                        <p>Ziehen Sie Ihre PDF-Datei ins Fenster und prüfen Sie die Seiten vorab in der lokalen Vorschau.</p>
+                    </div>
+                </article>
+
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-settings.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Schritt 3: Bildqualität, Seitenbereich und Zielordner festlegen" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">3</span>
+                            <h3>Qualität wählen &amp; speichern</h3>
+                        </div>
+                        <p>Stellen Sie die gewünschte Qualität und Seiten ein und speichern Sie die JPGs direkt in Ihren Ordner.</p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="converter-specs">
+                <div>
+                    <h2>Das steckt drin</h2>
+                    <ul class="features-list">
+                        <li>Jede Seite als eigene JPG-Datei exportieren</li>
+                        <li>Alle Seiten oder gezielte Seitenbereiche wählen</li>
+                        <li>Auflösung und Bildqualität frei anpassen</li>
+                        <li>Kein Dateigrößenlimit und keine Wasserzeichen</li>
+                        <li>100 % lokales Rendern ohne Internet</li>
+                        <li>Stapelverarbeitung für mehrere PDFs (Pro)</li>
+                    </ul>
+                </div>
+
+                <aside class="converter-privacy-note">
+                    <h3>Warum offline umwandeln?</h3>
+                    <p>Ausweise, Verträge, Rechnungen und interne Präsentationen bleiben auf Ihrer Festplatte statt auf fremden Servern.</p>
+                    <p><a class="text-link" href="../offline-pdf-tools.html">Mehr über Offline-PDF-Werkzeuge →</a></p>
+                </aside>
+            </div>
 
             <h2>Häufig gestellte Fragen</h2>
-            
             <div class="faq-section">
                 <div class="faq-item">
-                    <h3>Ist die Umwandlung von PDF in JPG wirklich kostenlos?</h3>
-                    <p>Ja! Die grundlegende Umwandlung von PDF in JPG ist mit SafePDF völlig kostenlos. Keine versteckten Kosten, keine Testbeschränkungen.</p>
+                    <h3>Ist die Umwandlung von PDF in JPG kostenlos?</h3>
+                    <p>Ja. Die Einzeldatei-Umwandlung ist kostenlos und Open Source unter GPL-3.0 — ohne Wasserzeichen oder Testlimits. Pro ergänzt Stapelverarbeitung für mehrere PDFs gleichzeitig.</p>
                 </div>
 
                 <div class="faq-item">
-                    <h3>Bleiben meine Dateien privat?</h3>
-                    <p>Absolut. Alle Umwandlungen von PDF in JPG erfolgen lokal auf Ihrem Gerät. Ihre Dateien verlassen Ihren Computer nie.</p>
+                    <h3>Kann ich nur bestimmte Seiten exportieren?</h3>
+                    <p>Ja. Sie können vor dem Export das komplette Dokument oder gezielt einzelne Seiten auswählen.</p>
                 </div>
 
                 <div class="faq-item">
-                    <h3>Kann ich nur bestimmte Seiten umwandeln?</h3>
-                    <p>Ja, Sie können alle Seiten umwandeln oder bestimmte Seiten Ihrer PDF in JPG auswählen.</p>
+                    <h3>Wie gut ist die Bildqualität der JPG-Dateien?</h3>
+                    <p>Sie steuern Auflösung und Qualitätsstufe direkt in SafePDF, um gestochen scharfe Ergebnisse oder kleine Dateien zu erhalten.</p>
                 </div>
 
                 <div class="faq-item">
-                    <h3>Welche Qualität haben die JPG-Bilder?</h3>
-                    <p>SafePDF erzeugt hochwertige JPG-Bilder. Sie können die Qualitätseinstellungen anpassen, um Dateigröße und Bildqualität abzuwägen.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h3>Brauche ich eine Internetverbindung?</h3>
-                    <p>Es ist keine Internetverbindung erforderlich. SafePDF funktioniert vollständig offline.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h3>Warum PDFs lokal in Bilder umwandeln?</h3>
-                    <p>Wenn Sie PDFs auf einen Online-Bildkonverter hochladen, verlassen Ihre Dateien Ihr Gerät. SafePDF verarbeitet alles lokal und behält Scans, Dokumente und sensible PDFs auf Ihrem Computer. <a href="../offline-pdf-tools.html">Erfahren Sie, warum Offline-Werkzeuge wichtig sind</a>.</p>
+                    <h3>Funktioniert das ohne Internetverbindung?</h3>
+                    <p>Ja. Die gesamte Verarbeitung läuft lokal auf Ihrem Rechner — völlig offline.</p>
                 </div>
             </div>
 
-            <h2>Weitere PDF-Konverter, die Sie brauchen könnten</h2>
-            <div class="features-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-png.html" style="text-decoration: none;">PDF in PNG</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PDFs mit Transparenz in PNG umwandeln</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-word.html" style="text-decoration: none;">PDF in Word</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PDFs in bearbeitbare Word-Dokumente umwandeln</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="jpg-to-pdf.html" style="text-decoration: none;">JPG in PDF</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Bilder zurück in PDF umwandeln</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-excel.html" style="text-decoration: none;">PDF in Excel</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Tabellen und Daten aus PDFs extrahieren</p>
-                </div>
+            <h2>Weitere PDF-Konverter</h2>
+            <div class="related-converters-grid">
+                <a class="related-converter-link" href="pdf-to-png.html">
+                    <div>
+                        <strong>PDF in PNG</strong>
+                        <span>Verlustfreier Seitenexport mit scharfen Kanten</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="jpg-to-pdf.html">
+                    <div>
+                        <strong>JPG in PDF</strong>
+                        <span>JPG-Bilder wieder zu einem PDF zusammenfügen</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="pdf-to-word.html">
+                    <div>
+                        <strong>PDF in Word</strong>
+                        <span>PDFs in bearbeitbare DOCX-Dateien umwandeln</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="pdf-to-excel.html">
+                    <div>
+                        <strong>PDF in Excel</strong>
+                        <span>Tabellen und Zahlen in Kalkulationen übernehmen</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
             </div>
 
             <div class="cta-section">
-                <h2>Bereit, PDF in JPG umzuwandeln?</h2>
-                <p>Laden Sie SafePDF noch heute herunter und wandeln Sie Ihre PDF-Seiten mit vollständiger Privatsphäre in JPG-Bilder um.</p>
-                <div style="text-align: center;">
+                <h2>Bereit, PDF lokal in JPG umzuwandeln?</h2>
+                <p>Laden Sie SafePDF herunter und exportieren Sie PDF-Seiten als JPG — ohne eine einzige Datei hochzuladen.</p>
+                <div>
                     <a class="btn primary large" href="../downloads.html">SafePDF kostenlos herunterladen</a>
-                    <p style="font-size: 0.85em; color: #666; margin: 4px 0 0 0;">Keine Registrierung erforderlich</p>
+                    <p class="cta-subtext">Keine Registrierung · Windows, macOS, Linux</p>
                 </div>
             </div>
         </section>

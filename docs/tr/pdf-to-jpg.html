@@ -39,7 +39,7 @@
       "applicationCategory": "UtilitiesApplication",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
       "description": "PDF sayfalarını dosyaları yüklemeden JPG görüntülerine dönüştüren ücretsiz çevrimdışı masaüstü uygulaması.",
-      "softwareVersion": "1.0.0",
+      "softwareVersion": "1.2.0",
       "license": "https://opensource.org/licenses/GPL-3.0",
       "downloadUrl": "https://safepdf.de/downloads.html",
       "inLanguage": "tr",
@@ -48,7 +48,7 @@
     }
     </script>
 
-    <link rel="stylesheet" href="../style.css?v=1793974194">
+    <link rel="stylesheet" href="../style.css?v=1.2.0-mobile">
     <script src="../head.js"></script>
     <script>
         const pageConfig = { baseUrl: "https://safepdf.de/", jsonLd: false };
@@ -64,123 +64,166 @@
         <div class="container hero-inner">
             <div class="hero-text">
                 <h1>PDF'yi JPG'ye Dönüştürün</h1>
-                <p class="lead">PDF sayfalarınızı SafePDF ile çevrimdışı olarak yüksek kaliteli JPG görüntülerine dönüştürün. Dosyalarınız cihazınızdan asla ayrılmaz - %100 gizlilik garantisi.</p>
+                <p class="lead">PDF sayfalarınızı doğrudan kendi bilgisayarınızda net JPG görüntülerine dönüştürün. Dosya yükleme yok, boyut sınırı yok, hesap gerekmez.</p>
 
                 <div class="badges">
                     <a class="btn primary" href="../downloads.html">SafePDF'i Ücretsiz İndir</a>
-                    <a class="btn" href="../index.html#buy-pro">Planları Karşılaştır</a>
+                    <a class="btn" href="index.html#buy-pro">Planları Karşılaştır</a>
+                </div>
+
+                <div class="proof-bar">
+                    <span class="proof-item"><span>%100 çevrimdışı</span></span>
+                    <span class="proof-item"><span>Tüm sayfalar veya seçili aralık</span></span>
+                    <span class="proof-item"><span>Windows · macOS · Linux</span></span>
                 </div>
             </div>
 
             <div class="hero-media">
-                <img class="hero-banner" src="../assets/app-file-preview.webp"
-                    fetchpriority="high" width="1536" height="764"
-                    alt="SafePDF PDF'den JPG'ye dönüştürücü arayüzü" />
+                <figure class="hero-shot">
+                    <img src="../assets/app-operation.webp?v=1.2.0"
+                        fetchpriority="high" width="1000" height="650"
+                        alt="Yerel PDF'den JPG'ye dönüştürme için SafePDF masaüstü arayüzü" />
+                    <figcaption class="hero-shot-caption">
+                        <span class="hero-shot-caption-text">Yerel PDF → JPG dışa aktarma — dosyalar cihazınızdan çıkmaz</span>
+                    </figcaption>
+                </figure>
             </div>
         </div>
     </header>
 
     <main class="content">
-        <section class="container">
-            <h2>PDF'yi Neden SafePDF ile JPG'ye Dönüştürmelisiniz?</h2>
-            
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <h3>Çözünürlüğü siz seçin</h3>
-                    <p>Kullanımınıza uygun çıktı kalitesini seçin.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Her sayfa dışa aktarılır</h3>
-                    <p>Her sayfayı ayrı bir görüntü dosyasına dönüştürün.</p>
-                </div>
-
-                <div class="feature-card">
-                    <h3>Gizli dışa aktarma</h3>
-                    <p>İşleme cihazınızda gerçekleşir.</p>
-                </div>
+        <section class="container workflow-section">
+            <div class="section-heading">
+                <p class="eyebrow">Nasıl çalışır</p>
+                <h2>3 adımda PDF'den JPG'ye</h2>
+                <p class="lead">Tüm işlem kendi makinenizdeki masaüstü uygulamasında gerçekleşir; tarayıcı yükleme kuyruğu yoktur.</p>
             </div>
 
-            <h2>PDF'yi JPG'ye Nasıl Dönüştürürsünüz</h2>
-            <ol class="steps-list">
-                <li><strong>SafePDF'i İndirin:</strong> Ücretsiz sürümü <a href="../downloads.html">indirme sayfamızdan</a> edinin</li>
-                <li><strong>PDF'nizi Açın:</strong> SafePDF'i başlatın ve PDF dosyanızı seçin</li>
-                <li><strong>Dönüştür'ü Seçin:</strong> "PDF'den JPG'ye" dönüştürme seçeneğini seçin</li>
-                <li><strong>Görüntülerinizi Kaydedin:</strong> JPG görüntülerinizi dışa aktarın</li>
-            </ol>
+            <div class="workflow-steps">
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-operation.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Adım 1: SafePDF işlem ekranından PDF'den JPG'ye seçeneğini seçin" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">1</span>
+                            <h3>PDF to JPG'yi seçin</h3>
+                        </div>
+                        <p>SafePDF'i açın ve ana işlem ekranından <strong>PDF to JPG</strong> kartına tıklayın.</p>
+                    </div>
+                </article>
 
-            <h2>PDF'den JPG'ye Dönüştürme Özellikleri</h2>
-            <ul class="features-list">
-                <li>PDF sayfalarını JPG görüntülerine dönüştürün</li>
-                <li>Tüm sayfaları veya belirli sayfaları dönüştürün</li>
-                <li>Görüntü kalitesi ayarlarını değiştirin</li>
-                <li>Yüksek çözünürlüklü çıktı</li>
-                <li>Dosya boyutu sınırı yok</li>
-                <li>Toplu dönüştürme desteği (Pro sürümü)</li>
-                <li>%100 çevrimdışı işleme</li>
-                <li>Dönüştürülen görüntülerde filigran yok</li>
-            </ul>
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-file-preview.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Adım 2: PDF dosyasını bırakın ve canlı önizleme ile sayfaları kontrol edin" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">2</span>
+                            <h3>PDF'i bırakın ve önizleyin</h3>
+                        </div>
+                        <p>Dosyanızı sürükleyip bırakın ve dışa aktarmadan önce yerel önizlemede sayfaları kontrol edin.</p>
+                    </div>
+                </article>
 
-            <h2>Sıkça Sorulan Sorular</h2>
-            
-            <div class="faq-section">
-                <div class="faq-item">
-                    <h3>PDF'den JPG'ye dönüştürme gerçekten ücretsiz mi?</h3>
-                    <p>Evet! Temel PDF'den JPG'ye dönüştürme SafePDF ile tamamen ücretsizdir. Gizli ücret yok, deneme sınırlaması yok.</p>
+                <article class="workflow-step">
+                    <div class="workflow-shot">
+                        <img src="../assets/app-settings.webp?v=1.2.0" width="1000" height="650" loading="lazy"
+                            alt="Adım 3: Görüntü kalitesini, sayfa aralığını ve çıktı klasörünü seçin" />
+                    </div>
+                    <div class="workflow-body">
+                        <div class="workflow-step-head">
+                            <span class="workflow-step-num" aria-hidden="true">3</span>
+                            <h3>Kaliteyi seçip kaydedin</h3>
+                        </div>
+                        <p>Çözünürlüğü ve sayfaları seçip JPG dosyalarını doğrudan belirlediğiniz klasöre kaydedin.</p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="converter-specs">
+                <div>
+                    <h2>Neler sunar?</h2>
+                    <ul class="features-list">
+                        <li>Her sayfayı ayrı bir JPG dosyası olarak dışa aktarma</li>
+                        <li>Tüm sayfaları veya seçili sayfa aralığını dönüştürme</li>
+                        <li>Ayarlanabilir çözünürlük ve görüntü kalitesi</li>
+                        <li>Dosya boyutu sınırı ve filigran yok</li>
+                        <li>İnternet olmadan %100 yerel işleme</li>
+                        <li>Birden fazla PDF için toplu kuyruk (Pro)</li>
+                    </ul>
                 </div>
 
+                <aside class="converter-privacy-note">
+                    <h3>Neden çevrimdışı dönüştürmeli?</h3>
+                    <p>Kimlik taramaları, sözleşmeler, faturalar ve sunumlar harici sunuculara yüklenmek yerine kendi diskinizde kalır.</p>
+                    <p><a class="text-link" href="../offline-pdf-tools.html">Çevrimdışı PDF rehberini okuyun →</a></p>
+                </aside>
+            </div>
+
+            <h2>Sıkça sorulan sorular</h2>
+            <div class="faq-section">
                 <div class="faq-item">
-                    <h3>Dosyalarım gizli kalıyor mu?</h3>
-                    <p>Kesinlikle. Tüm PDF'den JPG'ye dönüştürmeler cihazınızda yerel olarak gerçekleşir. Dosyalarınız bilgisayarınızdan asla ayrılmaz.</p>
+                    <h3>PDF'den JPG'ye dönüştürme ücretsiz mi?</h3>
+                    <p>Evet. Tekil dosya dönüştürme GPL-3.0 altında tamamen ücretsiz ve açık kaynaklıdır; filigran veya deneme süresi yoktur. Pro sürümü aynı anda birden fazla PDF için toplu işlem ekler.</p>
                 </div>
 
                 <div class="faq-item">
                     <h3>Yalnızca belirli sayfaları dönüştürebilir miyim?</h3>
-                    <p>Evet, tüm sayfaları dönüştürebilir veya PDF'inizden belirli sayfaları JPG'ye seçebilirsiniz.</p>
+                    <p>Evet. Dışa aktarmadan önce belgenin tamamını ya da yalnızca istediğiniz sayfa aralığını seçebilirsiniz.</p>
                 </div>
 
                 <div class="faq-item">
-                    <h3>JPG görüntülerinin kalitesi ne olacak?</h3>
-                    <p>SafePDF yüksek kaliteli JPG görüntüleri üretir. Dosya boyutu ile görüntü kalitesini dengelemek için kalite ayarlarını değiştirebilirsiniz.</p>
+                    <h3>JPG görüntü kalitesi nasıl olur?</h3>
+                    <p>Dosya boyutu ve netlik arasında istediğiniz dengeyi kurmak için çözünürlük ve kalite ayarını SafePDF içinden seçebilirsiniz.</p>
                 </div>
 
                 <div class="faq-item">
-                    <h3>İnternet bağlantısına ihtiyacım var mı?</h3>
-                    <p>İnternet bağlantısı gerekmez. SafePDF tamamen çevrimdışı çalışır.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h3>PDF'leri neden yerel olarak görüntülere dönüştürmeliyim?</h3>
-                    <p>PDF'leri çevrimiçi bir görüntü dönüştürücüye yüklediğinizde dosyalarınız cihazınızdan ayrılır. SafePDF her şeyi yerel olarak işler; taramaları, belgeleri ve hassas PDF'leri bilgisayarınızda tutar. <a href="../offline-pdf-tools.html">Çevrimdışı araçların neden önemli olduğunu görün</a>.</p>
+                    <h3>İnternet bağlantısı olmadan çalışır mı?</h3>
+                    <p>Evet. Tüm dönüştürme doğrudan bilgisayarınızda gerçekleşir, tamamen çevrimdışı çalışır.</p>
                 </div>
             </div>
 
-            <h2>İhtiyaç Duyabileceğiniz Diğer PDF Dönüştürücüler</h2>
-            <div class="features-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-png.html" style="text-decoration: none;">PDF'den PNG'ye</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PDF'leri şeffaflıkla PNG'ye dönüştürün</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-word.html" style="text-decoration: none;">PDF'den Word'e</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PDF'leri düzenlenebilir Word belgelerine dönüştürün</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="jpg-to-pdf.html" style="text-decoration: none;">JPG'den PDF'ye</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">Görüntüleri tekrar PDF'ye dönüştürün</p>
-                </div>
-                <div style="padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h3 style="margin-top: 0; font-size: 16px;"><a href="pdf-to-excel.html" style="text-decoration: none;">PDF'den Excel'e</a></h3>
-                    <p style="font-size: 14px; margin-bottom: 0;">PDF'lerden tablo ve veri çıkarın</p>
-                </div>
+            <h2>Diğer PDF dönüştürücüler</h2>
+            <div class="related-converters-grid">
+                <a class="related-converter-link" href="pdf-to-png.html">
+                    <div>
+                        <strong>PDF'den PNG'ye</strong>
+                        <span>Keskin kenarlı, kayıpsız sayfa dışa aktarımı</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="jpg-to-pdf.html">
+                    <div>
+                        <strong>JPG'den PDF'ye</strong>
+                        <span>JPG görsellerini tekrar tek PDF'te birleştirin</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="pdf-to-word.html">
+                    <div>
+                        <strong>PDF'den Word'e</strong>
+                        <span>PDF'leri düzenlenebilir DOCX dosyalarına çevirin</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="related-converter-link" href="pdf-to-excel.html">
+                    <div>
+                        <strong>PDF'den Excel'e</strong>
+                        <span>Tablo ve sayıları elektronik tabloya aktarın</span>
+                    </div>
+                    <span class="related-converter-arrow" aria-hidden="true">→</span>
+                </a>
             </div>
 
             <div class="cta-section">
-                <h2>PDF'yi JPG'ye Dönüştürmeye Hazır mısınız?</h2>
-                <p>SafePDF'i bugün indirin ve PDF sayfalarınızı tam gizlilikle JPG görüntülerine dönüştürmeye başlayın.</p>
-                <div style="text-align: center;">
+                <h2>PDF'yi yerel olarak JPG'ye dönüştürmeye hazır mısınız?</h2>
+                <p>SafePDF'i indirin ve tek bir dosya bile yüklemeden PDF sayfalarınızı JPG görüntülerine çevirin.</p>
+                <div>
                     <a class="btn primary large" href="../downloads.html">SafePDF'i Ücretsiz İndir</a>
-                    <p style="font-size: 0.85em; color: #666; margin: 4px 0 0 0;">Kayıt gerekmez</p>
+                    <p class="cta-subtext">Kayıt gerekmez · Windows, macOS, Linux</p>
                 </div>
             </div>
         </section>
