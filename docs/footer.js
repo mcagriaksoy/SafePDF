@@ -151,6 +151,7 @@ function createFooter() {
     <div class="container footer-bottom">
         <p class="muted">© <span id="copy-year"></span> SafePDF. ${t.rights} <a href="https://github.com/mcagriaksoy/SafePDF">${t.repository}</a></p>
         <div class="footer-trust-badges">
+            <a href="https://launchaf.com/" target="_blank" rel="noopener" data-launchaf-badge="true"><img src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2" alt="Featured on LaunchAF" width="200" height="56" /></a>
             <a href="https://www.checkdomain.de/unternehmen/garantie/ssl/popup/"
                onclick="window.open(this.href + '?host=' + window.location.host,'','height=600,width=560,scrollbars=yes'); return false;" class="ssl-seal-link" title="SSL-Zertifikat">
                 <img src="https://www.checkdomain.de/assets/bundles/web/app/widget/seal/img/ssl_certificate/de/150x150.png" alt="SSL-Zertifikat" class="ssl-seal-img" />

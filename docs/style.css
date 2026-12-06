@@ -2762,6 +2762,23 @@ body {
   display: block;
 }
 
+[data-launchaf-badge="true"] {
+  display: inline-flex;
+  align-items: center;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+[data-launchaf-badge="true"]:hover {
+  transform: translateY(-2px);
+  opacity: 0.92;
+}
+
+[data-launchaf-badge="true"] img {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+
 .footer-payment-logos {
   display: flex;
   align-items: center;
