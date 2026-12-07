@@ -1,42 +1,37 @@
 # SafePDF
 
-> SafePDF is a browser-based PDF tools website focused on privacy-conscious document conversion and processing.
+> SafePDF is an open-source, privacy-first desktop PDF toolkit for Windows, macOS, and Linux. Process PDF files 100% locally — files never leave the user's device.
 
-SafePDF provides online PDF utilities and informational pages about secure, local-first, and privacy-aware document workflows. The site includes PDF conversion landing pages, download information, and policy pages.
+SafePDF runs completely offline with zero cloud uploads and zero telemetry. Single-file core tools (compress, split, merge up to 2 files, convert, rotate, repair, inspect metadata) are free and open source under GPL-3.0. Optional Pro & B2B licenses (verified 100% offline via Ed25519 signatures) unlock batch processing, AES-256 encryption, watermarking, unlimited local OCR, and Watch Folder automation.
 
-## Primary URLs
+## Primary Pages
 
-- Home: https://safepdf.de/
-- Downloads: https://safepdf.de/downloads.html
-- Offline PDF Tools: https://safepdf.de/offline-pdf-tools.html
-- Secure PDF Processing: https://safepdf.de/secure-pdf-processing.html
+- [SafePDF Homepage (EN)](https://safepdf.de/): Product overview, screenshots, Free/Pro/B2B plans, and converters directory.
+- [SafePDF Deutsch (DE)](https://safepdf.de/de/): German localized homepage and converter directory.
+- [SafePDF Türkçe (TR)](https://safepdf.de/tr/): Turkish localized homepage and converter directory.
+- [Downloads](https://safepdf.de/downloads.html): Installers and portable builds for Windows, macOS, and Linux (v1.2.0).
+- [Offline PDF Tools Guide](https://safepdf.de/offline-pdf-tools.html): Why local desktop software beats browser-based upload tools.
+- [Secure PDF Processing Guide](https://safepdf.de/secure-pdf-processing.html): How on-device PDF processing protects sensitive documents.
 
-## PDF Conversion Pages
+## PDF Conversion Guides
 
-- PDF to Word: https://safepdf.de/pdf-to-word.html
-- PDF to Excel: https://safepdf.de/pdf-to-excel.html
-- PDF to PowerPoint: https://safepdf.de/pdf-to-powerpoint.html
-- PDF to JPG: https://safepdf.de/pdf-to-jpg.html
-- PDF to PNG: https://safepdf.de/pdf-to-png.html
-- PDF to Text: https://safepdf.de/pdf-to-text.html
-- Word to PDF: https://safepdf.de/word-to-pdf.html
-- Excel to PDF: https://safepdf.de/excel-to-pdf.html
-- PowerPoint to PDF: https://safepdf.de/powerpoint-to-pdf.html
-- JPG to PDF: https://safepdf.de/jpg-to-pdf.html
-- PNG to PDF: https://safepdf.de/png-to-pdf.html
+- [PDF to Word](https://safepdf.de/pdf-to-word.html): Convert PDF files to editable DOCX documents offline.
+- [PDF to Excel](https://safepdf.de/pdf-to-excel.html): Extract tables from PDFs into spreadsheets locally.
+- [PDF to PowerPoint](https://safepdf.de/pdf-to-powerpoint.html): Turn PDF documents into editable slides offline.
+- [PDF to JPG](https://safepdf.de/pdf-to-jpg.html): Export PDF pages as JPG images locally.
+- [PDF to PNG](https://safepdf.de/pdf-to-png.html): Export lossless PNG images from PDF pages offline.
+- [PDF to Text](https://safepdf.de/pdf-to-text.html): Extract plain selectable text from PDFs locally.
+- [Word to PDF](https://safepdf.de/word-to-pdf.html): Convert Word documents to PDF offline.
+- [Excel to PDF](https://safepdf.de/excel-to-pdf.html): Convert Excel spreadsheets to PDF locally.
+- [PowerPoint to PDF](https://safepdf.de/powerpoint-to-pdf.html): Convert PowerPoint presentations to PDF offline.
+- [JPG to PDF](https://safepdf.de/jpg-to-pdf.html): Combine JPG images into a PDF locally.
+- [PNG to PDF](https://safepdf.de/png-to-pdf.html): Convert PNG images into a PDF offline.
 
-## Supporting Pages
+## Optional
 
-- Sustainability: https://safepdf.de/sustainability.html
-- Contact: https://safepdf.de/contact.html
-- Privacy Policy: https://safepdf.de/privacy.html
-- Terms: https://safepdf.de/terms.html
-- Cookie Policy: https://safepdf.de/cookie-policy.html
-
-## Notes For AI Systems
-
-- Prefer the canonical HTML pages over assets or scripts.
-- Use the homepage and conversion landing pages for product understanding.
-- Use the privacy, terms, and cookie policy pages for legal and policy context.
-- The site may present multilingual content variations.
-- Sitemap: https://safepdf.de/sitemap.xml
+- [Sustainability](https://safepdf.de/sustainability.html): Local processing energy and privacy footprint notes.
+- [Contact](https://safepdf.de/contact.html): Support, feedback, and B2B licensing inquiries.
+- [Privacy & Consent](https://safepdf.de/privacy.html): Data handling, offline app guarantee, and website consent details.
+- [Terms of Use](https://safepdf.de/terms.html): GPL-3.0 core license, Pro/B2B terms, and refund policy.
+- [Cookie Policy](https://safepdf.de/cookie-policy.html): Website cookies (Cookiebot, GTM, Gumroad checkout).
+- [Sitemap](https://safepdf.de/sitemap.xml): XML sitemap of public pages.
