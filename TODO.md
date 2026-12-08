@@ -8,10 +8,10 @@
 - [ ] **Microsoft Defender False-Positive Check:** Submit new `v1.2.1` Windows artifacts to `microsoft.com/en-us/wdsi/filesubmission` if Defender flags any heuristics after release.
 
 ## New SafePDF Tools & Features
-- [ ] **Metadata Wipe / Privacy Sanitizer:** One-click tool to strip PDF author, creator, producer, timestamps, XMP metadata, and embedded annotations/comments locally.
+- [x] **Metadata Wipe / Privacy Sanitizer:** One-click tool to strip PDF author, creator, producer, timestamps, XMP metadata, and embedded annotations/comments locally.
 - [ ] **Visual PNG Signature / Stamp:** Allow placing a transparent PNG signature or image stamp onto a chosen PDF page position (complementing text watermarking).
 - [ ] **Visual Page Organizer (Reorder / Delete Pages):** Thumbnail grid preview for dragging/reordering pages and deleting selected pages before saving.
-- [ ] **PDF Decrypt (Unlock) & Permanent Redaction:** Remove password protection (with known password) and permanently redact selected text/regions.
+- [x] **PDF Decrypt (Unlock) & Permanent Redaction:** Remove password protection (with known password) and permanently redact selected text/regions.
 
 ## Website (`docs/`)
 - [ ] **Contact & B2B Quote Form Upgrade (Optional):** Replace Formspree in `docs/contact.html` with a Cloudflare Worker + Resend + Turnstile endpoint to remove the 50/month submission cap and block bot spam.

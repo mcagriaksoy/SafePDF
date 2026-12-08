@@ -723,3 +723,97 @@ class PDFOperations:
             return True, f"Watermark added to PDF: {output_path}"
         except Exception as e:
             return False, f"PDF watermark failed: {e}"
+
+    def sanitize_metadata(
+        self, input_path: str, output_path: str, strip_annotations: bool = True
+    ) -> Tuple[bool, str]:
+        """Strip standard metadata, XMP XML metadata, and optionally annotations/comments."""
+        try:
+            import fitz
+
+            self.update_progress(15)
+            doc = fitz.open(input_path)
+            try:
+                doc.set_metadata({})
+                try:
+                    doc.del_xml_metadata()
+                except Exception:
+                    pass
+
+                if strip_annotations:
+                    total = max(1, len(doc))
+                    for idx, page in enumerate(doc):
+                        annots = list(page.annots() or [])
+                        for annot in annots:
+                            page.delete_annot(annot)
+                        self.update_progress(20 + int(70 * (idx + 1) / total))
+
+                def _write_clean(tmp_path):
+                    doc.save(tmp_path, garbage=4, deflate=True)
+
+                self._atomic_write_via_path(output_path, _write_clean)
+            finally:
+                doc.close()
+            self.update_progress(100)
+            return True, f"Metadata sanitized: {output_path}"
+        except Exception as e:
+            return False, f"Metadata sanitization failed: {e}"
+
+    def decrypt_pdf(self, input_path: str, output_path: str, password: str) -> Tuple[bool, str]:
+        """Remove password protection from a PDF when the valid password is provided."""
+        try:
+            import fitz
+
+            self.update_progress(15)
+            doc = fitz.open(input_path)
+            try:
+                if doc.needs_pass:
+                    if not password or not doc.authenticate(password):
+                        return False, "Incorrect password for encrypted PDF."
+
+                def _write_unlocked(tmp_path):
+                    doc.save(tmp_path, encryption=fitz.PDF_ENCRYPT_NONE)
+
+                self._atomic_write_via_path(output_path, _write_unlocked)
+            finally:
+                doc.close()
+            self.update_progress(100)
+            return True, f"PDF unlocked: {output_path}"
+        except Exception as e:
+            return False, f"PDF decryption failed: {e}"
+
+    def redact_pdf(self, input_path: str, output_path: str, terms_text: str) -> Tuple[bool, str]:
+        """Permanently redact matching sensitive text across all pages (Pro/B2B)."""
+        raw_terms = [t.strip() for line in (terms_text or "").splitlines() for t in line.split(",") if t.strip()]
+        if not raw_terms:
+            return False, "Please enter at least one word or phrase to redact."
+        try:
+            import fitz
+
+            self.update_progress(10)
+            doc = fitz.open(input_path)
+            try:
+                total = max(1, len(doc))
+                redacted_count = 0
+                for idx, page in enumerate(doc):
+                    page_hits = 0
+                    for term in raw_terms:
+                        rects = page.search_for(term)
+                        for rect in rects:
+                            page.add_redact_annot(rect, fill=(0, 0, 0))
+                            page_hits += 1
+                    if page_hits:
+                        page.apply_redactions()
+                        redacted_count += page_hits
+                    self.update_progress(10 + int(80 * (idx + 1) / total))
+
+                def _write_redacted(tmp_path):
+                    doc.save(tmp_path, garbage=4, deflate=True)
+
+                self._atomic_write_via_path(output_path, _write_redacted)
+            finally:
+                doc.close()
+            self.update_progress(100)
+            return True, f"Permanently redacted {redacted_count} match(es): {output_path}"
+        except Exception as e:
+            return False, f"PDF redaction failed: {e}"

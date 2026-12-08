@@ -602,30 +602,107 @@ class OperationSettingsUI:
             value="docx",
         ).pack(anchor="w")
 
+    def _inspect_pdf_summary(self, pdf_path: str, include_stats: bool = False) -> list[str]:
+        """Inspect a PDF locally and return human-readable metadata/hidden-info lines."""
+        lines: list[str] = []
+        if not pdf_path:
+            return lines
+        try:
+            import fitz
+
+            doc = fitz.open(pdf_path)
+            try:
+                if include_stats:
+                    lines.append(f"• Pages: {len(doc)}")
+                    lines.append(f"• Encrypted: {'Yes' if doc.is_encrypted else 'No'}")
+                meta = doc.metadata or {}
+                for k, v in meta.items():
+                    if v:
+                        lines.append(f"• {k}: {v}")
+                if doc.get_xml_metadata():
+                    lines.append("• XMP XML Metadata: Present")
+                annot_count = sum(len(list(p.annots() or [])) for p in doc)
+                if annot_count:
+                    lines.append(f"• Annotations / Comments: {annot_count}")
+                if include_stats:
+                    link_count = sum(len(p.get_links() or []) for p in doc)
+                    if link_count:
+                        lines.append(f"• Embedded Links: {link_count}")
+                    font_names = sorted({f[3] for p in doc for f in (p.get_fonts() or []) if len(f) > 3 and f[3]})
+                    if font_names:
+                        lines.append(f"• Embedded Fonts ({len(font_names)}): {', '.join(font_names[:6])}")
+            finally:
+                doc.close()
+        except Exception as exc:
+            lines.append(f"Could not inspect PDF: {exc}")
+        return lines
+
     def create_extract_info_settings(self):
-        """Create settings for PDF information extraction"""
-        ttk.Label(
+        """Create settings for PDF information extraction with live preview and optional .txt export."""
+        ext_frame = ttk.LabelFrame(
             self.settings_container,
-            text="Extract hidden information and metadata from PDF",
-        ).pack(anchor="w", pady=5)
+            text=self.lang_manager.get("settings_extract_title", "Extract Hidden PDF Info"),
+            padding="10",
+        )
+        ext_frame.pack(fill="x", pady=(0, 10))
 
-        info_frame = ttk.Frame(self.settings_container)
-        info_frame.pack(anchor="w", pady=5, fill="x")
+        ttk.Label(
+            ext_frame,
+            text=self.lang_manager.get(
+                "settings_extract_preview", "Detected Metadata, Properties & Hidden Data:"
+            ),
+            font=(CommonElements.FONT, 9, "bold"),
+        ).pack(anchor="w", pady=(0, 4))
 
-        ttk.Label(
-            info_frame,
-            text="• Extracts PDF metadata (title, author, etc.)",
-            foreground=CommonElements.FG_SECONDARY,
-        ).pack(anchor="w")
-        ttk.Label(
-            info_frame,
-            text="• Includes file properties and creation info",
-            foreground=CommonElements.FG_SECONDARY,
-        ).pack(anchor="w")
-        ttk.Label(
-            info_frame,
-            text="• Saves detailed information to text file",
-            foreground=CommonElements.FG_SECONDARY,
+        preview_box = tk.Text(
+            ext_frame,
+            height=8,
+            wrap="word",
+            font=(CommonElements.FONT, 9),
+            bg="#f8fafc",
+            fg="#1e293b",
+            relief="flat",
+            highlightthickness=1,
+            highlightbackground="#cbd5e1",
+            padx=8,
+            pady=6,
+        )
+        preview_box.pack(fill="x", pady=(0, 8))
+
+        pdf_path = getattr(self.controller, "selected_file", None)
+        summary_lines = self._inspect_pdf_summary(pdf_path, include_stats=True)
+        if not summary_lines:
+            summary_lines.append(
+                self.lang_manager.get("settings_sanitize_none", "No embedded metadata or annotations detected.")
+            )
+        preview_box.insert("1.0", "\n".join(summary_lines))
+        preview_box.config(state="disabled")
+
+        def save_as_txt():
+            from pathlib import Path
+            from tkinter import filedialog, messagebox
+
+            if not pdf_path:
+                return
+            default_name = f"{Path(pdf_path).stem}_info.txt"
+            out_path = filedialog.asksaveasfilename(
+                title=self.lang_manager.get("settings_save_txt", "Save Info as .txt"),
+                initialfile=default_name,
+                defaultextension=".txt",
+                filetypes=[("Text files", "*.txt"), ("All files", "*.*")],
+            )
+            if not out_path:
+                return
+            ok, msg = self.controller.pdf_ops.extract_hidden_info(pdf_path, out_path)
+            if ok:
+                messagebox.showinfo(self.lang_manager.get("success", "Success"), msg)
+            else:
+                messagebox.showerror(self.lang_manager.get("error", "Error"), msg)
+
+        ttk.Button(
+            ext_frame,
+            text=self.lang_manager.get("settings_save_txt", "Save Report as .txt..."),
+            command=save_as_txt,
         ).pack(anchor="w")
 
     def create_output_path_selection(self, is_directory, use_default_output, output_path_var, browse_callback):
@@ -736,3 +813,105 @@ class OperationSettingsUI:
         ttk.Scale(wm_frame, from_=0.1, to=0.8, variable=opacity_var, orient="horizontal").pack(
             fill="x", pady=(4, 0)
         )
+
+    def create_sanitize_settings(self, strip_annotations_var):
+        """Create Metadata Wipe / Privacy Sanitizer settings."""
+        san_frame = ttk.LabelFrame(
+            self.settings_container,
+            text=self.lang_manager.get("settings_sanitize_title", "Metadata Wipe / Privacy Sanitizer"),
+            padding="10",
+        )
+        san_frame.pack(fill="x", pady=(0, 10))
+
+        ttk.Label(
+            san_frame,
+            text=self.lang_manager.get(
+                "settings_sanitize_desc",
+                "Strips author, creator, producer, timestamps, and XMP metadata locally.",
+            ),
+            font=(CommonElements.FONT, 9),
+        ).pack(anchor="w", pady=(0, 8))
+
+        ttk.Checkbutton(
+            san_frame,
+            text=self.lang_manager.get(
+                "settings_sanitize_annots", "Also remove embedded annotations & comments"
+            ),
+            variable=strip_annotations_var,
+        ).pack(anchor="w", pady=(0, 8))
+
+        ttk.Label(
+            san_frame,
+            text=self.lang_manager.get("settings_sanitize_found", "Detected Metadata & Hidden Data:"),
+            font=(CommonElements.FONT, 9, "bold"),
+        ).pack(anchor="w", pady=(2, 4))
+
+        found_box = tk.Text(
+            san_frame,
+            height=7,
+            wrap="word",
+            font=(CommonElements.FONT, 9),
+            bg="#f8fafc",
+            fg="#1e293b",
+            relief="flat",
+            highlightthickness=1,
+            highlightbackground="#cbd5e1",
+            padx=8,
+            pady=6,
+        )
+        found_box.pack(fill="x")
+
+        pdf_path = getattr(self.controller, "selected_file", None)
+        summary_lines = self._inspect_pdf_summary(pdf_path, include_stats=False)
+
+        if not summary_lines:
+            summary_lines.append(
+                self.lang_manager.get("settings_sanitize_none", "No embedded metadata or annotations detected.")
+            )
+
+        found_box.insert("1.0", "\n".join(summary_lines))
+        found_box.config(state="disabled")
+
+    def create_decrypt_settings(self, password_var):
+        """Create PDF Decrypt (Unlock) settings."""
+        dec_frame = ttk.LabelFrame(
+            self.settings_container,
+            text=self.lang_manager.get("settings_decrypt_title", "Unlock / Decrypt PDF"),
+            padding="10",
+        )
+        dec_frame.pack(fill="x", pady=(0, 10))
+
+        ttk.Label(
+            dec_frame,
+            text=self.lang_manager.get(
+                "settings_decrypt_desc", "Enter the document password to save an unlocked copy locally."
+            ),
+            font=(CommonElements.FONT, 9),
+        ).pack(anchor="w", pady=(0, 8))
+
+        ttk.Label(
+            dec_frame,
+            text=self.lang_manager.get("settings_encrypt_password", "Password:"),
+        ).pack(anchor="w")
+        ttk.Entry(dec_frame, textvariable=password_var, show="*", width=36).pack(anchor="w", pady=(4, 0), fill="x")
+
+    def create_redact_settings(self, terms_var):
+        """Create Permanent Redaction settings (Pro/B2B)."""
+        red_frame = ttk.LabelFrame(
+            self.settings_container,
+            text=self.lang_manager.get("settings_redact_title", "Permanent Redaction (PRO)"),
+            padding="10",
+        )
+        red_frame.pack(fill="x", pady=(0, 10))
+
+        ttk.Label(
+            red_frame,
+            text=self.lang_manager.get(
+                "settings_redact_desc",
+                "Enter sensitive words, emails, or IDs (comma-separated) to permanently black out and erase:",
+            ),
+            font=(CommonElements.FONT, 9),
+            wraplength=420,
+        ).pack(anchor="w", pady=(0, 6))
+
+        ttk.Entry(red_frame, textvariable=terms_var, width=44).pack(anchor="w", pady=(2, 0), fill="x")

@@ -351,5 +351,18 @@
   "balloon_select_op": "Lütfen önce bir PDF işlemi seçin.",
   "balloon_select_file": "Lütfen önce bir dosya seçin.",
   "balloon_select_merge": "Birleştirme için en az 2 PDF dosyası seçin.",
-  "balloon_cannot_proceed": "Bu adımda devam edilemiyor."
+  "balloon_cannot_proceed": "Bu adımda devam edilemiyor.",
+  "op_sanitize": "Metadata Temizle",
+  "op_sanitize_desc": "Gizli verileri sil",
+  "op_decrypt": "Şifre Kaldır",
+  "op_decrypt_desc": "PDF kilidini aç",
+  "op_redact": "Kalıcı Karartma",
+  "op_redact_desc": "Hassas metni yok et",
+  "settings_sanitize_title": "Metadata Temizle / Gizlilik Aracı",
+  "settings_sanitize_desc": "Yazar, oluşturucu, zaman damgası ve XMP verilerini yerel olarak siler.",
+  "settings_sanitize_annots": "Gömülü yorum ve notları (annotations) da sil",
+  "settings_decrypt_title": "PDF Şifre Kaldır (Unlock)",
+  "settings_decrypt_desc": "Kilitsiz kopyayı yerel olarak kaydetmek için mevcut belge şifresini girin.",
+  "settings_redact_title": "Kalıcı Karartma / Redaction (PRO)",
+  "settings_redact_desc": "Kalıcı olarak silinecek hassas kelimeleri, e-postaları veya ID'leri (virgülle ayırarak) yazın:"
 }
