@@ -1,42 +1,33 @@
-SafePDF Help
+# SafePDF Documentation
 
-LICENSE: GPL-v3.0
+SafePDF processes every document locally on your machine. Files never leave your device, and no telemetry or cloud uploads occur.
 
-Overview:
-SafePDF is a lightweight desktop application to perform common PDF operations locally on your computer, without sending files to any server.
+## Quick Start
+1. Load your file: Drag & drop a PDF or image onto the File tab, or click Load File from Disk. Hover over the preview to inspect details with the magnifier, or click it for full-page zoom.
+2. Choose an operation: Select any tool from the Operation tab.
+3. Adjust settings: Configure compression level, DPI, page range, password, watermark text, or redaction terms, and choose an output path.
+4. Execute locally: Run the operation and open or save your output directly from the Results tab.
 
-Supported operations:
-- Compress: Reduce PDF file size by re-encoding images and optimizing content streams.
-- Split: Split a PDF into single-page PDFs or specified page ranges.
-- Merge: Combine multiple PDF files into one (multi-file merge support planned).
-- PDF to JPG: Convert each PDF page to a JPEG image.
-- Rotate: Rotate pages by 90, 180, or 270 degrees.
-- Repair: Attempt to recover readable pages from a corrupted PDF.
+## Core PDF Tools
+- Compress: Reduce PDF file size with Low, Medium, High, or Ultra quality presets.
+- Split & Extract Pages: Split into single pages or extract specific page ranges.
+- Merge: Combine multiple PDF files into a single document in custom order.
+- Rotate & Repair: Rotate pages (90°, 180°, 270°) or recover readable content from damaged PDFs.
+- Extract Info & Text: Inspect document properties, page counts, and export text or metadata.
 
-How to use:
-1) Select a PDF file: Use Drag & Drop onto the main area or click "Load File from Disk".
-2) Choose operation: Select the operation from the Operations screen.
-3) Adjust settings: Fine-tune options such as compression quality, output location, DPI for images, or page ranges.
-4) Execute: Click Execute on the Settings screen and monitor progress.
-5) Save results: Use Save to store the output file or folder to another location.
+## Convert & OCR
+- PDF to JPG / JPG to PDF: Convert pages to high-DPI JPEG images or assemble images into a PDF.
+- PDF to Word & PDF to TXT: Convert PDFs to editable DOCX documents or plain text locally.
+- OCR PDF: Add a searchable text layer to scanned PDFs offline.
 
-Tips & best practices:
-- For best compression results, use the "High" quality only when you need good image fidelity; "Medium" is recommended.
-- Very small PDFs or already-optimized files may not compress further.
-- Use the "Microsoft Print to PDF" option for alternative re-encoding on Windows if compression fails.
+## Privacy & Security Tools
+- Encrypt PDF (AES-256): Protect sensitive documents with strong local password encryption.
+- Unlock PDF: Remove password protection from authorized PDFs locally.
+- Metadata Wipe: Strip hidden author, creator, timestamps, XMP metadata, and optional annotations.
+- Permanent Redaction (PRO): Permanently erase and black out sensitive text, emails, or IDs.
+- Watermark & Watch Folder (PRO): Stamp diagonal watermarks or automatically process incoming files in a local folder.
 
-Canceling operations:
-- Click the Cancel button during an operation to request cancellation. A double confirmation is required to avoid accidental stops.
-
-Troubleshooting:
-- If an operation does not start, verify that PyPDF2/pypdf and Pillow are installed.
-- If the UI freezes, try closing the app and running again. Report reproducible issues including sample files if possible.
-
-Localization:
-- This help content is stored in `help_content.txt` and is ready to be replaced with other languages. Place localized files like `help_content_tr.txt` next to this file and the app can be adapted to load them based on user language.
-
-Support & feedback:
-- Report issues and request features at the GitHub repository: https://github.com/mcagriaksoy/SafePDF
-
-Privacy & offline usage:
-- SafePDF performs all operations locally and does not send your files to external servers by default.
+## Privacy & Preferences
+- Strict Offline Mode: Disable all automatic and manual GitHub update checks in Preferences for air-gapped environments.
+- Zero-Trace on Exit: Automatically clear the local application log file when closing SafePDF.
+- Offline Licensing: Pro and B2B licenses are verified locally using Ed25519 cryptographic signatures without any license server.

@@ -30,6 +30,7 @@ class SafePDFController:
         self.selected_operation = None
         self.current_tab = 0
         self.operation_settings = {}
+        self.app_settings = {}
         self.operation_running = False
         self.output_path = None
         self.output_dir = None
@@ -108,11 +109,16 @@ class SafePDFController:
         for f in self.selected_files:
             if not os_path.exists(f):
                 return False, f"File does not exist: {f}"
+            lower = f.lower()
             if self.selected_operation == "jpg_to_pdf":
-                if not f.lower().endswith((".jpg", ".jpeg")):
+                if not lower.endswith((".jpg", ".jpeg")):
                     return False, f"Please select JPG files only. Invalid: {os_path.basename(f)}"
-            elif not f.lower().endswith(".pdf"):
-                return False, f"Please select PDF files only. Invalid: {os_path.basename(f)}"
+            elif self.selected_operation is not None:
+                if not lower.endswith(".pdf"):
+                    return False, f"Please select PDF files only. Invalid: {os_path.basename(f)}"
+            else:
+                if not lower.endswith((".pdf", ".jpg", ".jpeg")):
+                    return False, f"Please select PDF or JPG files only. Invalid: {os_path.basename(f)}"
 
         filenames = [os_path.basename(f) for f in self.selected_files]
         return True, f"Selected: {', '.join(filenames)}"
@@ -155,11 +161,13 @@ class SafePDFController:
         self.operation_settings.update(settings_dict)
 
     def can_proceed_to_tab(self, tab_index):
-        """Check if the user can proceed to a specific tab"""
-        if tab_index == 3:  # File selection tab
+        """Check if the user can proceed to a specific tab (0=Home, 1=File, 2=Operation, 3=Settings)."""
+        if tab_index == 2:  # File -> Operation
+            if not self.selected_file:
+                return False, "Please select a file first!"
+        elif tab_index == 3:  # Operation -> Settings
             if not self.selected_operation:
                 return False, "Please select an operation first!"
-        elif tab_index == 4:  # Settings tab - no additional validation needed
             if not self.selected_file:
                 return False, "Please select a file first!"
             if self.selected_operation == "merge" and len(self.selected_files) < 2:
@@ -536,6 +544,9 @@ class SafePDFController:
 
     def check_for_updates(self):
         """Check for available updates from GitHub Releases"""
+        if self.app_settings.get("strict_offline"):
+            self.logger.info("Update check skipped: Strict Offline Mode is enabled")
+            return {"available": False, "error": "strict_offline"}
         if not self.updates:
             return {"available": False, "error": "updates_unavailable"}
         return self.updates.check_for_updates()
@@ -553,9 +564,9 @@ class SafePDFController:
         return self.updates.get_release_info(version)
 
     def apply_settings(self, settings_dict):
-        """Apply application settings"""
-        # Store settings for persistence (could save to file)
-        self.app_settings = settings_dict
+        """Apply application settings (merges into existing app_settings)."""
+        if isinstance(settings_dict, dict):
+            self.app_settings.update(settings_dict)
         self.logger.debug(f"Applied settings: {settings_dict}")
 
     def set_app_settings(self, settings_dict):

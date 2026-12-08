@@ -155,6 +155,17 @@ def main(argv=None):
     if args.activate_key:
         sys.exit(handle_cli_activation(args.activate_key))
 
+    # Enable DPI awareness BEFORE creating the Tk root so Windows renders
+    # crisp ClearType fonts and native 1:1 edges on high-DPI displays.
+    if sys.platform == "win32" and windll is not None:
+        try:
+            windll.shcore.SetProcessDpiAwareness(1)  # PROCESS_SYSTEM_DPI_AWARE
+        except Exception:
+            try:
+                windll.user32.SetProcessDPIAware()
+            except Exception:
+                pass
+
     try:
         if TkinterDnD is None:
             raise ImportError
