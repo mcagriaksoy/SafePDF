@@ -1155,11 +1155,13 @@ class SafePDFUI:
         self.browse_btn.pack(pady=(0, 2))
 
         # Horizontal layout for drop zone and preview
-        file_tab_container = tk.Frame(main_frame, bg=CommonElements.TEXT_BG)
-        file_tab_container.pack(fill="both", expand=True, pady=(0, 6))
+        self.file_tab_container = tk.Frame(main_frame, bg=CommonElements.TEXT_BG)
+        self.file_tab_container.pack(fill="both", expand=True, pady=(0, 6))
+        self._preview_current_width = 320
+        self._preview_anim_id = None
 
-        # Right: PDF preview (reserved first so it keeps a generous size)
-        preview_frame = tk.Frame(file_tab_container, bg=CommonElements.TEXT_BG, relief=tk.FLAT, bd=0)
+        # Right: PDF preview (expands smoothly when a file is selected)
+        preview_frame = tk.Frame(self.file_tab_container, bg=CommonElements.TEXT_BG, relief=tk.FLAT, bd=0)
         preview_frame.pack(side="right", fill="y", padx=(16, 0), pady=(0, 4))
 
         preview_header = tk.Frame(preview_frame, bg=CommonElements.TEXT_BG, bd=0)
@@ -1204,10 +1206,16 @@ class SafePDFUI:
         )
         self.pdf_preview_canvas.pack(anchor="n", fill="both", expand=True)
         self.pdf_preview_canvas.bind("<Button-1>", self._open_preview_zoom)
+        self.pdf_preview_canvas.bind("<Motion>", self._on_preview_motion)
+        self.pdf_preview_canvas.bind("<Leave>", self._hide_preview_loupe)
         self.pdf_preview_image = None
+        self._preview_hires_pil = None
+        self._preview_disp_box = None
+        self._preview_loupe = None
+        self._preview_loupe_label = None
 
         # Left: compact drop zone
-        drop_frame = tk.Frame(file_tab_container, bg=CommonElements.TEXT_BG, relief=tk.FLAT, bd=0)
+        drop_frame = tk.Frame(self.file_tab_container, bg=CommonElements.TEXT_BG, relief=tk.FLAT, bd=0)
         drop_frame.pack(side="left", fill="both", expand=True, pady=(0, 4))
 
         self.drop_canvas = tk.Canvas(drop_frame, bg=CommonElements.TEXT_BG, highlightthickness=0, relief=tk.FLAT)
@@ -1221,6 +1229,8 @@ class SafePDFUI:
             bg=CommonElements.TEXT_BG,
             font=(CommonElements.FONT, 11, "bold"),
             height=5,
+            wraplength=260,
+            justify="center",
             cursor="hand2",
             fg=CommonElements.RED_COLOR,
         )
@@ -1231,12 +1241,64 @@ class SafePDFUI:
 
         self.update_file_tab_ui()
 
-    def show_pdf_preview(self, pdf_path):
+    def _animate_file_tab_layout(self, file_selected: bool, pdf_path=None):
+        """Smoothly animate preview expansion and drop-zone shrinking when a file is selected."""
+        if not hasattr(self, "pdf_preview_canvas") or not self.pdf_preview_canvas:
+            return
+        if getattr(self, "_preview_anim_id", None) is not None:
+            try:
+                self.root.after_cancel(self._preview_anim_id)
+            except Exception:
+                pass
+            self._preview_anim_id = None
+
+        container_w = 0
+        if getattr(self, "file_tab_container", None):
+            container_w = self.file_tab_container.winfo_width()
+        if container_w <= 100:
+            container_w = 1040
+
+        target_w = max(540, int(container_w * 0.64)) if file_selected else 320
+        start_w = getattr(self, "_preview_current_width", 320)
+        if abs(target_w - start_w) < 6:
+            self._preview_current_width = target_w
+            self.pdf_preview_canvas.config(width=target_w)
+            return
+
+        total_steps = 12
+        state = {"step": 0}
+
+        def tick():
+            state["step"] += 1
+            t = state["step"] / total_steps
+            # Ease-out cubic for smooth deceleration
+            eased = 1.0 - ((1.0 - t) ** 3)
+            cur_w = int(start_w + (target_w - start_w) * eased)
+            self._preview_current_width = cur_w
+            try:
+                self.pdf_preview_canvas.config(width=cur_w)
+                self._draw_dashed_border()
+            except Exception:
+                self._preview_anim_id = None
+                return
+
+            if state["step"] < total_steps:
+                self._preview_anim_id = self.root.after(15, tick)
+            else:
+                self._preview_anim_id = None
+                if file_selected and pdf_path:
+                    self.show_pdf_preview(pdf_path, animate=False)
+
+        self._preview_anim_id = self.root.after(10, tick)
+
+    def show_pdf_preview(self, pdf_path, animate: bool = True):
         """Render a preview for the selected PDF/JPG on the file and settings tabs.
 
         The image is scaled to fit whatever size each preview canvas currently
         has, so it stays fully visible when the window is resized.
         """
+        if animate:
+            self._animate_file_tab_layout(bool(pdf_path), pdf_path)
         # (canvas, image attribute name, default width, default height)
         targets = [
             (getattr(self, "pdf_preview_canvas", None), "pdf_preview_image", 340, 430),
@@ -1268,6 +1330,9 @@ class SafePDFUI:
                 )
 
         if not pdf_path:
+            self._preview_hires_pil = None
+            self._preview_disp_box = None
+            self._hide_preview_loupe()
             if hasattr(self, "preview_label") and self.preview_label:
                 self.preview_label.config(text=self.lang_manager.get("preview", "Preview:"))
             if hasattr(self, "preview_zoom_btn") and self.preview_zoom_btn:
@@ -1301,9 +1366,12 @@ class SafePDFUI:
 
             for canvas, attr, dw, dh in targets:
                 w, h = canvas_size(canvas, dw, dh)
+                is_main_preview = canvas is getattr(self, "pdf_preview_canvas", None)
 
                 if is_image:
                     img = Image.open(pdf_path)
+                    if is_main_preview:
+                        hires = img.copy()
                 else:
                     # Use pypdfium2 for rendering (no external dependencies)
                     import pypdfium2 as pdfium
@@ -1314,7 +1382,11 @@ class SafePDFUI:
                         raise ValueError("Empty PDF")
                     page = pdf[0]
                     scale = min(w / page.get_width(), h / page.get_height()) * 0.95
-                    img = page.render(scale=scale).to_pil()
+                    if is_main_preview:
+                        hires = page.render(scale=min(4.0, scale * 2.5)).to_pil()
+                        img = hires.copy()
+                    else:
+                        img = page.render(scale=scale).to_pil()
                     pdf.close()
 
                 # Rotate preview in real-time if active operation is 'rotate'
@@ -1323,16 +1395,95 @@ class SafePDFUI:
                         angle_str = self.rotation_var.get()
                         if angle_str:
                             img = img.rotate(-int(angle_str), expand=True)
+                            if is_main_preview:
+                                hires = hires.rotate(-int(angle_str), expand=True)
                     except Exception:
                         pass
 
                 img.thumbnail((max(1, w - 10), max(1, h - 10)), Image.LANCZOS)
+                if is_main_preview:
+                    self._preview_hires_pil = hires
+                    self._preview_disp_box = (
+                        (w - img.width) // 2,
+                        (h - img.height) // 2,
+                        max(1, img.width),
+                        max(1, img.height),
+                    )
                 preview_img = ImageTk.PhotoImage(img)
                 setattr(self, attr, preview_img)
                 canvas.create_image(w // 2, h // 2, image=preview_img)
 
         except Exception:
+            self._preview_hires_pil = None
+            self._preview_disp_box = None
+            self._hide_preview_loupe()
             draw_placeholder(self.lang_manager.get("preview_unavailable", "Preview\nUnavailable"))
+
+    def _hide_preview_loupe(self, event=None):
+        """Hide the floating hover magnifier lens."""
+        loupe = getattr(self, "_preview_loupe", None)
+        if loupe is not None:
+            try:
+                loupe.withdraw()
+            except Exception:
+                pass
+
+    def _on_preview_motion(self, event):
+        """Show an e-commerce style interactive magnifier lens following the mouse over the preview."""
+        hires = getattr(self, "_preview_hires_pil", None)
+        box = getattr(self, "_preview_disp_box", None)
+        if hires is None or box is None:
+            self._hide_preview_loupe()
+            return
+
+        x0, y0, dw, dh = box
+        if not (x0 <= event.x <= x0 + dw and y0 <= event.y <= y0 + dh):
+            self._hide_preview_loupe()
+            return
+
+        Image, ImageTk = _get_pil()
+        if not Image or not ImageTk:
+            return
+
+        rx = (event.x - x0) / dw
+        ry = (event.y - y0) / dh
+        hx = int(rx * hires.width)
+        hy = int(ry * hires.height)
+
+        lens_size = 210
+        half = lens_size // 2
+        left = max(0, min(hires.width - lens_size, hx - half))
+        top = max(0, min(hires.height - lens_size, hy - half))
+        right = min(hires.width, left + lens_size)
+        bottom = min(hires.height, top + lens_size)
+        crop = hires.crop((left, top, right, bottom))
+        if crop.size != (lens_size, lens_size):
+            crop = crop.resize((lens_size, lens_size), Image.LANCZOS)
+
+        photo = ImageTk.PhotoImage(crop)
+        loupe = getattr(self, "_preview_loupe", None)
+        if loupe is None or not loupe.winfo_exists():
+            loupe = tk.Toplevel(self.root)
+            loupe.wm_overrideredirect(True)
+            loupe.attributes("-topmost", True)
+            frame = tk.Frame(loupe, bg="#0f172a", padx=2, pady=2)
+            frame.pack()
+            lbl = tk.Label(frame, bd=0, bg="#ffffff")
+            lbl.pack()
+            self._preview_loupe = loupe
+            self._preview_loupe_label = lbl
+
+        self._preview_loupe_label.config(image=photo)
+        self._preview_loupe_label._loupe_img = photo
+
+        screen_w = self.root.winfo_screenwidth()
+        screen_h = self.root.winfo_screenheight()
+        lx = event.x_root + 22
+        if lx + lens_size + 10 > screen_w:
+            lx = event.x_root - lens_size - 22
+        ly = max(10, min(screen_h - lens_size - 20, event.y_root - half))
+        loupe.geometry(f"+{lx}+{ly}")
+        loupe.deiconify()
 
     def _open_preview_zoom(self, event=None):
         """Open a magnified preview modal with page navigation and zoom controls."""
@@ -2629,15 +2780,94 @@ class SafePDFUI:
         finally:
             self._tab_transition_overlay = None
 
-    def animate_tab_change(self, old_tab, new_tab):
-        """No-op for tab changes.
+    def _restore_tab_slide_widget(self):
+        """Restore original pack padding on any previously sliding tab child."""
+        info = getattr(self, "_tab_slide_restore", None)
+        if info is not None:
+            widget, orig_padx = info
+            try:
+                if widget.winfo_exists():
+                    widget.pack_configure(padx=orig_padx)
+            except Exception:
+                pass
+            self._tab_slide_restore = None
 
-        Tkinter notebook pages do not support true composited crossfades, and
-        overlay-based approximations looked distracting. Keeping tab switches
-        immediate feels cleaner and more native here.
-        """
+    def animate_tab_change(self, old_tab, new_tab):
+        """Fast (~105ms) directional micro-slide (±24px -> 0px) when switching tabs."""
         self._clear_tab_transition_overlay()
-        return
+        self._restore_tab_slide_widget()
+
+        if self.notebook is None or old_tab is None or old_tab == new_tab:
+            return
+
+        tab_frames = [
+            getattr(self, "welcome_frame", None),
+            getattr(self, "operation_frame", None),
+            getattr(self, "file_frame", None),
+            getattr(self, "settings_frame", None),
+            getattr(self, "results_frame", None),
+            getattr(self, "app_settings_frame", None),
+            getattr(self, "help_frame", None),
+        ]
+        if not (0 <= new_tab < len(tab_frames)):
+            return
+        tab_frame = tab_frames[new_tab]
+        if tab_frame is None:
+            return
+
+        children = tab_frame.winfo_children()
+        if not children:
+            return
+        target = children[0]
+        try:
+            pinfo = target.pack_info()
+        except Exception:
+            return
+
+        raw_padx = pinfo.get("padx", 0)
+        if isinstance(raw_padx, (tuple, list)) and len(raw_padx) == 2:
+            base_left, base_right = int(raw_padx[0]), int(raw_padx[1])
+        else:
+            val = int(str(raw_padx).split()[0]) if str(raw_padx).strip() else 0
+            base_left = base_right = val
+
+        orig_padx = (base_left, base_right)
+        self._tab_slide_restore = (target, orig_padx)
+
+        direction = 1 if new_tab > old_tab else -1  # +1: slide in from right, -1: from left
+        offset_px = 24
+        total_steps = 7
+        state = {"step": 0}
+
+        def tick():
+            state["step"] += 1
+            t = state["step"] / total_steps
+            eased = 1.0 - ((1.0 - t) ** 3)
+            rem = int(round(offset_px * (1.0 - eased)))
+            try:
+                if not target.winfo_exists():
+                    self._tab_slide_restore = None
+                    self._tab_transition_after_id = None
+                    return
+                if rem == 0 or state["step"] >= total_steps:
+                    target.pack_configure(padx=orig_padx)
+                    self._tab_slide_restore = None
+                    self._tab_transition_after_id = None
+                    return
+                if direction > 0:
+                    target.pack_configure(padx=(base_left + rem, max(0, base_right - rem)))
+                else:
+                    target.pack_configure(padx=(max(0, base_left - rem), base_right + rem))
+                self._tab_transition_after_id = self.root.after(15, tick)
+            except Exception:
+                self._restore_tab_slide_widget()
+                self._tab_transition_after_id = None
+
+        if direction > 0:
+            target.pack_configure(padx=(base_left + offset_px, max(0, base_right - offset_px)))
+        else:
+            target.pack_configure(padx=(max(0, base_left - offset_px), base_right + offset_px))
+        self._tab_transition_after_id = self.root.after(15, tick)
 
     # Event handlers
     def on_tab_changed(self, event):
