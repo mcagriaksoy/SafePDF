@@ -233,6 +233,29 @@ class TestOfflineLicensing(unittest.TestCase):
         result = ctrl.check_for_updates()
         self.assertEqual(result, {"available": False, "error": "strict_offline"})
 
+    def test_default_output_dir_preference(self):
+        """Global default_output_dir preference redirects default outputs to that folder."""
+        from SafePDF.ctrl.safe_pdf_controller import SafePDFController
+
+        ctrl = SafePDFController()
+        with tempfile.TemporaryDirectory() as src_dir, tempfile.TemporaryDirectory() as out_dir:
+            src_pdf = os.path.join(src_dir, "sample.pdf")
+            with open(src_pdf, "wb") as f:
+                f.write(b"%PDF-1.4\n%%EOF\n")
+
+            ctrl.selected_file = src_pdf
+            ctrl.selected_operation = "compress"
+
+            # Without default_output_dir -> uses source folder
+            out_path_default, _ = ctrl.prepare_output_paths(use_default=True)
+            self.assertEqual(os.path.dirname(out_path_default), src_dir)
+
+            # With default_output_dir -> uses configured output folder
+            ctrl.apply_settings({"default_output_dir": out_dir})
+            out_path_custom, _ = ctrl.prepare_output_paths(use_default=True)
+            self.assertEqual(os.path.dirname(out_path_custom), out_dir)
+            self.assertEqual(os.path.basename(out_path_custom), "sample_compress.pdf")
+
 
 if __name__ == "__main__":
     unittest.main()

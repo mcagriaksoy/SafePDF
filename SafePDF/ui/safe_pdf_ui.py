@@ -219,6 +219,7 @@ class SafePDFUI:
         self.auto_open_output_var = tk.BooleanVar(value=bool(_initial_cfg.get("auto_open_output", False)))
         self.zero_trace_exit_var = tk.BooleanVar(value=bool(_initial_cfg.get("zero_trace_exit", False)))
         self.reduce_motion_var = tk.BooleanVar(value=bool(_initial_cfg.get("reduce_motion", False)))
+        self.default_output_dir_var = tk.StringVar(value=str(_initial_cfg.get("default_output_dir", "") or ""))
         if hasattr(self.controller, "apply_settings"):
             self.controller.apply_settings(
                 {
@@ -226,6 +227,7 @@ class SafePDFUI:
                     "auto_open_output": self.auto_open_output_var.get(),
                     "zero_trace_exit": self.zero_trace_exit_var.get(),
                     "reduce_motion": self.reduce_motion_var.get(),
+                    "default_output_dir": self.default_output_dir_var.get().strip(),
                 }
             )
         # Update the global language setting with loaded preference
@@ -280,6 +282,7 @@ class SafePDFUI:
             auto_open_output_var=self.auto_open_output_var,
             zero_trace_exit_var=self.zero_trace_exit_var,
             reduce_motion_var=self.reduce_motion_var,
+            default_output_dir_var=self.default_output_dir_var,
             privacy_pref_callback=self._on_privacy_pref_change,
         )
 
@@ -2414,6 +2417,7 @@ class SafePDFUI:
                 "auto_open_output": bool(self.auto_open_output_var.get()),
                 "zero_trace_exit": bool(self.zero_trace_exit_var.get()),
                 "reduce_motion": bool(self.reduce_motion_var.get()),
+                "default_output_dir": str(self.default_output_dir_var.get() or "").strip(),
             }
             cfg = self._load_app_config()
             cfg.update(prefs)
@@ -2812,6 +2816,14 @@ class SafePDFUI:
         # Right side buttons - Navigation and Cancel
         right_frame = ttk.Frame(control_frame)
         right_frame.pack(side="right")
+
+        # Subtle inline guidance hint when Next is waiting on user input
+        self.nav_hint_label = ttk.Label(
+            right_frame,
+            text="",
+            style="Muted.TLabel",
+        )
+        self.nav_hint_label.pack(side="left", padx=(0, 12))
 
         # Navigation buttons frame
         nav_frame = ttk.Frame(right_frame)
@@ -3559,7 +3571,9 @@ class SafePDFUI:
                 self.back_btn.pack(side="left", padx=(0, 6), before=self.next_btn)
             self.back_btn.config(state="normal")
 
-        # If on settings tab, change Next to Execute
+        hint_text = ""
+
+        # If on options tab, change Next to Execute
         if current_tab == 3:
             self.next_btn.config(
                 text=self.lang_manager.get("nav_execute", "Execute"), state="normal", style="Accent.TButton"
@@ -3582,6 +3596,7 @@ class SafePDFUI:
                 self.next_btn.config(
                     text=self.lang_manager.get("nav_next", "Next →"), state="disabled", style="DisabledAccent.TButton"
                 )
+                hint_text = self.lang_manager.get("nav_hint_select_file", "Select a file to continue")
         elif current_tab == 2:
             has_op = bool(self.controller.selected_operation)
             if self.controller.selected_operation == "merge":
@@ -3594,8 +3609,15 @@ class SafePDFUI:
                 self.next_btn.config(
                     text=self.lang_manager.get("nav_next", "Next →"), state="disabled", style="DisabledAccent.TButton"
                 )
+                if self.controller.selected_operation == "merge" and len(getattr(self.controller, "selected_files", [])) < 2:
+                    hint_text = self.lang_manager.get("nav_hint_select_merge", "Select at least 2 PDFs to merge")
+                else:
+                    hint_text = self.lang_manager.get("nav_hint_select_op", "Choose an operation to continue")
         else:
             self.next_btn.config(state="disabled", style="DisabledAccent.TButton")
+
+        if getattr(self, "nav_hint_label", None) is not None:
+            self.nav_hint_label.config(text=hint_text)
 
     def _on_next_btn_click(self, event=None):
         """Show an explanatory balloon if the user clicks Next while it is disabled."""

@@ -5,7 +5,7 @@
   "tab_welcome": "Başlangıç",
   "tab_operation": "İşlem",
   "tab_file": "Dosya",
-  "tab_settings": "Ayarlar",
+  "tab_settings": "Seçenekler",
   "tab_results": "Sonuçlar",
   "tab_app_settings": "Tercihler",
   "tab_help": "Yardım",
@@ -390,8 +390,14 @@
   "guide_step1_desc": "Dosyayı Dosya sekmesine sürükleyip bırakın veya 'Diskten Dosya Yükle'ye tıklayın.\n\nÖnizleme üzerinde fareyle büyüteç kullanın veya tam ekran yakınlaştırma için tıklayın.",
   "guide_step2_title": "2. İşlem Seçin",
   "guide_step2_desc": "İşlem sekmesinden istediğiniz aracı seçin — Sıkıştırma, Bölme, Birleştirme, Dönüştürme, OCR, AES-256 Şifreleme, Şifre Kaldırma, Filigran, Metadata Temizle, Kalıcı Karartma veya Klasör İzleme.\n\nHer işlem %100 yerel çalışır.",
-  "guide_step3_title": "3. Ayarları Düzenleyin",
+  "guide_step3_title": "3. Seçenekleri Düzenleyin",
   "guide_step3_desc": "Kalite, DPI, sayfa aralığı, şifre, filigran metni veya karartma kelimelerini ayarlayın.\n\nVarsayılan çıktı konumunu kullanabilir veya özel klasör seçebilirsiniz.",
   "guide_step4_title": "4. Çalıştırın ve Sonuçları Görün",
-  "guide_step4_desc": "Yerel olarak çalıştırmak için 'Çalıştır'a tıklayın. Bitince çıktıyı doğrudan açın, Tercihler'den otomatik açmayı etkinleştirin veya sağ üstteki zil simgesinden geçmişi izleyin."
+  "guide_step4_desc": "Yerel olarak çalıştırmak için 'Çalıştır'a tıklayın. Bitince çıktıyı doğrudan açın, Tercihler'den otomatik açmayı etkinleştirin veya sağ üstteki zil simgesinden geçmişi izleyin.",
+  "settings_default_output_dir": "Varsayılan çıktı klasörü:",
+  "settings_default_output_same": "Kaynak dosya ile aynı klasör",
+  "btn_reset": "Sıfırla",
+  "nav_hint_select_file": "Devam etmek için bir dosya seçin",
+  "nav_hint_select_op": "Devam etmek için bir işlem seçin",
+  "nav_hint_select_merge": "Birleştirmek için en az 2 PDF seçin"
 }

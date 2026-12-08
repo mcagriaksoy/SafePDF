@@ -7,7 +7,7 @@ import logging
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
-from tkinter import messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
 
 from .common_elements import CommonElements
 
@@ -33,6 +33,7 @@ class SettingsUI:
         auto_open_output_var=None,
         zero_trace_exit_var=None,
         reduce_motion_var=None,
+        default_output_dir_var=None,
         privacy_pref_callback=None,
     ):
         self.root = root
@@ -49,6 +50,7 @@ class SettingsUI:
         self.auto_open_output_var = auto_open_output_var
         self.zero_trace_exit_var = zero_trace_exit_var
         self.reduce_motion_var = reduce_motion_var
+        self.default_output_dir_var = default_output_dir_var
         self.privacy_pref_callback = privacy_pref_callback
 
     def _create_update_controls(self, parent):
@@ -209,13 +211,61 @@ class SettingsUI:
                 command=_notify_pref_change,
             ).pack(anchor="w", pady=(2, 6))
 
-        has_workflow = self.auto_open_output_var is not None or self.reduce_motion_var is not None
+        has_workflow = (
+            self.auto_open_output_var is not None
+            or self.reduce_motion_var is not None
+            or self.default_output_dir_var is not None
+        )
         if has_workflow:
             ttk.Label(
                 parent,
                 text=_t("settings_workflow_section", "Workflow & Interface:"),
                 font=(self.font, CommonElements.FONT_SIZE, "bold"),
             ).pack(anchor="w", pady=(10, 4))
+
+        if self.default_output_dir_var is not None:
+            ttk.Label(
+                parent,
+                text=_t("settings_default_output_dir", "Default output folder:"),
+                font=(self.font, CommonElements.FONT_SIZE - 1),
+            ).pack(anchor="w", pady=(2, 2))
+            dir_row = ttk.Frame(parent, style="TFrame")
+            dir_row.pack(fill="x", pady=(0, 6))
+
+            same_placeholder = _t("settings_default_output_same", "Same folder as source file")
+            display_var = tk.StringVar(value=self.default_output_dir_var.get().strip() or same_placeholder)
+            dir_entry = ttk.Entry(dir_row, textvariable=display_var, state="readonly")
+            dir_entry.pack(side="left", fill="x", expand=True, padx=(0, 6))
+
+            def _browse_default_dir():
+                initial = self.default_output_dir_var.get().strip() or str(Path.home())
+                chosen = filedialog.askdirectory(
+                    parent=self.root,
+                    title=_t("settings_default_output_dir", "Default output folder:"),
+                    initialdir=initial,
+                )
+                if chosen:
+                    self.default_output_dir_var.set(chosen)
+                    display_var.set(chosen)
+                    _notify_pref_change()
+
+            def _reset_default_dir():
+                self.default_output_dir_var.set("")
+                display_var.set(same_placeholder)
+                _notify_pref_change()
+
+            ttk.Button(
+                dir_row,
+                text=_t("btn_browse", "Browse…"),
+                command=_browse_default_dir,
+                style="TButton",
+            ).pack(side="left", padx=(0, 4))
+            ttk.Button(
+                dir_row,
+                text=_t("btn_reset", "Reset"),
+                command=_reset_default_dir,
+                style="TButton",
+            ).pack(side="left")
 
         if self.auto_open_output_var is not None:
             ttk.Checkbutton(

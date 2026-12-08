@@ -194,6 +194,18 @@ class SafePDFController:
             else:
                 return custom_output_path, None
 
+        # Respect global Default Output Folder preference if configured
+        pref_output_dir = str(self.app_settings.get("default_output_dir") or "").strip()
+        if pref_output_dir:
+            try:
+                makedirs(pref_output_dir, exist_ok=True)
+                base_dir = pref_output_dir
+            except Exception:
+                base_dir = os_path.dirname(self.selected_file)
+        else:
+            base_dir = os_path.dirname(self.selected_file)
+        file_stem = os_path.splitext(os_path.basename(self.selected_file))[0]
+
         # Default paths with minimal processing
         if self.selected_operation in [
             "compress",
@@ -211,7 +223,7 @@ class SafePDFController:
             "decrypt",
             "redact",
         ]:
-            base_name = os_path.splitext(self.selected_file)[0]
+            base_name = os_path.join(base_dir, file_stem)
             if self.selected_operation == "to_word":
                 return f"{base_name}.docx", None
             elif self.selected_operation == "to_txt":
@@ -239,9 +251,7 @@ class SafePDFController:
             else:
                 return f"{base_name}_{self.selected_operation}.pdf", None
         else:
-            base_dir = os_path.dirname(self.selected_file)
-            base_name = os_path.splitext(os_path.basename(self.selected_file))[0]
-            output_dir = os_path.join(base_dir, f"{base_name}_{self.selected_operation}")
+            output_dir = os_path.join(base_dir, f"{file_stem}_{self.selected_operation}")
             makedirs(output_dir, exist_ok=True)
             return None, output_dir
 
