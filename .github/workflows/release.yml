@@ -105,12 +105,33 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Download artifacts
         uses: actions/download-artifact@v4
         with:
           name: windows-installer
           path: release-artifacts
+
+      - name: Generate changelog
+        shell: bash
+        run: |
+          set -euo pipefail
+          current_tag="${GITHUB_REF_NAME}"
+          prev_tag=$(git describe --tags --abbrev=0 "${current_tag}^" 2>/dev/null || true)
+          {
+            echo "## What's Changed"
+            echo ""
+            if [ -n "$prev_tag" ]; then
+              git log "${prev_tag}..${current_tag}" --no-merges --pretty=format:"- %s (%h)"
+              echo ""
+              echo ""
+              echo "**Full Changelog**: https://github.com/${{ github.repository }}/compare/${prev_tag}...${current_tag}"
+            else
+              git log -n 20 --no-merges --pretty=format:"- %s (%h)"
+            fi
+          } > release_notes.md
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v4
@@ -121,6 +142,42 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: SafePDF v${{ needs.verify.outputs.version }}
-          generate_release_notes: true
+          body_path: release_notes.md
           files: release-artifacts/*.exe
           fail_on_unmatched_files: true
+
+  winget:
+    name: Publish to WinGet
+    needs: [verify, release]
+    if: ${{ secrets.WINGET_GITHUB_TOKEN != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit WinGet package update
+        uses: vedantmgoyal9/winget-releaser@main
+        with:
+          identifier: mcagriaksoy.SafePDF
+          version: ${{ needs.verify.outputs.version }}
+          installers-regex: '^SafePdf_v.*_iwin64\.exe$'
+          token: ${{ secrets.WINGET_GITHUB_TOKEN }}
+
+  virustotal:
+    name: VirusTotal scan
+    needs: [windows, release]
+    if: ${{ secrets.VIRUSTOTAL_API_KEY != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: release-artifacts
+
+      - name: Scan release executables with VirusTotal
+        uses: crazy-max/ghaction-virustotal@v4
+        with:
+          vt_api_key: ${{ secrets.VIRUSTOTAL_API_KEY }}
+          files: |
+            release-artifacts/*.exe
+          update_release_body: true

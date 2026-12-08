@@ -351,5 +351,18 @@
   "balloon_select_op": "Bitte wählen Sie zuerst eine PDF-Operation aus.",
   "balloon_select_file": "Bitte wählen Sie zuerst eine Datei aus.",
   "balloon_select_merge": "Bitte wählen Sie mindestens 2 PDF-Dateien zum Zusammenführen aus.",
-  "balloon_cannot_proceed": "In diesem Schritt kann nicht fortgefahren werden."
+  "balloon_cannot_proceed": "In diesem Schritt kann nicht fortgefahren werden.",
+  "op_sanitize": "Metadaten löschen",
+  "op_sanitize_desc": "Versteckte Daten entfernen",
+  "op_decrypt": "PDF entsperren",
+  "op_decrypt_desc": "Passwortschutz entfernen",
+  "op_redact": "PDF schwärzen",
+  "op_redact_desc": "Sensiblen Text löschen",
+  "settings_sanitize_title": "Metadaten-Bereinigung / Privacy Sanitizer",
+  "settings_sanitize_desc": "Entfernt Autor, Ersteller, Zeitstempel und XMP-Metadaten lokal.",
+  "settings_sanitize_annots": "Auch eingebettete Kommentare & Anmerkungen entfernen",
+  "settings_decrypt_title": "PDF entsperren",
+  "settings_decrypt_desc": "Geben Sie das Passwort ein, um eine ungeschützte Kopie lokal zu speichern.",
+  "settings_redact_title": "Dauerhafte Schwärzung (PRO)",
+  "settings_redact_desc": "Sensible Wörter, E-Mails oder IDs (kommagetrennt) eingeben, um sie dauerhaft zu entfernen:"
 }

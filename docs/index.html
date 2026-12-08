@@ -1,628 +1,1364 @@
 <!doctype html>
+
 <html lang="en">
 
+
+
 <head>
+
     <!-- Critical SEO Meta Tags -->
+
     <meta charset="utf-8" />
+
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+
     <title>SafePDF - Free offline PDF converter, merger & compressor</title>
+
     <meta name="description"
+
         content="SafePDF is a free, open-source desktop app for Windows, macOS and Linux. Merge, split, compress, convert and repair PDFs on your own computer - files are never uploaded.">
+
     <meta name="keywords"
+
         content="offline PDF converter, local PDF processor, private PDF software, open source PDF merger, offline PDF compressor, PDF to Word offline, Windows PDF converter, macOS local PDF tool, SafePDF">
+
     <meta name="author" content="mcagriaksoy">
+
     <meta name="robots" content="index,follow">
+
     <meta name="language" content="en">
 
+
+
     <!-- Multilingual Hreflang Tags for SEO -->
+
     <link rel="alternate" hreflang="en" href="https://safepdf.de/" />
+
     <link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/" />
+
     <link rel="alternate" hreflang="de" href="https://safepdf.de/de/" />
+
     <link rel="alternate" hreflang="x-default" href="https://safepdf.de/" />
 
+
+
     <!-- Open Graph (Critical for social media & preview cards) -->
+
     <meta property="og:title" content="SafePDF - Free offline PDF converter, merger & compressor">
+
     <meta property="og:description"
+
         content="A free, open-source desktop app for Windows, macOS and Linux. Process PDFs on your own computer - no uploads, no accounts.">
+
     <meta property="og:type" content="website">
+
     <meta property="og:url" content="https://safepdf.de/">
+
     <meta property="og:image" content="https://safepdf.de/assets/SafePDF_Ad.avif">
+
     <meta property="og:image:alt" content="SafePDF - offline PDF toolkit">
+
     <meta property="og:site_name" content="SafePDF">
+
     <meta property="og:locale" content="en_US">
+
     <meta property="og:image:width" content="1200">
+
     <meta property="og:image:height" content="630">
 
+
+
     <!-- Twitter Card -->
+
     <meta name="twitter:card" content="summary_large_image">
+
     <meta name="twitter:title" content="SafePDF - Free offline PDF converter, merger & compressor">
+
     <meta name="twitter:description"
+
         content="A free, open-source desktop app for Windows, macOS and Linux. Process PDFs on your own computer - no uploads, no accounts.">
+
     <meta name="twitter:image" content="https://safepdf.de/assets/SafePDF_Ad.avif">
+
     <meta name="twitter:image:alt" content="SafePDF - offline PDF toolkit">
 
+
+
     <meta name="yandex-verification" content="8f2ef7dc5c3c1687" />
+
     <!-- Canonical URL -->
+
     <link rel="canonical" href="https://safepdf.de/">
 
+
+
     <!-- Favicon -->
+
     <link rel="icon" href="/favicon.ico">
 
+
+
     <!-- Structured Data (Schema.org JSON-LD for Google Software Application Snippets) -->
+
     <script type="application/ld+json">
+
     {
+
       "@context": "https://schema.org",
+
       "@type": "SoftwareApplication",
+
       "name": "SafePDF",
+
       "operatingSystem": "Windows, macOS, Linux",
+
       "applicationCategory": "UtilitiesApplication",
+
       "offers": {
+
         "@type": "Offer",
+
         "price": "0",
+
         "priceCurrency": "EUR"
+
       },
+
       "description": "Free, open-source desktop app that converts, compresses, merges, splits and repairs PDF files locally without uploading them.",
+
       "softwareVersion": "1.2.0",
+
       "license": "https://opensource.org/licenses/GPL-3.0",
+
       "downloadUrl": "https://safepdf.de/downloads.html",
+
       "author": {
+
         "@type": "Person",
+
         "name": "mcagriaksoy",
+
         "url": "https://github.com/mcagriaksoy"
+
       },
+
       "url": "https://safepdf.de/"
+
     }
+
     </script>
+
+
 
     <!-- Fonts & Stylesheet -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
+
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link rel="stylesheet" href="style.css?v=1.2.0-mobile">
 
+
+
     <!-- Speed up the hero screenshot (largest element on the page) -->
+
     <link rel="preload" as="image" href="assets/app-operation.webp?v=1.2.0" fetchpriority="high">
 
+
+
     <!-- Additional head elements loaded via JavaScript -->
+
     <script src="head.js"></script>
+
     <script>
+
         const pageConfig = {
+
             baseUrl: "https://safepdf.de/",
+
             jsonLd: false
+
         };
+
         createCommonHead(pageConfig);
+
     </script>
+
 </head>
 
+
+
 <body>
+
     <!-- Navigation -->
+
     <script src="nav.js"></script>
+
     <script>
+
         createNavigation();
+
     </script>
 
+
+
     <header class="hero" id="hero">
+
         <div class="container hero-inner">
+
             <div class="hero-text">
+
                 <h1>Every PDF tool you need, without uploading a single file.</h1>
+
                 <p class="lead">SafePDF is a free, open-source desktop app for Windows, macOS and Linux. Merge, split,
+
                     compress, convert, rotate and repair PDFs on your own computer. No accounts, no cloud, no waiting in
+
                     a queue.</p>
 
+
+
                 <div class="badges">
+
                     <div class="btn-secondary-group">
+
                         <a class="btn primary" href="downloads.html">
+
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+
                                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+
                                 <polyline points="7 10 12 15 17 10" />
+
                                 <line x1="12" y1="15" x2="12" y2="3" />
+
                             </svg>
+
                             Download free
+
                         </a>
+
                         <span class="btn-subtext">No signup · Windows, macOS, Linux</span>
+
                     </div>
+
                     <a class="btn" href="#features">See what it does</a>
+
                 </div>
+
+
 
                 <div class="proof-bar">
+
                     <a class="proof-item" href="https://github.com/mcagriaksoy/SafePDF" target="_blank" rel="noopener">
+
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+
                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
                             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+
                         </svg>
+
                         <span id="proof-github">Open source on GitHub</span>
+
                     </a>
+
                     <span class="proof-item" id="proof-downloads-item" hidden>
+
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+
                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+
                             <polyline points="7 10 12 15 17 10" />
+
                             <line x1="12" y1="15" x2="12" y2="3" />
+
                         </svg>
+
                         <span><strong id="proof-downloads"></strong> downloads</span>
+
                     </span>
+
                     <span class="proof-item">
+
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+
                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
                             <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+
                             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+
                         </svg>
+
                         <span>No uploads, ever</span>
+
                     </span>
+
                     <span class="proof-item">
+
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+
                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
                             <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+
                             <line x1="8" y1="21" x2="16" y2="21" />
+
                             <line x1="12" y1="17" x2="12" y2="21" />
+
                         </svg>
+
                         <span>Windows · macOS · Linux</span>
+
                     </span>
+
                 </div>
 
-                <div style="margin-top: 16px;">
-                    <a href="https://launchbuff.com/products/safepdf-bgorgs" target="_blank" rel="noopener noreferrer" title="Featured on LaunchBuff">
-                        <img src="https://launchbuff.com/badge-featured-light.svg" alt="Featured on LaunchBuff" width="256" height="80" style="display:block;max-width:100%;height:auto;" />
-                    </a>
-                </div>
             </div>
+
+
 
             <div class="hero-media">
+
                 <div class="hero-gallery" data-hero-gallery>
+
                     <figure class="hero-shot">
+
                         <img src="assets/app-operation.webp?v=1.2.0" width="1000" height="650" fetchpriority="high"
+
                             alt="SafePDF v1.2.0 desktop app showing its 5-column operation picker with compress, split, merge, convert, repair, AES-256 encryption, watermark, OCR and watch folder tools" />
+
                         <button type="button" class="hero-nav hero-nav-prev" aria-label="Previous screenshot">&#8249;</button>
+
                         <button type="button" class="hero-nav hero-nav-next" aria-label="Next screenshot">&#8250;</button>
+
                         <figcaption class="hero-shot-caption">
+
                             <span class="hero-shot-caption-text">14 local PDF tools including AES-256 Encrypt, Watermark &amp; Watch Folder</span>
+
                             <span class="hero-shot-counter">1 / 4</span>
+
                         </figcaption>
+
                     </figure>
+
                     <div class="hero-thumbs" role="tablist" aria-label="Application screenshots">
+
                         <button type="button" class="hero-thumb is-active" role="tab" aria-selected="true"
+
                             data-src="assets/app-operation.webp?v=1.2.0"
+
                             data-alt="SafePDF v1.2.0 desktop app showing its 5-column operation picker with compress, split, merge, convert, repair, AES-256 encryption, watermark, OCR and watch folder tools"
+
                             data-caption="14 local PDF tools including AES-256 Encrypt, Watermark &amp; Watch Folder">
+
                             <img src="assets/app-operation.webp?v=1.2.0" width="200" height="130" alt="" loading="lazy" />
+
                             <span>Operations</span>
+
                         </button>
+
                         <button type="button" class="hero-thumb" role="tab" aria-selected="false"
+
                             data-src="assets/app-file-preview.webp?v=1.2.0"
+
                             data-alt="SafePDF v1.2.0 drag-and-drop file selector with live PDF preview and magnifier zoom"
+
                             data-caption="Drag &amp; drop files with instant local preview &amp; magnifier zoom">
+
                             <img src="assets/app-file-preview.webp?v=1.2.0" width="200" height="130" alt="" loading="lazy" />
+
                             <span>File Preview</span>
+
                         </button>
+
                         <button type="button" class="hero-thumb" role="tab" aria-selected="false"
+
                             data-src="assets/app-settings.webp?v=1.2.0"
+
                             data-alt="SafePDF v1.2.0 compression settings and output path selection with side-by-side PDF preview"
+
                             data-caption="Fine-tune compression presets &amp; output paths offline">
+
                             <img src="assets/app-settings.webp?v=1.2.0" width="200" height="130" alt="" loading="lazy" />
+
                             <span>Settings</span>
+
                         </button>
+
                         <button type="button" class="hero-thumb" role="tab" aria-selected="false"
+
                             data-src="assets/app-dark-mode.webp?v=1.2.0"
+
                             data-alt="SafePDF v1.2.0 dark mode interface showing all PDF tools"
+
                             data-caption="Native light &amp; dark themes for long workstation sessions">
+
                             <img src="assets/app-dark-mode.webp?v=1.2.0" width="200" height="130" alt="" loading="lazy" />
+
                             <span>Dark Mode</span>
+
                         </button>
+
                     </div>
+
                 </div>
+
             </div>
+
         </div>
+
     </header>
 
+
+
     <main class="container">
+
         <section class="features" id="features">
+
             <div class="section-heading">
+
                 <p class="eyebrow">What it does</p>
+
                 <h2>One small app instead of a dozen websites</h2>
+
                 <p class="lead">Pick an operation, drop in a file, get your result. Everything happens on your machine.</p>
+
             </div>
+
+
 
             <div class="features-top-grid">
+
                 <div class="feature-card">
+
                     <div class="feature-card-header">
+
                         <div class="feature-icon-wrapper">
+
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+
                                 <polyline points="4 14 10 14 10 20" />
+
                                 <polyline points="20 10 14 10 14 4" />
+
                                 <line x1="14" y1="10" x2="21" y2="3" />
+
                                 <line x1="3" y1="21" x2="10" y2="14" />
+
                             </svg>
+
                         </div>
+
                         <h3 class="feature-title">Compress</h3>
+
                     </div>
+
                     <p class="feature-desc">Shrink big PDFs for email or archiving, with a quality setting you control.</p>
+
                 </div>
 
+
+
                 <div class="feature-card">
+
                     <div class="feature-card-header">
+
                         <div class="feature-icon-wrapper">
+
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+
                                 <polygon points="12 2 2 7 12 12 22 7 12 2" />
+
                                 <polyline points="2 17 12 22 22 17" />
+
                                 <polyline points="2 12 12 17 22 12" />
+
                             </svg>
+
                         </div>
+
                         <h3 class="feature-title">Merge & split</h3>
+
                     </div>
+
                     <p class="feature-desc">Combine several files into one, or pull out just the pages you need.</p>
+
                 </div>
 
+
+
                 <div class="feature-card">
+
                     <div class="feature-card-header">
+
                         <div class="feature-icon-wrapper">
+
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+
                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+
                                 <polyline points="14 2 14 8 20 8" />
+
                                 <line x1="16" y1="13" x2="8" y2="13" />
+
                                 <line x1="16" y1="17" x2="8" y2="17" />
+
                             </svg>
+
                         </div>
+
                         <h3 class="feature-title">Convert</h3>
+
                     </div>
+
                     <p class="feature-desc">PDF to and from Word, Excel, PowerPoint, JPG, PNG and plain text.</p>
+
                 </div>
 
+
+
                 <div class="feature-card">
+
                     <div class="feature-card-header">
+
                         <div class="feature-icon-wrapper">
+
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+
                                 <path d="M21.5 2v6h-6" />
+
                                 <path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+
                             </svg>
+
                         </div>
+
                         <h3 class="feature-title">Rotate & repair</h3>
+
                     </div>
+
                     <p class="feature-desc">Fix sideways pages and recover readable content from damaged files.</p>
+
                 </div>
 
+
+
                 <div class="feature-card">
+
                     <div class="feature-card-header">
+
                         <div class="feature-icon-wrapper">
+
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+
                                 <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+
                                 <line x1="7" y1="7" x2="7.01" y2="7" />
+
                             </svg>
+
                         </div>
+
                         <h3 class="feature-title">Metadata</h3>
+
                     </div>
+
                     <p class="feature-desc">View and edit the title, author, subject and keywords of a document.</p>
+
                 </div>
 
+
+
                 <div class="feature-card">
+
                     <div class="feature-card-header">
+
                         <div class="feature-icon-wrapper">
+
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+
                                 <polyline points="4 17 10 11 4 5" />
+
                                 <line x1="12" y1="19" x2="20" y2="19" />
+
                             </svg>
+
                         </div>
+
                         <h3 class="feature-title">Security, OCR &amp; automation</h3>
+
                     </div>
+
                     <p class="feature-desc">AES-256 encryption, watermarking, local Tesseract OCR, batch queues and Watch Folder automation.</p>
+
                 </div>
+
+                <article class="resource-card">
+                    <h3><a href="repair-corrupted-pdf-offline.html">How to repair a corrupted PDF offline</a></h3>
+                    <p>Recover damaged or unreadable PDFs locally without uploading sensitive files.</p>
+                    <a class="text-link" href="repair-corrupted-pdf-offline.html" aria-label="Read the repair corrupted PDF offline guide">Read the guide</a>
+                </article>
+                <article class="resource-card">
+                    <h3><a href="pdf-hidden-metadata-guide.html">How to inspect hidden PDF metadata</a></h3>
+                    <p>Check author names, software fingerprints, and dates embedded in a PDF locally.</p>
+                    <a class="text-link" href="pdf-hidden-metadata-guide.html" aria-label="Read the hidden PDF metadata inspection guide">Read the guide</a>
+                </article>
+                <article class="resource-card">
+                    <h3><a href="merge-split-confidential-pdfs-offline.html">Merge &amp; split confidential PDFs offline</a></h3>
+                    <p>GDPR-friendly local workflows for legal, accounting, HR, and B2B teams.</p>
+                    <a class="text-link" href="merge-split-confidential-pdfs-offline.html" aria-label="Read the confidential company PDFs guide">Read the guide</a>
+                </article>
             </div>
+
         </section>
+
+
 
         <section class="privacy-band" aria-labelledby="privacy-title">
+
             <div>
+
                 <p class="eyebrow">Privacy</p>
+
                 <h2 id="privacy-title">Built so your documents stay yours</h2>
+
                 <p>SafePDF reads and writes your files directly on your computer. There is no upload step to trust,
+
                     because there is no upload step at all.</p>
+
             </div>
+
             <div class="privacy-points">
+
                 <div class="privacy-point">
+
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+
                         stroke-linejoin="round" aria-hidden="true">
+
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+
                         <path d="m9 12 2 2 4-4" />
+
                     </svg>
+
                     <div>
+
                         <strong>No uploads</strong>
+
                         <span>Your PDFs are processed locally and stay on your disk.</span>
+
                     </div>
+
                 </div>
+
                 <div class="privacy-point">
+
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+
                         stroke-linejoin="round" aria-hidden="true">
+
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+
                         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+
                     </svg>
+
                     <div>
+
                         <strong>No account</strong>
+
                         <span>Download, double-click, done. No sign-up and no email required.</span>
+
                     </div>
+
                 </div>
+
                 <div class="privacy-point">
+
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+
                         stroke-linejoin="round" aria-hidden="true">
+
                         <polyline points="16 18 22 12 16 6" />
+
                         <polyline points="8 6 2 12 8 18" />
+
                     </svg>
+
                     <div>
+
                         <strong>Open source</strong>
+
                         <span>Read every line on GitHub under the GPL-3.0 license.</span>
+
                     </div>
+
                 </div>
+
+                <article class="resource-card">
+                    <h3><a href="repair-corrupted-pdf-offline.html">How to repair a corrupted PDF offline</a></h3>
+                    <p>Recover damaged or unreadable PDFs locally without uploading sensitive files.</p>
+                    <a class="text-link" href="repair-corrupted-pdf-offline.html" aria-label="Read the repair corrupted PDF offline guide">Read the guide</a>
+                </article>
+                <article class="resource-card">
+                    <h3><a href="pdf-hidden-metadata-guide.html">How to inspect hidden PDF metadata</a></h3>
+                    <p>Check author names, software fingerprints, and dates embedded in a PDF locally.</p>
+                    <a class="text-link" href="pdf-hidden-metadata-guide.html" aria-label="Read the hidden PDF metadata inspection guide">Read the guide</a>
+                </article>
+                <article class="resource-card">
+                    <h3><a href="merge-split-confidential-pdfs-offline.html">Merge &amp; split confidential PDFs offline</a></h3>
+                    <p>GDPR-friendly local workflows for legal, accounting, HR, and B2B teams.</p>
+                    <a class="text-link" href="merge-split-confidential-pdfs-offline.html" aria-label="Read the confidential company PDFs guide">Read the guide</a>
+                </article>
             </div>
+
         </section>
+
+
 
         <section class="converters" id="converters">
+
             <div class="section-heading" style="margin-left:auto;margin-right:auto;text-align:center;">
+
                 <p class="eyebrow">Converters</p>
+
                 <h2>Convert PDFs to and from the formats you use</h2>
+
                 <p class="lead">Each guide below explains what the tool does and how to run it offline.</p>
+
             </div>
+
+
 
             <div class="op-grid">
+
                 <article class="op-card">
+
                     <img src="assets/icon-word.svg" alt="PDF to Word" class="op-icon" width="48" height="48" />
+
                     <h2 class="op-title">PDF to Word</h2>
+
                     <p>Editable DOCX files from any PDF.</p>
-                    <a href="pdf-to-word.html" class="btn primary">Read guide</a>
+
+                    <a href="pdf-to-word.html" class="btn primary" aria-label="Read PDF to Word guide">Read guide</a>
+
                 </article>
 
+
+
                 <article class="op-card">
+
                     <img src="assets/icon-excel.svg" alt="PDF to Excel" class="op-icon" width="48" height="48" />
+
                     <h2 class="op-title">PDF to Excel</h2>
+
                     <p>Tables and numbers into a spreadsheet.</p>
-                    <a href="pdf-to-excel.html" class="btn primary">Read guide</a>
+
+                    <a href="pdf-to-excel.html" class="btn primary" aria-label="Read PDF to Excel guide">Read guide</a>
+
                 </article>
 
+
+
                 <article class="op-card">
+
                     <img src="assets/icon-powerpoint.svg" alt="PDF to PowerPoint" class="op-icon" width="48" height="48" />
+
                     <h2 class="op-title">PDF to PowerPoint</h2>
+
                     <p>Turn PDFs into editable slides.</p>
-                    <a href="pdf-to-powerpoint.html" class="btn primary">Read guide</a>
+
+                    <a href="pdf-to-powerpoint.html" class="btn primary" aria-label="Read PDF to PowerPoint guide">Read guide</a>
+
                 </article>
 
+
+
                 <article class="op-card">
+
                     <img src="assets/icon-jpg.svg" alt="PDF to JPG" class="op-icon" width="48" height="48" />
+
                     <h2 class="op-title">PDF to JPG</h2>
+
                     <p>Export pages as image files.</p>
-                    <a href="pdf-to-jpg.html" class="btn primary">Read guide</a>
+
+                    <a href="pdf-to-jpg.html" class="btn primary" aria-label="Read PDF to JPG guide">Read guide</a>
+
                 </article>
 
+
+
                 <article class="op-card">
+
                     <img src="assets/icon-png.svg" alt="PDF to PNG" class="op-icon" width="48" height="48" />
+
                     <h2 class="op-title">PDF to PNG</h2>
+
                     <p>Lossless page exports when quality matters.</p>
-                    <a href="pdf-to-png.html" class="btn primary">Read guide</a>
+
+                    <a href="pdf-to-png.html" class="btn primary" aria-label="Read PDF to PNG guide">Read guide</a>
+
                 </article>
 
+
+
                 <article class="op-card">
+
                     <img src="assets/icon-txt.svg" alt="PDF to Text" class="op-icon" width="48" height="48" />
+
                     <h2 class="op-title">PDF to Text</h2>
+
                     <p>Clean, searchable text you can reuse.</p>
-                    <a href="pdf-to-text.html" class="btn primary">Read guide</a>
+
+                    <a href="pdf-to-text.html" class="btn primary" aria-label="Read PDF to Text guide">Read guide</a>
+
+                </article>
+
+                <article class="resource-card">
+                    <h3><a href="repair-corrupted-pdf-offline.html">How to repair a corrupted PDF offline</a></h3>
+                    <p>Recover damaged or unreadable PDFs locally without uploading sensitive files.</p>
+                    <a class="text-link" href="repair-corrupted-pdf-offline.html" aria-label="Read the repair corrupted PDF offline guide">Read the guide</a>
+                </article>
+                <article class="resource-card">
+                    <h3><a href="pdf-hidden-metadata-guide.html">How to inspect hidden PDF metadata</a></h3>
+                    <p>Check author names, software fingerprints, and dates embedded in a PDF locally.</p>
+                    <a class="text-link" href="pdf-hidden-metadata-guide.html" aria-label="Read the hidden PDF metadata inspection guide">Read the guide</a>
+                </article>
+                <article class="resource-card">
+                    <h3><a href="merge-split-confidential-pdfs-offline.html">Merge &amp; split confidential PDFs offline</a></h3>
+                    <p>GDPR-friendly local workflows for legal, accounting, HR, and B2B teams.</p>
+                    <a class="text-link" href="merge-split-confidential-pdfs-offline.html" aria-label="Read the confidential company PDFs guide">Read the guide</a>
                 </article>
             </div>
+
         </section>
+
+
 
         <section class="cta-strip">
+
             <div class="container">
+
                 <h2>Try it in under a minute</h2>
+
                 <p class="lead">Download the free app, open a PDF, and pick an operation. No signup, nothing to
+
                     configure.</p>
+
                 <div class="cta-buttons">
+
                     <a class="btn primary" href="downloads.html">Download free</a>
+
                     <a class="btn" href="#buy-pro">Compare Free and Pro</a>
+
                 </div>
+
+                <article class="resource-card">
+                    <h3><a href="repair-corrupted-pdf-offline.html">How to repair a corrupted PDF offline</a></h3>
+                    <p>Recover damaged or unreadable PDFs locally without uploading sensitive files.</p>
+                    <a class="text-link" href="repair-corrupted-pdf-offline.html" aria-label="Read the repair corrupted PDF offline guide">Read the guide</a>
+                </article>
+                <article class="resource-card">
+                    <h3><a href="pdf-hidden-metadata-guide.html">How to inspect hidden PDF metadata</a></h3>
+                    <p>Check author names, software fingerprints, and dates embedded in a PDF locally.</p>
+                    <a class="text-link" href="pdf-hidden-metadata-guide.html" aria-label="Read the hidden PDF metadata inspection guide">Read the guide</a>
+                </article>
+                <article class="resource-card">
+                    <h3><a href="merge-split-confidential-pdfs-offline.html">Merge &amp; split confidential PDFs offline</a></h3>
+                    <p>GDPR-friendly local workflows for legal, accounting, HR, and B2B teams.</p>
+                    <a class="text-link" href="merge-split-confidential-pdfs-offline.html" aria-label="Read the confidential company PDFs guide">Read the guide</a>
+                </article>
             </div>
+
         </section>
+
+
 
         <section class="resource-section" aria-labelledby="resource-guides-title">
+
             <div class="section-heading">
+
                 <p class="eyebrow">Guides</p>
+
                 <h2 id="resource-guides-title">Learn more before you install</h2>
+
             </div>
+
+
 
             <div class="resource-grid">
+
                 <article class="resource-card">
+
                     <h3><a href="offline-pdf-tools.html">What makes an offline PDF tool useful?</a></h3>
+
                     <p>When local software beats a browser tool, and the workflows that benefit most.</p>
-                    <a class="text-link" href="offline-pdf-tools.html">Read the guide</a>
+
+                    <a class="text-link" href="offline-pdf-tools.html" aria-label="Read the offline PDF tools guide">Read the guide</a>
+
                 </article>
+
                 <article class="resource-card">
+
                     <h3><a href="secure-pdf-processing.html">How secure PDF processing works without uploads</a></h3>
+
                     <p>Why on-device conversion matters for contracts, invoices and other sensitive files.</p>
-                    <a class="text-link" href="secure-pdf-processing.html">Read the guide</a>
+
+                    <a class="text-link" href="secure-pdf-processing.html" aria-label="Read the secure PDF processing guide">Read the guide</a>
+
+                </article>
+
+                <article class="resource-card">
+
+                    <h3><a href="https://medium.com/dev-genius/the-untold-security-concerns-of-online-pdf-editing-tools-6ee1d83facd6"
+
+                            target="_blank" rel="noopener">The untold security concerns of online PDF tools</a></h3>
+
+                    <p>An external article on the risks of upload-based PDF services.</p>
+
+                    <a class="text-link"
+
+                        href="https://medium.com/dev-genius/the-untold-security-concerns-of-online-pdf-editing-tools-6ee1d83facd6"
+
+                        target="_blank" rel="noopener">Read on Medium</a>
+
+                </article>
+
+                <article class="resource-card">
+
+                    <h3><a href="repair-corrupted-pdf-offline.html">How to repair a corrupted PDF offline</a></h3>
+
+                    <p>Recover damaged or unreadable PDFs locally without uploading sensitive files.</p>
+
+                    <a class="text-link" href="repair-corrupted-pdf-offline.html" aria-label="Read the repair corrupted PDF offline guide">Read the guide</a>
+
+                </article>
+
+                <article class="resource-card">
+
+                    <h3><a href="pdf-hidden-metadata-guide.html">How to inspect hidden PDF metadata</a></h3>
+
+                    <p>Check author names, software fingerprints, and dates embedded in a PDF locally.</p>
+
+                    <a class="text-link" href="pdf-hidden-metadata-guide.html" aria-label="Read the hidden PDF metadata inspection guide">Read the guide</a>
+
+                </article>
+
+                <article class="resource-card">
+
+                    <h3><a href="merge-split-confidential-pdfs-offline.html">Merge &amp; split confidential PDFs offline</a></h3>
+
+                    <p>GDPR-friendly local workflows for legal, accounting, HR, and B2B teams.</p>
+
+                    <a class="text-link" href="merge-split-confidential-pdfs-offline.html" aria-label="Read the confidential company PDFs guide">Read the guide</a>
+
+                </article>
+
+                <article class="resource-card">
+                    <h3><a href="repair-corrupted-pdf-offline.html">How to repair a corrupted PDF offline</a></h3>
+                    <p>Recover damaged or unreadable PDFs locally without uploading sensitive files.</p>
+                    <a class="text-link" href="repair-corrupted-pdf-offline.html" aria-label="Read the repair corrupted PDF offline guide">Read the guide</a>
                 </article>
                 <article class="resource-card">
-                    <h3><a href="https://medium.com/dev-genius/the-untold-security-concerns-of-online-pdf-editing-tools-6ee1d83facd6"
-                            target="_blank" rel="noopener">The untold security concerns of online PDF tools</a></h3>
-                    <p>An external article on the risks of upload-based PDF services.</p>
-                    <a class="text-link"
-                        href="https://medium.com/dev-genius/the-untold-security-concerns-of-online-pdf-editing-tools-6ee1d83facd6"
-                        target="_blank" rel="noopener">Read on Medium</a>
+                    <h3><a href="pdf-hidden-metadata-guide.html">How to inspect hidden PDF metadata</a></h3>
+                    <p>Check author names, software fingerprints, and dates embedded in a PDF locally.</p>
+                    <a class="text-link" href="pdf-hidden-metadata-guide.html" aria-label="Read the hidden PDF metadata inspection guide">Read the guide</a>
+                </article>
+                <article class="resource-card">
+                    <h3><a href="merge-split-confidential-pdfs-offline.html">Merge &amp; split confidential PDFs offline</a></h3>
+                    <p>GDPR-friendly local workflows for legal, accounting, HR, and B2B teams.</p>
+                    <a class="text-link" href="merge-split-confidential-pdfs-offline.html" aria-label="Read the confidential company PDFs guide">Read the guide</a>
                 </article>
             </div>
+
         </section>
+
+
 
         <section class="info-section faq-home" aria-labelledby="home-faq-title">
+
             <div class="section-heading">
+
                 <p class="eyebrow">FAQ</p>
+
                 <h2 id="home-faq-title">Common questions</h2>
+
             </div>
+
+
 
             <div class="faq-grid">
+
                 <article class="faq-card">
+
                     <h3>Is SafePDF free?</h3>
+
                     <p>Yes. The desktop app is free and open source under GPL-3.0. Pro is optional and adds batch
+
                         processing and priority support.</p>
+
                 </article>
+
                 <article class="faq-card">
+
                     <h3>Do my files get uploaded?</h3>
+
                     <p>No. Everything is processed on your device. There is no cloud step, so nothing can leak in
+
                         transit.</p>
+
                 </article>
+
                 <article class="faq-card">
+
                     <h3>Which operating systems are supported?</h3>
+
                     <p>Windows, macOS and Linux. You can also install it from PyPI with <code>pip install SafePDF</code>.</p>
+
                 </article>
+
                 <article class="faq-card">
+
                     <h3>Does it need an internet connection?</h3>
+
                     <p>No. Unplug your connection and it still works. Internet is only used for optional update
+
                         checks.</p>
+
                 </article>
+
                 <article class="faq-card">
+
                     <h3>Is it really open source?</h3>
+
                     <p>Yes. The full source is on GitHub, so you can review it or build it yourself.</p>
+
                 </article>
+
                 <article class="faq-card">
+
                     <h3>Can I use it at work?</h3>
+
                     <p>Yes. The GPL-3.0 license covers commercial use. Pro adds batch processing for larger
+
                         workflows.</p>
+
+                </article>
+
+                <article class="resource-card">
+                    <h3><a href="repair-corrupted-pdf-offline.html">How to repair a corrupted PDF offline</a></h3>
+                    <p>Recover damaged or unreadable PDFs locally without uploading sensitive files.</p>
+                    <a class="text-link" href="repair-corrupted-pdf-offline.html" aria-label="Read the repair corrupted PDF offline guide">Read the guide</a>
+                </article>
+                <article class="resource-card">
+                    <h3><a href="pdf-hidden-metadata-guide.html">How to inspect hidden PDF metadata</a></h3>
+                    <p>Check author names, software fingerprints, and dates embedded in a PDF locally.</p>
+                    <a class="text-link" href="pdf-hidden-metadata-guide.html" aria-label="Read the hidden PDF metadata inspection guide">Read the guide</a>
+                </article>
+                <article class="resource-card">
+                    <h3><a href="merge-split-confidential-pdfs-offline.html">Merge &amp; split confidential PDFs offline</a></h3>
+                    <p>GDPR-friendly local workflows for legal, accounting, HR, and B2B teams.</p>
+                    <a class="text-link" href="merge-split-confidential-pdfs-offline.html" aria-label="Read the confidential company PDFs guide">Read the guide</a>
                 </article>
             </div>
+
         </section>
+
     </main>
 
+
+
     <!-- Pricing -->
+
     <section class="buy-pro container" id="buy-pro">
+
         <h2>Free for everyday tasks. Pro &amp; B2B when you scale.</h2>
+
         <p class="lead">Core single-file PDF tools are free and open source. Upgrade for batch workflows, AES-256 security, Watch Folder automation, or team deployment — verified 100% offline with Ed25519 keys.</p>
 
+
+
         <div class="plans-grid four">
-            <article class="plan-card">
-                <h3>Free</h3>
-                <p class="price"><span class="price-new">€0</span> <span class="period">forever</span></p>
-                <ul>
-                    <li>Single-file compress, split, rotate and repair</li>
-                    <li>Merge up to 2 PDF files</li>
-                    <li>Convert to Word, Excel, PPTX, JPG, PNG and text</li>
-                    <li>Windows, macOS and Linux</li>
-                </ul>
-                <a class="btn primary buy-btn" href="downloads.html">Download free</a>
-            </article>
 
             <article class="plan-card">
-                <h3>Pro Annual</h3>
-                <p class="price"><span class="price-new">€7</span> <span class="period">/ year</span></p>
+
+                <h3>Free</h3>
+
+                <p class="price"><span class="price-new">€0</span> <span class="period">forever</span></p>
+
                 <ul>
-                    <li>Batch processing (2+ files at once)</li>
-                    <li>Unlimited local OCR &amp; Ultra compression</li>
-                    <li>AES-256 encryption &amp; PDF watermarking</li>
-                    <li>Background Watch Folder automation</li>
+
+                    <li>Single-file compress, split, rotate and repair</li>
+
+                    <li>Merge up to 2 PDF files</li>
+
+                    <li>Convert to Word, Excel, PPTX, JPG, PNG and text</li>
+
+                    <li>Windows, macOS and Linux</li>
+
                 </ul>
-                <a class="btn primary buy-btn" href="https://safepdf.gumroad.com/l/annual" target="_blank"
-                    rel="noopener">Get Pro Annual</a>
+
+                <a class="btn primary buy-btn" href="downloads.html">Download free</a>
+
             </article>
+
+
+
+            <article class="plan-card">
+
+                <h3>Pro Annual</h3>
+
+                <p class="price"><span class="price-new">€7</span> <span class="period">/ year</span></p>
+
+                <ul>
+
+                    <li>Batch processing (2+ files at once)</li>
+
+                    <li>Unlimited local OCR &amp; Ultra compression</li>
+
+                    <li>AES-256 encryption &amp; PDF watermarking</li>
+
+                    <li>Background Watch Folder automation</li>
+
+                </ul>
+
+                <a class="btn primary buy-btn" href="https://safepdf.gumroad.com/l/annual" target="_blank"
+
+                    rel="noopener">Get Pro Annual</a>
+
+            </article>
+
+
 
             <article class="plan-card recommended">
+
                 <span class="plan-badge">Most Popular</span>
+
                 <h3>Pro Lifetime</h3>
+
                 <p class="price"><span class="price-new">€14</span> <span class="period">one-time</span></p>
+
                 <ul>
+
                     <li>Everything in Pro Annual, never expires</li>
+
                     <li>100% offline Ed25519 license key</li>
+
                     <li>Zero telemetry, no license server checks</li>
+
                     <li>Free version updates included</li>
+
                 </ul>
+
                 <a class="btn primary buy-btn" href="https://safepdf.gumroad.com/l/lifetime" target="_blank"
+
                     rel="noopener">Get Pro Lifetime</a>
+
             </article>
+
+
 
             <article class="plan-card">
+
                 <span class="plan-badge b2b">B2B Team</span>
+
                 <h3>B2B Office</h3>
+
                 <p class="price"><span class="price-new">€29+</span> <span class="period">team packs</span></p>
+
                 <ul>
+
                     <li>Multi-seat packs (5+ / Unlimited seats)</li>
+
                     <li>Organization badge in app header</li>
+
                     <li>Silent IT deployment (<code>ProgramData</code> / <code>/etc/safepdf</code>)</li>
+
                     <li>CLI (<code>--activate-key</code>) &amp; installer flags</li>
+
                 </ul>
+
                 <a class="btn primary buy-btn" href="contact.html">Request B2B License</a>
+
             </article>
+
         </div>
+
+
 
         <p class="buy-note">All licenses are cryptographically signed (Ed25519) and verified 100% offline on your device — no internet connection or account required. Need custom seat counts or invoicing? <a href="contact.html">Contact us</a>.</p>
+
     </section>
 
+
+
     <footer class="site-footer" id="contact">
+
         <div class="container footer-bottom">
+
             <a href="https://launchaf.com/" target="_blank" rel="noopener" data-launchaf-badge="true"><img src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2" alt="Featured on LaunchAF" width="200" height="56" /></a>
+
         </div>
+
     </footer>
 
+
+
     <!-- Footer -->
+
     <script src="footer.js"></script>
 
 
 
-    <script>
-        // smooth scroll for nav links (only for anchor links, not external pages)
-        document.querySelectorAll('.nav-links a').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                const href = this.getAttribute('href');
-                // Only prevent default and smooth scroll for anchor links (starting with #)
-                if (href && href.startsWith('#')) {
-                    e.preventDefault();
-                    const target = document.querySelector(href);
-                    if (target) {
-                        target.scrollIntoView({
-                            behavior: 'smooth',
-                            block: 'start'
-                        });
-                    }
-                }
-                // Let other links (like .html files) work normally
-            });
-        });
-    </script>
+
+
+
 
     <script>
+
+        // smooth scroll for nav links (only for anchor links, not external pages)
+
+        document.querySelectorAll('.nav-links a').forEach(anchor => {
+
+            anchor.addEventListener('click', function (e) {
+
+                const href = this.getAttribute('href');
+
+                // Only prevent default and smooth scroll for anchor links (starting with #)
+
+                if (href && href.startsWith('#')) {
+
+                    e.preventDefault();
+
+                    const target = document.querySelector(href);
+
+                    if (target) {
+
+                        target.scrollIntoView({
+
+                            behavior: 'smooth',
+
+                            block: 'start'
+
+                        });
+
+                    }
+
+                }
+
+                // Let other links (like .html files) work normally
+
+            });
+
+        });
+
+    </script>
+
+
+
+    <script>
+
         // Lightweight, honest social proof via Cloudflare Edge-cached GitHub stats (fallback to GitHub API).
+
         (function () {
+
             const cachedEndpoint = 'https://safepdf-license-webhook.organicmehmet.workers.dev/github-stats';
+
             const repo = 'mcagriaksoy/SafePDF';
+
             const api = 'https://api.github.com/repos/' + repo;
+
             const githubEl = document.getElementById('proof-github');
+
             const downloadsItem = document.getElementById('proof-downloads-item');
+
             const downloadsEl = document.getElementById('proof-downloads');
 
+
+
             function fmt(n) {
+
                 return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
+
             }
+
+
 
             function renderStats(stars, totalDownloads) {
+
                 if (githubEl && typeof stars === 'number') {
+
                     githubEl.textContent = fmt(stars) + ' stars on GitHub';
+
                 }
+
                 if (downloadsItem && downloadsEl && typeof totalDownloads === 'number' && totalDownloads > 0) {
+
                     downloadsEl.textContent = fmt(totalDownloads);
+
                     downloadsItem.hidden = false;
+
                 }
+
             }
 
+
+
             fetch(cachedEndpoint)
+
                 .then(r => (r.ok ? r.json() : Promise.reject()))
+
                 .then(d => {
+
                     if (!d || !d.ok) return Promise.reject();
+
                     renderStats(d.stars, d.total_downloads);
+
                 })
+
                 .catch(function () {
+
                     fetch(api)
+
                         .then(r => (r.ok ? r.json() : Promise.reject()))
+
                         .then(d => renderStats(d && d.stargazers_count, null))
+
                         .catch(function () { });
+
                     fetch(api + '/releases?per_page=100')
+
                         .then(r => (r.ok ? r.json() : Promise.reject()))
+
                         .then(list => {
+
                             let total = 0;
+
                             (list || []).forEach(rel => (rel.assets || []).forEach(a => { total += a.download_count || 0; }));
+
                             renderStats(null, total);
+
                         })
+
                         .catch(function () { });
+
                 });
+
         })();
+
     </script>
+
 </body>
 
+
+
 </html>
+

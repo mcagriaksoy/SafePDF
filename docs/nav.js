@@ -18,19 +18,19 @@ const navLabels = {
     en: {
         features: "Features", converters: "Converters", pricing: "Pricing", downloads: "Downloads", guides: "Guides",
         newsBadge: "NEW",
-        newsText: "SafePDF v1.2.0 — Offline Pro & B2B Licensing, AES-256 Encryption & Watch Folder",
+        newsText: "SafePDF v1.2.2 — Offline Pro & B2B Licensing, AES-256 Encryption & Watch Folder",
         support: "Support"
     },
     de: {
         features: "Funktionen", converters: "Konverter", pricing: "Preise", downloads: "Downloads", guides: "Anleitungen",
         newsBadge: "NEU",
-        newsText: "SafePDF v1.2.0 — Offline Pro & B2B-Lizenzen, AES-256-Schutz & Ordnerüberwachung",
+        newsText: "SafePDF v1.2.2 — Offline Pro & B2B-Lizenzen, AES-256-Schutz & Ordnerüberwachung",
         support: "Support"
     },
     tr: {
         features: "Özellikler", converters: "Dönüştürücüler", pricing: "Fiyatlar", downloads: "İndir", guides: "Rehberler",
         newsBadge: "YENİ",
-        newsText: "SafePDF v1.2.0 — Çevrimdışı Pro & B2B Lisanslama, AES-256 Şifreleme ve Klasör İzleme",
+        newsText: "SafePDF v1.2.2 — Çevrimdışı Pro & B2B Lisanslama, AES-256 Şifreleme ve Klasör İzleme",
         support: "Destek"
     }
 };

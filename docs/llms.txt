@@ -12,6 +12,9 @@ SafePDF runs completely offline with zero cloud uploads and zero telemetry. Sing
 - [Downloads](https://safepdf.de/downloads.html): Installers and portable builds for Windows, macOS, and Linux (v1.2.0).
 - [Offline PDF Tools Guide](https://safepdf.de/offline-pdf-tools.html): Why local desktop software beats browser-based upload tools.
 - [Secure PDF Processing Guide](https://safepdf.de/secure-pdf-processing.html): How on-device PDF processing protects sensitive documents.
+- [Repair Corrupted PDFs Offline](https://safepdf.de/repair-corrupted-pdf-offline.html): Recover damaged or unreadable PDF files locally without cloud uploads.
+- [Inspect Hidden PDF Metadata](https://safepdf.de/pdf-hidden-metadata-guide.html): Audit author, software, and timestamp metadata embedded inside PDFs offline.
+- [Merge & Split Confidential PDFs Offline](https://safepdf.de/merge-split-confidential-pdfs-offline.html): GDPR-friendly local PDF workflows for legal, HR, and corporate teams.
 
 ## PDF Conversion Guides
 

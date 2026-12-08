@@ -198,6 +198,9 @@ class SafePDFUI:
         self.encrypt_password_var = tk.StringVar()
         self.watermark_text_var = tk.StringVar(value="CONFIDENTIAL")
         self.watermark_opacity_var = tk.DoubleVar(value=0.25)
+        self.sanitize_annots_var = tk.BooleanVar(value=True)
+        self.decrypt_password_var = tk.StringVar()
+        self.redact_terms_var = tk.StringVar()
         # Merge-specific UI state: second file path and order (end/beginning)
         self.merge_second_file_var = tk.StringVar(value="")
         self.merge_order_var = tk.StringVar(value="end")  # 'end' or 'beginning'
@@ -1733,12 +1736,33 @@ class SafePDFUI:
                 "assets/compress.png",
                 bool(self.controller.is_pro_activated),
             ),
+            (
+                self.lang_manager.get("op_sanitize", "Metadata Wipe"),
+                self.lang_manager.get("op_sanitize_desc", "Strip hidden metadata"),
+                self.select_sanitize,
+                "assets/extract.png",
+                True,
+            ),
+            (
+                self.lang_manager.get("op_decrypt", "Unlock PDF"),
+                self.lang_manager.get("op_decrypt_desc", "Remove PDF password"),
+                self.select_decrypt,
+                "assets/repair.png",
+                True,
+            ),
+            (
+                self.lang_manager.get("op_redact", "Redact PDF"),
+                self.lang_manager.get("op_redact_desc", "Erase sensitive text"),
+                self.select_redact,
+                "assets/split.png",
+                bool(self.controller.is_pro_activated),
+            ),
         ]
 
         self.operation_buttons = []
         self.operation_cards = []
         self.operation_images = []
-        columns = 5 if len(operations) >= 12 else (4 if len(operations) >= 8 else 3)
+        columns = 6 if len(operations) >= 16 else (5 if len(operations) >= 12 else (4 if len(operations) >= 8 else 3))
 
         for col in range(columns):
             group_frame.grid_columnconfigure(col, weight=1, uniform="ops")
@@ -1746,7 +1770,7 @@ class SafePDFUI:
         for i, (text, description, command, img_path, is_enabled) in enumerate(operations):
             row = i // columns
             col = i % columns
-            group_frame.grid_rowconfigure(row, weight=1, uniform="ops", minsize=132)
+            group_frame.grid_rowconfigure(row, weight=1, uniform="ops", minsize=126)
 
             tk_img = self._load_operation_image(img_path)
             self.operation_images.append(tk_img)
@@ -1759,10 +1783,10 @@ class SafePDFUI:
                 highlightthickness=1,
                 cursor="hand2" if is_enabled else "arrow",
             )
-            card.grid(row=row, column=col, padx=6, pady=5, sticky="nsew")
+            card.grid(row=row, column=col, padx=5, pady=5, sticky="nsew")
 
             inner = tk.Frame(card, bg=pal["bg_card"])
-            inner.pack(expand=True, fill="both", padx=10, pady=8)
+            inner.pack(expand=True, fill="both", padx=8, pady=6)
 
             widgets = [card, inner]
 
@@ -1777,7 +1801,7 @@ class SafePDFUI:
                 font=(CommonElements.FONT, 11, "bold"),
                 bg=pal["bg_card"],
                 fg=pal["fg_text"],
-                wraplength=140,
+                wraplength=130,
                 justify="center",
             )
             title_label.pack()
@@ -1789,7 +1813,7 @@ class SafePDFUI:
                 font=(CommonElements.FONT, 9),
                 bg=pal["bg_card"],
                 fg=pal["muted_text"],
-                wraplength=140,
+                wraplength=130,
                 justify="center",
             )
             desc_label.is_desc = True
@@ -2353,6 +2377,9 @@ class SafePDFUI:
                         "encrypt": 11,
                         "watermark": 12,
                         "watch_folder": 13,
+                        "sanitize": 14,
+                        "decrypt": 15,
+                        "redact": 16,
                     }
                     idx = op_to_index.get(getattr(self.controller, "selected_operation", None))
                     if idx is not None:
@@ -3070,6 +3097,21 @@ class SafePDFUI:
             ops_ui.create_output_path_selection(
                 False, self.use_default_output, self.output_path_var, self._on_browse_output
             )
+        elif self.controller.selected_operation == "sanitize":
+            ops_ui.create_sanitize_settings(self.sanitize_annots_var)
+            ops_ui.create_output_path_selection(
+                False, self.use_default_output, self.output_path_var, self._on_browse_output
+            )
+        elif self.controller.selected_operation == "decrypt":
+            ops_ui.create_decrypt_settings(self.decrypt_password_var)
+            ops_ui.create_output_path_selection(
+                False, self.use_default_output, self.output_path_var, self._on_browse_output
+            )
+        elif self.controller.selected_operation == "redact":
+            ops_ui.create_redact_settings(self.redact_terms_var)
+            ops_ui.create_output_path_selection(
+                False, self.use_default_output, self.output_path_var, self._on_browse_output
+            )
 
         operation_name = self.controller.selected_operation.replace("_", " ").title()
         self.settings_label.config(text=f"Settings for {operation_name}")
@@ -3163,6 +3205,12 @@ class SafePDFUI:
             return f"{base_name}_encrypted.pdf"
         if operation == "watermark":
             return f"{base_name}_watermarked.pdf"
+        if operation == "sanitize":
+            return f"{base_name}_sanitized.pdf"
+        if operation == "decrypt":
+            return f"{base_name}_unlocked.pdf"
+        if operation == "redact":
+            return f"{base_name}_redacted.pdf"
         return f"{base_name}_{operation}.pdf"
 
     def _get_output_filetypes(self):
@@ -3509,6 +3557,12 @@ class SafePDFUI:
         elif self.controller.selected_operation == "watermark":
             settings["watermark_text"] = self.watermark_text_var.get()
             settings["watermark_opacity"] = self.watermark_opacity_var.get()
+        elif self.controller.selected_operation == "sanitize":
+            settings["strip_annotations"] = self.sanitize_annots_var.get()
+        elif self.controller.selected_operation == "decrypt":
+            settings["decrypt_password"] = self.decrypt_password_var.get()
+        elif self.controller.selected_operation == "redact":
+            settings["redact_terms"] = self.redact_terms_var.get()
 
         self.controller.set_operation_settings(settings)
 
@@ -3982,6 +4036,36 @@ class SafePDFUI:
             messagebox.showinfo(self.lang_manager.get("op_watch_folder", "Watch Folder"), msg)
         else:
             messagebox.showerror(self.lang_manager.get("error_generic", "Error"), msg)
+
+    def select_sanitize(self):
+        self.controller.select_operation("sanitize")
+        self.highlight_selected_operation(14)
+        self.update_settings_for_operation()
+        self.update_file_tab_ui()
+        if self.notebook is not None:
+            self.notebook.tab(2, state="normal")
+            self.notebook.select(2)
+
+    def select_decrypt(self):
+        self.controller.select_operation("decrypt")
+        self.highlight_selected_operation(15)
+        self.update_settings_for_operation()
+        self.update_file_tab_ui()
+        if self.notebook is not None:
+            self.notebook.tab(2, state="normal")
+            self.notebook.select(2)
+
+    def select_redact(self):
+        if not self.controller.is_pro_activated:
+            self.update_manager.show_pro_dialog(self)
+            return
+        self.controller.select_operation("redact")
+        self.highlight_selected_operation(16)
+        self.update_settings_for_operation()
+        self.update_file_tab_ui()
+        if self.notebook is not None:
+            self.notebook.tab(2, state="normal")
+            self.notebook.select(2)
 
     def select_extract_info(self):
         self.controller.select_operation("extract_info")

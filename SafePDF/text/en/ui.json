@@ -351,5 +351,18 @@
   "balloon_select_op": "Please select a PDF operation first.",
   "balloon_select_file": "Please select a file first.",
   "balloon_select_merge": "Please select at least 2 PDF files to merge.",
-  "balloon_cannot_proceed": "Cannot proceed from this step."
+  "balloon_cannot_proceed": "Cannot proceed from this step.",
+  "op_sanitize": "Metadata Wipe",
+  "op_sanitize_desc": "Strip hidden metadata",
+  "op_decrypt": "Unlock PDF",
+  "op_decrypt_desc": "Remove PDF password",
+  "op_redact": "Redact PDF",
+  "op_redact_desc": "Erase sensitive text",
+  "settings_sanitize_title": "Metadata Wipe / Privacy Sanitizer",
+  "settings_sanitize_desc": "Strips author, creator, producer, timestamps, and XMP metadata locally.",
+  "settings_sanitize_annots": "Also remove embedded annotations & comments",
+  "settings_decrypt_title": "Unlock / Decrypt PDF",
+  "settings_decrypt_desc": "Enter the document password to save an unlocked copy locally.",
+  "settings_redact_title": "Permanent Redaction (PRO)",
+  "settings_redact_desc": "Enter sensitive words, emails, or IDs (comma-separated) to permanently black out and erase:"
 }

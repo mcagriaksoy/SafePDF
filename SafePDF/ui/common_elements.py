@@ -35,8 +35,8 @@ class CommonElements:
     FONT_SIZE = FONT_SIZES["base"]
 
     # Sizes
-    SIZE_STR = "1000x640"
-    SIZE_LIST = (1000, 640)
+    SIZE_STR = "1120x660"
+    SIZE_LIST = (1120, 660)
     PADDING = SPACING["md"]
 
     PRO_POPUP_SIZE = "550x550"

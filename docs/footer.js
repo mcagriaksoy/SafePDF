@@ -152,16 +152,18 @@ function createFooter() {
         <p class="muted">© <span id="copy-year"></span> SafePDF. ${t.rights} <a href="https://github.com/mcagriaksoy/SafePDF">${t.repository}</a></p>
         <div class="footer-trust-badges">
             <a href="https://launchaf.com/" target="_blank" rel="noopener" data-launchaf-badge="true"><img src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2" alt="Featured on LaunchAF" width="200" height="56" /></a>
+            <a href="https://www.producthunt.com/products/safepdf-privacy-first-pdf-toolkit/reviews/new?utm_source=badge-product_review&utm_medium=badge&utm_source=badge-safepdf&#0045;privacy&#0045;first&#0045;pdf&#0045;toolkit" target="_blank" rel="noopener noreferrer" class="footer-badge-link"><img src="https://api.producthunt.com/widgets/embed-image/v1/product_review.svg?product_id=1129974&theme=neutral" alt="SafePDF&#0058;&#0032;An&#0032;Offline&#0032;PDF&#0032;Toolkit - Offline&#0032;PDF&#0032;toolkit&#0046;&#0032;Your&#0032;files&#0032;never&#0032;leave&#0032;your&#0032;device&#0046; | Product Hunt" width="250" height="54" /></a>
+            <a href="https://launchbuff.com/products/safepdf-bgorgs" target="_blank" rel="noopener noreferrer" title="Featured on LaunchBuff" class="footer-badge-link"><img src="https://launchbuff.com/badge-featured-light.svg" alt="Featured on LaunchBuff" width="256" height="80" /></a>
             <a href="https://www.checkdomain.de/unternehmen/garantie/ssl/popup/"
                onclick="window.open(this.href + '?host=' + window.location.host,'','height=600,width=560,scrollbars=yes'); return false;" class="ssl-seal-link" title="SSL-Zertifikat">
                 <img src="https://www.checkdomain.de/assets/bundles/web/app/widget/seal/img/ssl_certificate/de/150x150.png" alt="SSL-Zertifikat" class="ssl-seal-img" />
             </a>
-            <div class="footer-payment-logos" aria-label="Accepted payment methods">
-                <i class="fab fa-cc-visa" title="Visa" aria-label="Visa"></i>
-                <i class="fab fa-cc-mastercard" title="Mastercard" aria-label="Mastercard"></i>
-                <i class="fab fa-cc-paypal" title="PayPal" aria-label="PayPal"></i>
-                <i class="fab fa-cc-apple-pay" title="Apple Pay" aria-label="Apple Pay"></i>
-                <i class="fab fa-google-pay" title="Google Pay" aria-label="Google Pay"></i>
+            <div class="footer-payment-logos" role="group" aria-label="Accepted payment methods: Visa, Mastercard, PayPal, Apple Pay, Google Pay">
+                <i class="fab fa-cc-visa" title="Visa" aria-hidden="true"></i>
+                <i class="fab fa-cc-mastercard" title="Mastercard" aria-hidden="true"></i>
+                <i class="fab fa-cc-paypal" title="PayPal" aria-hidden="true"></i>
+                <i class="fab fa-cc-apple-pay" title="Apple Pay" aria-hidden="true"></i>
+                <i class="fab fa-google-pay" title="Google Pay" aria-hidden="true"></i>
             </div>
         </div>
     </div>

@@ -141,6 +141,9 @@ class SafePDFController:
             "encrypt",
             "watermark",
             "watch_folder",
+            "sanitize",
+            "decrypt",
+            "redact",
         ]
         if operation in valid_operations:
             self.selected_operation = operation
@@ -196,6 +199,9 @@ class SafePDFController:
             "jpg_to_pdf",
             "encrypt",
             "watermark",
+            "sanitize",
+            "decrypt",
+            "redact",
         ]:
             base_name = os_path.splitext(self.selected_file)[0]
             if self.selected_operation == "to_word":
@@ -216,6 +222,12 @@ class SafePDFController:
                 return f"{base_name}_encrypted.pdf", None
             elif self.selected_operation == "watermark":
                 return f"{base_name}_watermarked.pdf", None
+            elif self.selected_operation == "sanitize":
+                return f"{base_name}_sanitized.pdf", None
+            elif self.selected_operation == "decrypt":
+                return f"{base_name}_unlocked.pdf", None
+            elif self.selected_operation == "redact":
+                return f"{base_name}_redacted.pdf", None
             else:
                 return f"{base_name}_{self.selected_operation}.pdf", None
         else:
@@ -355,6 +367,21 @@ class SafePDFController:
                     wm_text = self.operation_settings.get("watermark_text", "CONFIDENTIAL")
                     opacity = float(self.operation_settings.get("watermark_opacity", 0.25))
                     success, message = self.pdf_ops.watermark_pdf(self.selected_file, output_path, wm_text, opacity)
+
+            elif self.selected_operation == "sanitize":
+                strip_annots = bool(self.operation_settings.get("strip_annotations", True))
+                success, message = self.pdf_ops.sanitize_metadata(self.selected_file, output_path, strip_annots)
+
+            elif self.selected_operation == "decrypt":
+                password = self.operation_settings.get("decrypt_password", "")
+                success, message = self.pdf_ops.decrypt_pdf(self.selected_file, output_path, password)
+
+            elif self.selected_operation == "redact":
+                if not self.is_pro_feature_enabled("redact"):
+                    success, message = False, "Permanent Redaction requires SafePDF Pro or B2B."
+                else:
+                    terms = self.operation_settings.get("redact_terms", "")
+                    success, message = self.pdf_ops.redact_pdf(self.selected_file, output_path, terms)
 
             # Store current output location
             self.current_output = output_path or output_dir if success else None

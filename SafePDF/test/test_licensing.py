@@ -175,6 +175,51 @@ class TestOfflineLicensing(unittest.TestCase):
             self.assertTrue(ok_watch)
             ctrl.stop_watch_folder()
 
+    def test_sanitize_decrypt_and_redact(self):
+        import fitz
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            src_pdf = os.path.join(tmpdir, "secret.pdf")
+            doc = fitz.open()
+            page = doc.new_page()
+            page.insert_text((72, 72), "Client: John Doe SECRET_IBAN_12345")
+            page.add_text_annot((100, 100), "Internal note")
+            doc.set_metadata({"author": "Alice", "creator": "Word"})
+            doc.save(src_pdf)
+            doc.close()
+
+            ctrl = SafePDFController()
+
+            # 1. Metadata Wipe / Sanitizer
+            san_pdf = os.path.join(tmpdir, "sanitized.pdf")
+            ok_san, _ = ctrl.pdf_ops.sanitize_metadata(src_pdf, san_pdf, strip_annotations=True)
+            self.assertTrue(ok_san)
+            d_san = fitz.open(san_pdf)
+            self.assertEqual(d_san.metadata.get("author", ""), "")
+            self.assertEqual(list(d_san[0].annots() or []), [])
+            d_san.close()
+
+            # 2. Encrypt then Decrypt (Unlock)
+            enc_pdf = os.path.join(tmpdir, "locked.pdf")
+            dec_pdf = os.path.join(tmpdir, "unlocked.pdf")
+            ok_enc, _ = ctrl.pdf_ops.encrypt_pdf(src_pdf, enc_pdf, "pass123")
+            self.assertTrue(ok_enc)
+            ok_bad, _ = ctrl.pdf_ops.decrypt_pdf(enc_pdf, dec_pdf, "wrong")
+            self.assertFalse(ok_bad)
+            ok_dec, _ = ctrl.pdf_ops.decrypt_pdf(enc_pdf, dec_pdf, "pass123")
+            self.assertTrue(ok_dec)
+            d_dec = fitz.open(dec_pdf)
+            self.assertFalse(d_dec.needs_pass)
+            d_dec.close()
+
+            # 3. Permanent Redaction
+            red_pdf = os.path.join(tmpdir, "redacted.pdf")
+            ok_red, _ = ctrl.pdf_ops.redact_pdf(src_pdf, red_pdf, "SECRET_IBAN_12345")
+            self.assertTrue(ok_red)
+            d_red = fitz.open(red_pdf)
+            self.assertEqual(d_red[0].search_for("SECRET_IBAN_12345"), [])
+            d_red.close()
+
 
 if __name__ == "__main__":
     unittest.main()
