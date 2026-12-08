@@ -149,11 +149,13 @@ jobs:
   winget:
     name: Publish to WinGet
     needs: [verify, release]
-    if: ${{ secrets.WINGET_GITHUB_TOKEN != '' }}
     runs-on: ubuntu-latest
     permissions: {}
     steps:
       - name: Submit WinGet package update
+        env:
+          WINGET_TOKEN: ${{ secrets.WINGET_GITHUB_TOKEN }}
+        if: env.WINGET_TOKEN != ''
         uses: vedantmgoyal9/winget-releaser@main
         with:
           identifier: mcagriaksoy.SafePDF
@@ -164,18 +166,23 @@ jobs:
   virustotal:
     name: VirusTotal scan
     needs: [windows, release]
-    if: ${{ secrets.VIRUSTOTAL_API_KEY != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - name: Download artifacts
+        env:
+          VT_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+        if: env.VT_KEY != ''
         uses: actions/download-artifact@v4
         with:
           name: windows-installer
           path: release-artifacts
 
       - name: Scan release executables with VirusTotal
+        env:
+          VT_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+        if: env.VT_KEY != ''
         uses: crazy-max/ghaction-virustotal@v4
         with:
           vt_api_key: ${{ secrets.VIRUSTOTAL_API_KEY }}
