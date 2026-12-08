@@ -24,22 +24,32 @@ class SettingsUI:
         theme_var,
         language_var,
         log_file_path,
-        font=CommonElements.FONT,
+        font=None,
         language_manager=None,
         update_frequency_var=None,
         update_frequency_callback=None,
         theme_callback=None,
+        strict_offline_var=None,
+        auto_open_output_var=None,
+        zero_trace_exit_var=None,
+        reduce_motion_var=None,
+        privacy_pref_callback=None,
     ):
         self.root = root
         self.controller = controller
         self.theme_var = theme_var
         self.language_var = language_var
         self.log_file_path = Path(log_file_path)
-        self.font = font
+        self.font = font or CommonElements.FONT
         self.language_manager = language_manager
         self.update_frequency_var = update_frequency_var
         self.update_frequency_callback = update_frequency_callback
         self.theme_callback = theme_callback
+        self.strict_offline_var = strict_offline_var
+        self.auto_open_output_var = auto_open_output_var
+        self.zero_trace_exit_var = zero_trace_exit_var
+        self.reduce_motion_var = reduce_motion_var
+        self.privacy_pref_callback = privacy_pref_callback
 
     def _create_update_controls(self, parent):
         """Create update-check frequency controls."""
@@ -150,6 +160,98 @@ class SettingsUI:
         ttk.Button(log_frame, text=btn_clear, command=self.clear_log_file).pack(side="left", padx=6)
         ttk.Button(log_frame, text=btn_open, command=self.open_log_folder).pack(side="left", padx=6)
 
+    def _create_privacy_and_workflow_controls(self, parent):
+        """Create privacy/security toggles, workflow options, and quiet security status."""
+        lm = self.language_manager
+
+        def _t(key, default):
+            return lm.get(key, default) if lm else default
+
+        def _notify_pref_change():
+            if callable(self.privacy_pref_callback):
+                try:
+                    self.privacy_pref_callback()
+                except Exception:
+                    logger.debug("Error in privacy_pref_callback", exc_info=True)
+
+        has_privacy = self.strict_offline_var is not None or self.zero_trace_exit_var is not None
+        if has_privacy:
+            ttk.Label(
+                parent,
+                text=_t("settings_privacy_section", "Privacy & Security:"),
+                font=(self.font, CommonElements.FONT_SIZE, "bold"),
+            ).pack(anchor="w", pady=(12, 4))
+
+        if self.strict_offline_var is not None:
+            ttk.Checkbutton(
+                parent,
+                text=_t("settings_strict_offline", "Strict Offline / Air-Gapped Mode (disable all update checks)"),
+                variable=self.strict_offline_var,
+                command=_notify_pref_change,
+            ).pack(anchor="w", pady=(2, 2))
+            ttk.Label(
+                parent,
+                text=_t(
+                    "settings_strict_offline_hint",
+                    "Prevents automatic and manual GitHub update checks. All PDF processing is always 100% local.",
+                ),
+                font=(self.font, CommonElements.FONT_SIZE - 1),
+                foreground="#666",
+                wraplength=420,
+                justify="left",
+            ).pack(anchor="w", padx=(22, 0), pady=(0, 6))
+
+        if self.zero_trace_exit_var is not None:
+            ttk.Checkbutton(
+                parent,
+                text=_t("settings_zero_trace_exit", "Clear local application log on exit (Zero-Trace)"),
+                variable=self.zero_trace_exit_var,
+                command=_notify_pref_change,
+            ).pack(anchor="w", pady=(2, 6))
+
+        has_workflow = self.auto_open_output_var is not None or self.reduce_motion_var is not None
+        if has_workflow:
+            ttk.Label(
+                parent,
+                text=_t("settings_workflow_section", "Workflow & Interface:"),
+                font=(self.font, CommonElements.FONT_SIZE, "bold"),
+            ).pack(anchor="w", pady=(10, 4))
+
+        if self.auto_open_output_var is not None:
+            ttk.Checkbutton(
+                parent,
+                text=_t("settings_auto_open_output", "Automatically open output file or folder when finished"),
+                variable=self.auto_open_output_var,
+                command=_notify_pref_change,
+            ).pack(anchor="w", pady=(2, 4))
+
+        if self.reduce_motion_var is not None:
+            ttk.Checkbutton(
+                parent,
+                text=_t("settings_reduce_motion", "Reduce UI animations (disable tab slide & preview transitions)"),
+                variable=self.reduce_motion_var,
+                command=_notify_pref_change,
+            ).pack(anchor="w", pady=(2, 8))
+
+        # Quiet, factual security status line
+        ttk.Separator(parent, orient="horizontal").pack(fill="x", pady=(8, 8))
+        ttk.Label(
+            parent,
+            text=_t("settings_security_status_label", "Security Status:"),
+            font=(self.font, CommonElements.FONT_SIZE, "bold"),
+        ).pack(anchor="w", pady=(0, 2))
+        ttk.Label(
+            parent,
+            text=_t(
+                "settings_security_status",
+                "Telemetry: Disabled  ·  Cloud Uploads: Never  ·  License: Offline Ed25519",
+            ),
+            font=(self.font, CommonElements.FONT_SIZE - 1),
+            foreground="#666",
+            wraplength=440,
+            justify="left",
+        ).pack(anchor="w", pady=(0, 4))
+
     def show_settings_dialog(self):
         """Modal settings dialog with language, theme and log actions."""
         try:
@@ -205,9 +307,10 @@ class SettingsUI:
             combo.bind("<<ComboboxSelected>>", on_lang_change)
             combo.pack(anchor="w", pady=4)
 
-            # Theme / Log
+            # Theme / Log / Privacy & Workflow
             self._create_theme_controls(content)
             self._create_update_controls(content)
+            self._create_privacy_and_workflow_controls(content)
             self._create_log_controls(content)
 
             # Buttons
@@ -412,20 +515,31 @@ class SettingsUI:
 
     def create_settings_tab_content(self, parent_frame):
         main_frame = ttk.Frame(parent_frame, style="TFrame")
-        main_frame.pack(fill="both", expand=True, padx=24, pady=24)
+        main_frame.pack(fill="both", expand=True, padx=24, pady=16)
+
+        columns_frame = ttk.Frame(main_frame, style="TFrame")
+        columns_frame.pack(fill="both", expand=True)
+        columns_frame.columnconfigure(0, weight=1, uniform="pref_col")
+        columns_frame.columnconfigure(1, weight=1, uniform="pref_col")
+
+        left_col = ttk.Frame(columns_frame, style="TFrame")
+        left_col.grid(row=0, column=0, sticky="nsew", padx=(0, 20))
+
+        right_col = ttk.Frame(columns_frame, style="TFrame")
+        right_col.grid(row=0, column=1, sticky="nsew", padx=(20, 0))
 
         # Language selection: use combobox and map to language codes
         lang_label = (
             self.language_manager.get("settings_language_label", "Language:") if self.language_manager else "Language:"
         )
-        ttk.Label(main_frame, text=lang_label, font=(self.font, CommonElements.FONT_SIZE, "bold")).pack(
+        ttk.Label(left_col, text=lang_label, font=(self.font, CommonElements.FONT_SIZE, "bold")).pack(
             anchor="w", pady=(12, 4)
         )
         lang_en = self.language_manager.get("lang_english", "English") if self.language_manager else "English"
         lang_de = self.language_manager.get("lang_german", "German") if self.language_manager else "German"
         lang_tr = self.language_manager.get("lang_turkish", "Turkish") if self.language_manager else "Turkish"
         lang_map = {lang_en: "en", lang_de: "de", lang_tr: "tr"}
-        combo = ttk.Combobox(main_frame, values=list(lang_map.keys()), state="readonly", width=10)
+        combo = ttk.Combobox(left_col, values=list(lang_map.keys()), state="readonly", width=10)
         cur = str(self.language_var.get())
         display = next((k for k, v in lang_map.items() if v == cur or k.lower() == cur.lower()), None)
         combo.set(display or lang_en)
@@ -444,10 +558,13 @@ class SettingsUI:
         combo.bind("<<ComboboxSelected>>", _on_tab_lang_change)
         combo.pack(anchor="w", pady=4)
 
-        # Theme / Log
-        self._create_theme_controls(main_frame)
-        self._create_update_controls(main_frame)
-        self._create_log_controls(main_frame)
+        # Left column: Theme, Updates, Error Log
+        self._create_theme_controls(left_col)
+        self._create_update_controls(left_col)
+        self._create_log_controls(left_col)
+
+        # Right column: Privacy & Security, Workflow & Interface, Security Status
+        self._create_privacy_and_workflow_controls(right_col)
 
         return main_frame
 

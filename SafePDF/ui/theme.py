@@ -47,32 +47,32 @@ LIGHT = {
 
 DARK = {
     "theme": "dark",
-    "bg_main": "#0f1116",
-    "bg_card": "#171a21",
-    "bg_frame": "#171a21",
-    "fg_text": "#f2f4f7",
+    "bg_main": "#13161c",
+    "bg_card": "#1a1e26",
+    "bg_frame": "#1a1e26",
+    "fg_text": "#e5e9f0",
     "fg_secondary": "#9aa4b2",
-    "tab_bg": "#1d222b",
-    "tab_selected": "#171a21",
-    "highlight": "#232a35",
-    "text_bg": "#12151b",
-    "text_fg": "#eef2f6",
-    "button_bg": "#262c37",
-    "button_fg": "#f2f4f7",
-    "entry_bg": "#12151b",
-    "entry_fg": "#f2f4f7",
-    "shadow_bg": "#0b0e13",
-    "secondary_button_bg": "#262c37",
-    "secondary_button_active": "#333b48",
+    "tab_bg": "#1f242e",
+    "tab_selected": "#1a1e26",
+    "highlight": "#252b37",
+    "text_bg": "#151921",
+    "text_fg": "#e2e8f0",
+    "button_bg": "#262d3a",
+    "button_fg": "#e5e9f0",
+    "entry_bg": "#151921",
+    "entry_fg": "#e5e9f0",
+    "shadow_bg": "#0e1116",
+    "secondary_button_bg": "#262d3a",
+    "secondary_button_active": "#323b4b",
     "notebook_active": "#3a1622",
-    "tooltip_bg": "#0b0e13",
-    "tooltip_fg": "#f9fafb",
-    "muted_text": "#9aa4b2",
+    "tooltip_bg": "#0e1116",
+    "tooltip_fg": "#e5e9f0",
+    "muted_text": "#94a3b8",
     "accent": "#f43f5e",
     "accent_hover": "#e11d48",
     "accent_active": "#be123c",
     "accent_fg": "#ffffff",
-    "border": "#262c37",
+    "border": "#2c3442",
     "success": "#32d583",
     "badge_free_bg": "#475467",
 }
@@ -205,13 +205,39 @@ def apply_ttk_styles(style, pal=None, font_family=None, base_size=None) -> None:
     fg_text = pal["fg_text"]
     fg_muted = pal["fg_secondary"]
     muted = pal["muted_text"]
+    border = pal["border"]
+
+    # Override clam's default bright-white 3D bevel colors globally so dark mode
+    # has clean, subtle borders instead of harsh white 1px edges.
+    style.configure(
+        ".",
+        background=bg_card,
+        foreground=fg_text,
+        bordercolor=border,
+        lightcolor=border,
+        darkcolor=border,
+        troughcolor=pal["bg_main"],
+        focuscolor=border,
+    )
 
     # Notebook / tabs
-    style.configure("TNotebook", background=pal["bg_main"], borderwidth=0, relief="flat", tabmargins=(8, 6, 8, 0))
+    style.configure(
+        "TNotebook",
+        background=pal["bg_main"],
+        bordercolor=border,
+        lightcolor=pal["bg_main"],
+        darkcolor=pal["bg_main"],
+        borderwidth=0,
+        relief="flat",
+        tabmargins=(8, 6, 8, 0),
+    )
     style.configure(
         "TNotebook.Tab",
         background=pal["tab_bg"],
         foreground=fg_muted,
+        bordercolor=border,
+        lightcolor=pal["tab_bg"],
+        darkcolor=pal["tab_bg"],
         padding=(16, 9),
         font=base_font,
         borderwidth=0,
@@ -221,6 +247,9 @@ def apply_ttk_styles(style, pal=None, font_family=None, base_size=None) -> None:
         "TNotebook.Tab",
         background=[("selected", pal["tab_selected"]), ("active", pal["highlight"])],
         foreground=[("selected", accent), ("active", fg_text), ("disabled", muted)],
+        lightcolor=[("selected", pal["tab_selected"]), ("active", pal["highlight"])],
+        darkcolor=[("selected", pal["tab_selected"]), ("active", pal["highlight"])],
+        bordercolor=[("selected", border), ("active", border)],
         expand=[("selected", (0, 0, 0, 0))],
         # Keep the selected tab the same size as the others (clam shrinks it
         # by default); selection is shown with the accent underline instead.
@@ -322,12 +351,24 @@ def apply_ttk_styles(style, pal=None, font_family=None, base_size=None) -> None:
     )
 
     # Inputs
-    style.configure("TEntry", fieldbackground=pal["entry_bg"], foreground=pal["entry_fg"], borderwidth=1)
+    style.configure(
+        "TEntry",
+        fieldbackground=pal["entry_bg"],
+        foreground=pal["entry_fg"],
+        bordercolor=border,
+        lightcolor=pal["entry_bg"],
+        darkcolor=pal["entry_bg"],
+        insertcolor=fg_text,
+        borderwidth=1,
+    )
     style.configure(
         "TCombobox",
         fieldbackground=pal["entry_bg"],
-        background=pal["entry_bg"],
+        background=pal["button_bg"],
         foreground=pal["entry_fg"],
+        bordercolor=border,
+        lightcolor=pal["entry_bg"],
+        darkcolor=pal["entry_bg"],
         arrowcolor=fg_text,
         borderwidth=1,
     )
@@ -340,14 +381,24 @@ def apply_ttk_styles(style, pal=None, font_family=None, base_size=None) -> None:
         arrowcolor=[("readonly", fg_text)],
     )
     for name in ("TRadiobutton", "TCheckbutton"):
-        style.configure(name, background=bg_card, foreground=fg_text, focuscolor=bg_card)
+        style.configure(
+            name,
+            background=bg_card,
+            foreground=fg_text,
+            focuscolor=bg_card,
+            indicatorbackground=pal["entry_bg"],
+            indicatorforeground=accent,
+            bordercolor=border,
+        )
         style.map(
             name,
             background=[("active", bg_card), ("!active", bg_card)],
             foreground=[("active", fg_text), ("!active", fg_text), ("disabled", muted)],
+            indicatorbackground=[("selected", pal["entry_bg"]), ("active", pal["highlight"])],
         )
 
-    style.configure("TLabelframe", background=bg_card, bordercolor=pal["border"], borderwidth=1, relief="solid")
+    style.configure("TSeparator", background=border)
+    style.configure("TLabelframe", background=bg_card, bordercolor=border, borderwidth=1, relief="solid")
     style.configure("TLabelframe.Label", background=bg_card, foreground=fg_text, font=(family, base, "bold"))
 
     style.configure("Horizontal.TProgressbar", background=accent, troughcolor=pal["tab_bg"], borderwidth=0, thickness=8)

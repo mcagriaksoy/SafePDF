@@ -220,6 +220,19 @@ class TestOfflineLicensing(unittest.TestCase):
             self.assertEqual(d_red[0].search_for("SECRET_IBAN_12345"), [])
             d_red.close()
 
+    def test_strict_offline_blocks_update_check(self):
+        """Strict Offline Mode prevents controller.check_for_updates() from making network calls."""
+        from SafePDF.ctrl.safe_pdf_controller import SafePDFController
+
+        ctrl = SafePDFController()
+        ctrl.apply_settings({"language": "tr"})
+        ctrl.apply_settings({"strict_offline": True})
+        self.assertEqual(ctrl.app_settings.get("language"), "tr")
+        self.assertTrue(ctrl.app_settings.get("strict_offline"))
+
+        result = ctrl.check_for_updates()
+        self.assertEqual(result, {"available": False, "error": "strict_offline"})
+
 
 if __name__ == "__main__":
     unittest.main()

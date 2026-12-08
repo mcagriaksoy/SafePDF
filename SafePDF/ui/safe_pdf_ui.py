@@ -214,6 +214,20 @@ class SafePDFUI:
         self.language_var = tk.StringVar(value=self._load_language_preference())
         self.theme_var = tk.StringVar(value=self._load_theme_preference())  # options: system, light, dark
         self.update_frequency_var = tk.StringVar(value=self._load_update_frequency_preference())
+        _initial_cfg = self._load_app_config()
+        self.strict_offline_var = tk.BooleanVar(value=bool(_initial_cfg.get("strict_offline", False)))
+        self.auto_open_output_var = tk.BooleanVar(value=bool(_initial_cfg.get("auto_open_output", False)))
+        self.zero_trace_exit_var = tk.BooleanVar(value=bool(_initial_cfg.get("zero_trace_exit", False)))
+        self.reduce_motion_var = tk.BooleanVar(value=bool(_initial_cfg.get("reduce_motion", False)))
+        if hasattr(self.controller, "apply_settings"):
+            self.controller.apply_settings(
+                {
+                    "strict_offline": self.strict_offline_var.get(),
+                    "auto_open_output": self.auto_open_output_var.get(),
+                    "zero_trace_exit": self.zero_trace_exit_var.get(),
+                    "reduce_motion": self.reduce_motion_var.get(),
+                }
+            )
         # Update the global language setting with loaded preference
         CommonElements.SELECTED_LANGUAGE = str(self.language_var.get())
         # Language manager to provide localized UI strings and content
@@ -262,6 +276,11 @@ class SafePDFUI:
             update_frequency_var=self.update_frequency_var,
             update_frequency_callback=self._on_update_frequency_change,
             theme_callback=self._on_theme_change,
+            strict_offline_var=self.strict_offline_var,
+            auto_open_output_var=self.auto_open_output_var,
+            zero_trace_exit_var=self.zero_trace_exit_var,
+            reduce_motion_var=self.reduce_motion_var,
+            privacy_pref_callback=self._on_privacy_pref_change,
         )
 
         # Ensure language changes update UI (language_var stores language code, e.g. 'en')
@@ -286,7 +305,7 @@ class SafePDFUI:
 
     def setup_main_window(self):
         """Configure the main application window (uses the native window frame)."""
-        self.root.title("SafePDF™ - A tool for PDF Manipulation")
+        self.root.title("SafePDF™ - An Offline PDF Toolkit")
 
         # Set window size based on screen resolution
         screen_width = self.root.winfo_screenwidth()
@@ -509,8 +528,16 @@ class SafePDFUI:
             self.root.update_idletasks()
 
     def close_window(self):
-        """Close the window with confirmation"""
+        """Close the window cleanly, applying Zero-Trace log cleanup if enabled."""
         self.controller.cancel_operation()
+        try:
+            if getattr(self, "zero_trace_exit_var", None) and self.zero_trace_exit_var.get():
+                log_path = Path(LOG_FILE_PATH)
+                if log_path.exists():
+                    with open(log_path, "w", encoding="utf-8"):
+                        pass
+        except Exception:
+            pass
         self.root.quit()
 
     def create_main_card(self):
@@ -836,18 +863,18 @@ class SafePDFUI:
         self.notebook.add(self.welcome_frame, text=self.lang_manager.get("tab_welcome", "1. Welcome"))
         self.create_welcome_tab()
 
-        # Tab 2: Select Operation
+        # Tab 2: Select File
+        self.file_frame = ttk.Frame(self.notebook)
+        self.notebook.add(self.file_frame, text=self.lang_manager.get("tab_file", "2. Select File"))
+        self.create_file_tab()
+
+        # Tab 3: Select Operation
         self.operation_frame = ttk.Frame(self.notebook)
         self.notebook.add(
             self.operation_frame,
-            text=self.lang_manager.get("tab_operation", "2. Select Operation"),
+            text=self.lang_manager.get("tab_operation", "3. Select Operation"),
         )
         self.create_operation_tab()
-
-        # Tab 3: Select File
-        self.file_frame = ttk.Frame(self.notebook)
-        self.notebook.add(self.file_frame, text=self.lang_manager.get("tab_file", "3. Select File"))
-        self.create_file_tab()
 
         # Tab 4: Adjust Settings
         self.settings_frame = ttk.Frame(self.notebook)
@@ -876,7 +903,7 @@ class SafePDFUI:
         self.create_help_tab()
 
         # Disable workflow tabs that require prerequisites
-        self.notebook.tab(2, state="disabled")  # Select File
+        self.notebook.tab(2, state="disabled")  # Select Operation
         self.notebook.tab(3, state="disabled")  # Adjust Settings
         self.notebook.tab(4, state="disabled")  # Results
 
@@ -888,8 +915,8 @@ class SafePDFUI:
         # Define tooltips for each tab
         tooltips = {
             0: self.lang_manager.get("tooltip_welcome", "Start here - Welcome and introduction to SafePDF") or "",
-            1: self.lang_manager.get("tooltip_operation", "Choose the PDF operation you want to perform") or "",
-            2: self.lang_manager.get("tooltip_file", "Select the PDF file(s) you want to process") or "",
+            1: self.lang_manager.get("tooltip_file", "Select the PDF/JPG file(s) you want to process") or "",
+            2: self.lang_manager.get("tooltip_operation", "Choose the PDF operation you want to perform") or "",
             3: self.lang_manager.get("tooltip_settings", "Configure operation-specific settings") or "",
             4: self.lang_manager.get("tooltip_results", "View the results of your PDF operation") or "",
             5: self.lang_manager.get("tooltip_app_settings", "Application settings and preferences") or "",
@@ -1153,13 +1180,25 @@ class SafePDFUI:
             style="Accent.TButton",
         )
         self.browse_btn.pack(pady=(0, 2))
+        self.file_local_note_label = ttk.Label(
+            action_frame,
+            text=self.lang_manager.get(
+                "file_local_privacy_note",
+                "Files stay on this device — processed 100% locally.",
+            ),
+            font=(CommonElements.FONT, 8),
+            foreground="#64748b",
+        )
+        self.file_local_note_label.pack(pady=(2, 0))
 
         # Horizontal layout for drop zone and preview
-        file_tab_container = tk.Frame(main_frame, bg=CommonElements.TEXT_BG)
-        file_tab_container.pack(fill="both", expand=True, pady=(0, 6))
+        self.file_tab_container = tk.Frame(main_frame, bg=CommonElements.TEXT_BG)
+        self.file_tab_container.pack(fill="both", expand=True, pady=(0, 6))
+        self._preview_current_width = 320
+        self._preview_anim_id = None
 
-        # Right: PDF preview (reserved first so it keeps a generous size)
-        preview_frame = tk.Frame(file_tab_container, bg=CommonElements.TEXT_BG, relief=tk.FLAT, bd=0)
+        # Right: PDF preview (expands smoothly when a file is selected)
+        preview_frame = tk.Frame(self.file_tab_container, bg=CommonElements.TEXT_BG, relief=tk.FLAT, bd=0)
         preview_frame.pack(side="right", fill="y", padx=(16, 0), pady=(0, 4))
 
         preview_header = tk.Frame(preview_frame, bg=CommonElements.TEXT_BG, bd=0)
@@ -1204,10 +1243,16 @@ class SafePDFUI:
         )
         self.pdf_preview_canvas.pack(anchor="n", fill="both", expand=True)
         self.pdf_preview_canvas.bind("<Button-1>", self._open_preview_zoom)
+        self.pdf_preview_canvas.bind("<Motion>", self._on_preview_motion)
+        self.pdf_preview_canvas.bind("<Leave>", self._hide_preview_loupe)
         self.pdf_preview_image = None
+        self._preview_hires_pil = None
+        self._preview_disp_box = None
+        self._preview_loupe = None
+        self._preview_loupe_label = None
 
         # Left: compact drop zone
-        drop_frame = tk.Frame(file_tab_container, bg=CommonElements.TEXT_BG, relief=tk.FLAT, bd=0)
+        drop_frame = tk.Frame(self.file_tab_container, bg=CommonElements.TEXT_BG, relief=tk.FLAT, bd=0)
         drop_frame.pack(side="left", fill="both", expand=True, pady=(0, 4))
 
         self.drop_canvas = tk.Canvas(drop_frame, bg=CommonElements.TEXT_BG, highlightthickness=0, relief=tk.FLAT)
@@ -1221,6 +1266,8 @@ class SafePDFUI:
             bg=CommonElements.TEXT_BG,
             font=(CommonElements.FONT, 11, "bold"),
             height=5,
+            wraplength=260,
+            justify="center",
             cursor="hand2",
             fg=CommonElements.RED_COLOR,
         )
@@ -1231,12 +1278,68 @@ class SafePDFUI:
 
         self.update_file_tab_ui()
 
-    def show_pdf_preview(self, pdf_path):
+    def _animate_file_tab_layout(self, file_selected: bool, pdf_path=None):
+        """Smoothly animate preview expansion and drop-zone shrinking when a file is selected."""
+        if not hasattr(self, "pdf_preview_canvas") or not self.pdf_preview_canvas:
+            return
+        if getattr(self, "_preview_anim_id", None) is not None:
+            try:
+                self.root.after_cancel(self._preview_anim_id)
+            except Exception:
+                pass
+            self._preview_anim_id = None
+
+        container_w = 0
+        if getattr(self, "file_tab_container", None):
+            container_w = self.file_tab_container.winfo_width()
+        if container_w <= 100:
+            container_w = 1040
+
+        target_w = max(540, int(container_w * 0.64)) if file_selected else 320
+        start_w = getattr(self, "_preview_current_width", 320)
+        if (
+            (getattr(self, "reduce_motion_var", None) and self.reduce_motion_var.get())
+            or abs(target_w - start_w) < 6
+        ):
+            self._preview_current_width = target_w
+            self.pdf_preview_canvas.config(width=target_w)
+            self._draw_dashed_border()
+            return
+
+        total_steps = 12
+        state = {"step": 0}
+
+        def tick():
+            state["step"] += 1
+            t = state["step"] / total_steps
+            # Ease-out cubic for smooth deceleration
+            eased = 1.0 - ((1.0 - t) ** 3)
+            cur_w = int(start_w + (target_w - start_w) * eased)
+            self._preview_current_width = cur_w
+            try:
+                self.pdf_preview_canvas.config(width=cur_w)
+                self._draw_dashed_border()
+            except Exception:
+                self._preview_anim_id = None
+                return
+
+            if state["step"] < total_steps:
+                self._preview_anim_id = self.root.after(15, tick)
+            else:
+                self._preview_anim_id = None
+                if file_selected and pdf_path:
+                    self.show_pdf_preview(pdf_path, animate=False)
+
+        self._preview_anim_id = self.root.after(10, tick)
+
+    def show_pdf_preview(self, pdf_path, animate: bool = True):
         """Render a preview for the selected PDF/JPG on the file and settings tabs.
 
         The image is scaled to fit whatever size each preview canvas currently
         has, so it stays fully visible when the window is resized.
         """
+        if animate:
+            self._animate_file_tab_layout(bool(pdf_path), pdf_path)
         # (canvas, image attribute name, default width, default height)
         targets = [
             (getattr(self, "pdf_preview_canvas", None), "pdf_preview_image", 340, 430),
@@ -1268,6 +1371,9 @@ class SafePDFUI:
                 )
 
         if not pdf_path:
+            self._preview_hires_pil = None
+            self._preview_disp_box = None
+            self._hide_preview_loupe()
             if hasattr(self, "preview_label") and self.preview_label:
                 self.preview_label.config(text=self.lang_manager.get("preview", "Preview:"))
             if hasattr(self, "preview_zoom_btn") and self.preview_zoom_btn:
@@ -1301,9 +1407,12 @@ class SafePDFUI:
 
             for canvas, attr, dw, dh in targets:
                 w, h = canvas_size(canvas, dw, dh)
+                is_main_preview = canvas is getattr(self, "pdf_preview_canvas", None)
 
                 if is_image:
                     img = Image.open(pdf_path)
+                    if is_main_preview:
+                        hires = img.copy()
                 else:
                     # Use pypdfium2 for rendering (no external dependencies)
                     import pypdfium2 as pdfium
@@ -1314,7 +1423,11 @@ class SafePDFUI:
                         raise ValueError("Empty PDF")
                     page = pdf[0]
                     scale = min(w / page.get_width(), h / page.get_height()) * 0.95
-                    img = page.render(scale=scale).to_pil()
+                    if is_main_preview:
+                        hires = page.render(scale=min(4.0, scale * 2.5)).to_pil()
+                        img = hires.copy()
+                    else:
+                        img = page.render(scale=scale).to_pil()
                     pdf.close()
 
                 # Rotate preview in real-time if active operation is 'rotate'
@@ -1323,16 +1436,95 @@ class SafePDFUI:
                         angle_str = self.rotation_var.get()
                         if angle_str:
                             img = img.rotate(-int(angle_str), expand=True)
+                            if is_main_preview:
+                                hires = hires.rotate(-int(angle_str), expand=True)
                     except Exception:
                         pass
 
                 img.thumbnail((max(1, w - 10), max(1, h - 10)), Image.LANCZOS)
+                if is_main_preview:
+                    self._preview_hires_pil = hires
+                    self._preview_disp_box = (
+                        (w - img.width) // 2,
+                        (h - img.height) // 2,
+                        max(1, img.width),
+                        max(1, img.height),
+                    )
                 preview_img = ImageTk.PhotoImage(img)
                 setattr(self, attr, preview_img)
                 canvas.create_image(w // 2, h // 2, image=preview_img)
 
         except Exception:
+            self._preview_hires_pil = None
+            self._preview_disp_box = None
+            self._hide_preview_loupe()
             draw_placeholder(self.lang_manager.get("preview_unavailable", "Preview\nUnavailable"))
+
+    def _hide_preview_loupe(self, event=None):
+        """Hide the floating hover magnifier lens."""
+        loupe = getattr(self, "_preview_loupe", None)
+        if loupe is not None:
+            try:
+                loupe.withdraw()
+            except Exception:
+                pass
+
+    def _on_preview_motion(self, event):
+        """Show an e-commerce style interactive magnifier lens following the mouse over the preview."""
+        hires = getattr(self, "_preview_hires_pil", None)
+        box = getattr(self, "_preview_disp_box", None)
+        if hires is None or box is None:
+            self._hide_preview_loupe()
+            return
+
+        x0, y0, dw, dh = box
+        if not (x0 <= event.x <= x0 + dw and y0 <= event.y <= y0 + dh):
+            self._hide_preview_loupe()
+            return
+
+        Image, ImageTk = _get_pil()
+        if not Image or not ImageTk:
+            return
+
+        rx = (event.x - x0) / dw
+        ry = (event.y - y0) / dh
+        hx = int(rx * hires.width)
+        hy = int(ry * hires.height)
+
+        lens_size = 210
+        half = lens_size // 2
+        left = max(0, min(hires.width - lens_size, hx - half))
+        top = max(0, min(hires.height - lens_size, hy - half))
+        right = min(hires.width, left + lens_size)
+        bottom = min(hires.height, top + lens_size)
+        crop = hires.crop((left, top, right, bottom))
+        if crop.size != (lens_size, lens_size):
+            crop = crop.resize((lens_size, lens_size), Image.LANCZOS)
+
+        photo = ImageTk.PhotoImage(crop)
+        loupe = getattr(self, "_preview_loupe", None)
+        if loupe is None or not loupe.winfo_exists():
+            loupe = tk.Toplevel(self.root)
+            loupe.wm_overrideredirect(True)
+            loupe.attributes("-topmost", True)
+            frame = tk.Frame(loupe, bg="#0f172a", padx=2, pady=2)
+            frame.pack()
+            lbl = tk.Label(frame, bd=0, bg="#ffffff")
+            lbl.pack()
+            self._preview_loupe = loupe
+            self._preview_loupe_label = lbl
+
+        self._preview_loupe_label.config(image=photo)
+        self._preview_loupe_label._loupe_img = photo
+
+        screen_w = self.root.winfo_screenwidth()
+        screen_h = self.root.winfo_screenheight()
+        lx = event.x_root + 22
+        if lx + lens_size + 10 > screen_w:
+            lx = event.x_root - lens_size - 22
+        ly = max(10, min(screen_h - lens_size - 20, event.y_root - half))
+        loupe.geometry(f"+{lx}+{ly}")
+        loupe.deiconify()
 
     def _open_preview_zoom(self, event=None):
         """Open a magnified preview modal with page navigation and zoom controls."""
@@ -1547,11 +1739,12 @@ class SafePDFUI:
                 self.drop_canvas.after(10, self._draw_dashed_border)
                 return
 
-            # Border parameters
-            border_width = 3
+            # Border parameters (theme-aware so dark mode doesn't show harsh bright dashes)
+            pal = self._resolve_theme_palette()
+            border_width = 2
             dash_length = 8
-            gap_length = 4
-            border_color = "#acb2bb"
+            gap_length = 5
+            border_color = "#3d4758" if pal.get("theme") == "dark" else "#acb2bb"
 
             # Calculate border segments
             # Top border
@@ -2147,6 +2340,22 @@ class SafePDFUI:
         except Exception:
             pass
 
+        for canvas_attr in ("pdf_preview_canvas", "settings_preview_canvas"):
+            try:
+                canvas = getattr(self, canvas_attr, None)
+                if canvas is not None:
+                    canvas.configure(
+                        bg=palette["bg_frame"],
+                        highlightbackground=palette["border"],
+                        highlightcolor=palette["border"],
+                    )
+            except Exception:
+                pass
+        try:
+            self._draw_dashed_border()
+        except Exception:
+            pass
+
         for widget in (
             getattr(self, "root", None),
             getattr(self, "card_frame", None),
@@ -2162,6 +2371,14 @@ class SafePDFUI:
                 self._update_widget_colors(
                     widget, palette["bg_card"], palette["fg_text"], palette["text_bg"], palette["text_fg"]
                 )
+
+        # Rebuild Help tab AFTER theme colors are applied (including initial=True startup in Dark mode)
+        # so tk.Text tags ("title", "heading", "body", "bullet") always match the active palette.
+        try:
+            if getattr(self, "help_ui", None) and getattr(self, "help_frame", None):
+                self.help_ui.build_help_tab(self.help_frame)
+        except Exception:
+            pass
 
         try:
             if getattr(self, "operation_cards", None):
@@ -2189,9 +2406,29 @@ class SafePDFUI:
         except Exception:
             logger.debug("Error handling update frequency change", exc_info=True)
 
+    def _on_privacy_pref_change(self):
+        """Persist privacy & workflow preferences to config.json and sync controller."""
+        try:
+            prefs = {
+                "strict_offline": bool(self.strict_offline_var.get()),
+                "auto_open_output": bool(self.auto_open_output_var.get()),
+                "zero_trace_exit": bool(self.zero_trace_exit_var.get()),
+                "reduce_motion": bool(self.reduce_motion_var.get()),
+            }
+            cfg = self._load_app_config()
+            cfg.update(prefs)
+            self._save_app_config(cfg)
+            if hasattr(self.controller, "apply_settings"):
+                self.controller.apply_settings(prefs)
+            logger.info(f"Updated privacy/workflow preferences: {prefs}")
+        except Exception:
+            logger.debug("Error saving privacy/workflow preferences", exc_info=True)
+
     def _auto_check_updates_if_due(self):
         """Perform a silent, non-blocking update check if cadence requires it."""
         try:
+            if getattr(self, "strict_offline_var", None) and self.strict_offline_var.get():
+                return
             frequency = str(self.update_frequency_var.get() or "daily").lower()
             if frequency == "manual":
                 return
@@ -2414,6 +2651,13 @@ class SafePDFUI:
                     self.or_label.config(text=self.lang_manager.get("or_label", "or"))
                 if hasattr(self, "browse_btn") and self.browse_btn:
                     self.browse_btn.config(text=self.lang_manager.get("btn_load_file", "Load File from Disk"))
+                if hasattr(self, "file_local_note_label") and self.file_local_note_label:
+                    self.file_local_note_label.config(
+                        text=self.lang_manager.get(
+                            "file_local_privacy_note",
+                            "Files stay on this device — processed 100% locally.",
+                        )
+                    )
                 self.update_file_tab_ui()
                 self.update_file_display()
             except Exception:
@@ -2629,15 +2873,96 @@ class SafePDFUI:
         finally:
             self._tab_transition_overlay = None
 
-    def animate_tab_change(self, old_tab, new_tab):
-        """No-op for tab changes.
+    def _restore_tab_slide_widget(self):
+        """Restore original pack padding on any previously sliding tab child."""
+        info = getattr(self, "_tab_slide_restore", None)
+        if info is not None:
+            widget, orig_padx = info
+            try:
+                if widget.winfo_exists():
+                    widget.pack_configure(padx=orig_padx)
+            except Exception:
+                pass
+            self._tab_slide_restore = None
 
-        Tkinter notebook pages do not support true composited crossfades, and
-        overlay-based approximations looked distracting. Keeping tab switches
-        immediate feels cleaner and more native here.
-        """
+    def animate_tab_change(self, old_tab, new_tab):
+        """Fast (~105ms) directional micro-slide (±24px -> 0px) when switching tabs."""
         self._clear_tab_transition_overlay()
-        return
+        self._restore_tab_slide_widget()
+
+        if self.notebook is None or old_tab is None or old_tab == new_tab:
+            return
+        if getattr(self, "reduce_motion_var", None) and self.reduce_motion_var.get():
+            return
+
+        tab_frames = [
+            getattr(self, "welcome_frame", None),
+            getattr(self, "file_frame", None),
+            getattr(self, "operation_frame", None),
+            getattr(self, "settings_frame", None),
+            getattr(self, "results_frame", None),
+            getattr(self, "app_settings_frame", None),
+            getattr(self, "help_frame", None),
+        ]
+        if not (0 <= new_tab < len(tab_frames)):
+            return
+        tab_frame = tab_frames[new_tab]
+        if tab_frame is None:
+            return
+
+        children = tab_frame.winfo_children()
+        if not children:
+            return
+        target = children[0]
+        try:
+            pinfo = target.pack_info()
+        except Exception:
+            return
+
+        raw_padx = pinfo.get("padx", 0)
+        if isinstance(raw_padx, (tuple, list)) and len(raw_padx) == 2:
+            base_left, base_right = int(raw_padx[0]), int(raw_padx[1])
+        else:
+            val = int(str(raw_padx).split()[0]) if str(raw_padx).strip() else 0
+            base_left = base_right = val
+
+        orig_padx = (base_left, base_right)
+        self._tab_slide_restore = (target, orig_padx)
+
+        direction = 1 if new_tab > old_tab else -1  # +1: slide in from right, -1: from left
+        offset_px = 24
+        total_steps = 7
+        state = {"step": 0}
+
+        def tick():
+            state["step"] += 1
+            t = state["step"] / total_steps
+            eased = 1.0 - ((1.0 - t) ** 3)
+            rem = int(round(offset_px * (1.0 - eased)))
+            try:
+                if not target.winfo_exists():
+                    self._tab_slide_restore = None
+                    self._tab_transition_after_id = None
+                    return
+                if rem == 0 or state["step"] >= total_steps:
+                    target.pack_configure(padx=orig_padx)
+                    self._tab_slide_restore = None
+                    self._tab_transition_after_id = None
+                    return
+                if direction > 0:
+                    target.pack_configure(padx=(base_left + rem, max(0, base_right - rem)))
+                else:
+                    target.pack_configure(padx=(max(0, base_left - rem), base_right + rem))
+                self._tab_transition_after_id = self.root.after(15, tick)
+            except Exception:
+                self._restore_tab_slide_widget()
+                self._tab_transition_after_id = None
+
+        if direction > 0:
+            target.pack_configure(padx=(base_left + offset_px, max(0, base_right - offset_px)))
+        else:
+            target.pack_configure(padx=(max(0, base_left - offset_px), base_right + offset_px))
+        self._tab_transition_after_id = self.root.after(15, tick)
 
     # Event handlers
     def on_tab_changed(self, event):
@@ -2690,69 +3015,27 @@ class SafePDFUI:
         try:
             files = self.root.tk.splitlist(event.data)
             if files:
-                # For merge operation, allow multiple files
-                if self.controller.selected_operation == "merge":
-                    file_paths = [f.strip('"{}') for f in files]
-                    if len(file_paths) < 2:
-                        messagebox.showwarning(
-                            self.lang_manager.get("not_enough_files", "Not enough files"),
-                            self.lang_manager.get(
-                                "not_enough_merge",
-                                "Please drop at least 2 PDF files to merge.",
-                            ),
-                        )
-                        if hasattr(self, "drop_label") and self.drop_label:
-                            self.on_drag_leave(None)
-                        return
-                else:
-                    # For other operations, take only the first file
-                    file_paths = [files[0].strip('"{}')]
+                file_paths = [f.strip('"{}') for f in files]
+                if self.controller.selected_operation == "merge" and len(file_paths) < 2:
+                    messagebox.showwarning(
+                        self.lang_manager.get("not_enough_files", "Not enough files"),
+                        self.lang_manager.get(
+                            "not_enough_merge",
+                            "Please drop at least 2 PDF files to merge.",
+                        ),
+                    )
+                    if hasattr(self, "drop_label") and self.drop_label:
+                        self.on_drag_leave(None)
+                    return
 
                 success, message = self.controller.select_file(file_paths)
 
                 if success:
-                    if self.controller.selected_operation == "merge":
-                        filenames = [os.path.basename(f) for f in file_paths]
-                        if hasattr(self, "file_label") and self.file_label:
-                            self.file_label.config(
-                                text=f"Selected files: {', '.join(filenames)}",
-                                foreground="green",
-                            )
-                        if hasattr(self, "drop_label") and self.drop_label:
-                            self.drop_label.config(
-                                text=f"✅ Selected {len(filenames)} files for merge",
-                                bg="#e8f5e8",
-                                fg="#28a745",
-                                relief=tk.FLAT,
-                                highlightbackground="#28a745",
-                                highlightthickness=3,
-                            )
-                    else:
-                        filename = os.path.basename(file_paths[0])
-                        if hasattr(self, "file_label") and self.file_label:
-                            self.file_label.config(text=message, foreground="green")
-                        if hasattr(self, "drop_label") and self.drop_label:
-                            self.drop_label.config(
-                                text=f"✅ Selected: {filename}",
-                                bg="#e8f5e8",
-                                fg="#28a745",
-                                relief=tk.FLAT,
-                                highlightbackground="#28a745",
-                                highlightthickness=3,
-                            )
-
-                    # Show PDF info for PDF-based operations
-                    if self.controller.selected_operation != "jpg_to_pdf":
-                        self.show_pdf_info()
-
-                    # Show preview of the first selected file
-                    try:
-                        self.show_pdf_preview(file_paths[0])
-                    except Exception:
-                        pass
-
-                    # Enable settings tab and refresh navigation buttons
-                    self.notebook.tab(3, state="normal")
+                    self.update_file_display()
+                    # Enable Operation tab (and Settings tab if operation already chosen)
+                    self.notebook.tab(2, state="normal")
+                    if self.controller.selected_operation:
+                        self.notebook.tab(3, state="normal")
                     self.update_navigation_buttons()
                 else:
                     messagebox.showwarning(self.lang_manager.get("invalid_file", "Invalid File"), message)
@@ -2774,18 +3057,13 @@ class SafePDFUI:
                 self.on_drag_leave(None)  # Restore original appearance
 
     def browse_file(self, event=None):
-        """Browse for PDF file"""
-        if not self.controller.selected_operation:
-            messagebox.showwarning(
-                self.lang_manager.get("no_operation", "No Operation Selected"),
-                self.lang_manager.get(
-                    "no_operation_msg",
-                    "Please select an operation first from the 'Select Operation' tab.",
-                ),
+        """Browse for PDF or JPG file(s) — works before or after choosing an operation."""
+        if self.controller.selected_operation == "jpg_to_pdf":
+            file_paths = filedialog.askopenfilenames(
+                title=self.lang_manager.get("select_jpg", "Select JPG File"),
+                filetypes=[("JPG files", "*.jpg;*.jpeg"), ("All files", "*.*")],
             )
-            return
-
-        if self.controller.selected_operation == "merge":
+        elif self.controller.selected_operation == "merge":
             file_paths = filedialog.askopenfilenames(
                 title=self.lang_manager.get(
                     "select_merge_files",
@@ -2793,91 +3071,40 @@ class SafePDFUI:
                 ),
                 filetypes=[("PDF files", "*.pdf"), ("All files", "*.*")],
             )
-            if file_paths:
-                if len(file_paths) < 2:
-                    messagebox.showwarning(
-                        self.lang_manager.get("not_enough_files", "Not enough files"),
-                        self.lang_manager.get(
-                            "not_enough_merge_select",
-                            "Please select at least 2 PDF files to merge.",
-                        ),
-                    )
-                    return
-                success, message = self.controller.select_file(list(file_paths))
-                if success:
-                    self.update_file_display()
-                    self.notebook.tab(3, state="normal")
-                    # Show preview of first file
-                    self.show_pdf_preview(file_paths[0])
-                    self.update_navigation_buttons()
-                else:
-                    messagebox.showerror(self.lang_manager.get("error", "Error"), message)
-        elif self.controller.selected_operation == "jpg_to_pdf":
-            file_path = filedialog.askopenfilename(
-                title=self.lang_manager.get("select_jpg", "Select JPG File"),
+        else:
+            file_paths = filedialog.askopenfilenames(
+                title=self.lang_manager.get("select_pdf", "Select PDF or JPG File(s)"),
                 filetypes=[
+                    ("PDF & JPG files", "*.pdf;*.jpg;*.jpeg"),
+                    ("PDF files", "*.pdf"),
                     ("JPG files", "*.jpg;*.jpeg"),
-                    ("JPEG files", "*.jpeg"),
                     ("All files", "*.*"),
                 ],
-                defaultextension=".jpg",
             )
 
-            if file_path:
-                success, message = self.controller.select_file(file_path)
+        if not file_paths:
+            return
 
-                if success:
-                    filename = os.path.basename(file_path)
-                    if hasattr(self, "file_label") and self.file_label:
-                        self.file_label.config(text=message, foreground="green")
-                    if hasattr(self, "drop_label") and self.drop_label:
-                        self.drop_label.config(
-                            text=f"✅ Selected: {filename}",
-                            bg="#e8f5e8",
-                            fg="#28a745",
-                            relief=tk.FLAT,
-                            highlightbackground="#28a745",
-                            highlightthickness=3,
-                        )
-                    self.show_pdf_preview(file_path)
+        if self.controller.selected_operation == "merge" and len(file_paths) < 2:
+            messagebox.showwarning(
+                self.lang_manager.get("not_enough_files", "Not enough files"),
+                self.lang_manager.get(
+                    "not_enough_merge_select",
+                    "Please select at least 2 PDF files to merge.",
+                ),
+            )
+            return
+
+        success, message = self.controller.select_file(list(file_paths))
+        if success:
+            self.update_file_display()
+            if self.notebook is not None:
+                self.notebook.tab(2, state="normal")
+                if self.controller.selected_operation:
                     self.notebook.tab(3, state="normal")
-                    self.update_navigation_buttons()
-                else:
-                    messagebox.showerror(self.lang_manager.get("error", "Error"), message)
+            self.update_navigation_buttons()
         else:
-            file_path = filedialog.askopenfilename(
-                title=self.lang_manager.get("select_pdf", "Select PDF File"),
-                filetypes=[("PDF files", "*.pdf"), ("All files", "*.*")],
-                defaultextension=".pdf",
-            )
-
-            if file_path:
-                success, message = self.controller.select_file(file_path)
-
-                if success:
-                    filename = os.path.basename(file_path)
-                    # Update UI with consistent styling - check if widgets exist first
-                    if hasattr(self, "file_label") and self.file_label:
-                        self.file_label.config(text=message, foreground="green")
-                    if hasattr(self, "drop_label") and self.drop_label:
-                        self.drop_label.config(
-                            text=f"✅ Selected: {filename}",
-                            bg="#e8f5e8",
-                            fg="#28a745",
-                            relief=tk.FLAT,
-                            highlightbackground="#28a745",
-                            highlightthickness=3,
-                        )
-                    # Show PDF info
-                    if self.controller.selected_operation != "jpg_to_pdf":
-                        self.show_pdf_info()
-                    # Show PDF preview
-                    self.show_pdf_preview(file_path)
-                    # Enable settings tab and refresh navigation buttons
-                    self.notebook.tab(3, state="normal")
-                    self.update_navigation_buttons()
-                else:
-                    messagebox.showerror(self.lang_manager.get("error", "Error"), message)
+            messagebox.showerror(self.lang_manager.get("error", "Error"), message)
 
     def browse_merge_second_file(self):
         """Browse for the second PDF to merge"""
@@ -2923,69 +3150,67 @@ class SafePDFUI:
                 f"{self.lang_manager.get('could_not_read_pdf', 'Could not read PDF:')} {info['error']}",
             )
 
+    def _activate_selected_operation(self, op_name: str, card_index: int, requires_pro: bool = False):
+        """Select an operation and navigate to Settings (Tab 3) if compatible files are loaded, else File (Tab 1)."""
+        if requires_pro and not self.controller.is_pro_activated:
+            self.update_manager.show_pro_dialog(self)
+            return
+
+        self.controller.select_operation(op_name)
+        self.highlight_selected_operation(card_index)
+        self.update_file_tab_ui()
+        self.update_settings_for_operation()
+
+        if self.notebook is None:
+            return
+
+        files = getattr(self.controller, "selected_files", []) or []
+        if not files:
+            self.notebook.tab(3, state="disabled")
+            self.notebook.select(1)  # Go to File tab to pick a compatible file
+            self.update_navigation_buttons()
+            return
+
+        if op_name == "merge" and len(files) < 2:
+            messagebox.showwarning(
+                self.lang_manager.get("not_enough_files", "Not enough files"),
+                self.lang_manager.get("not_enough_merge_select", "Please select at least 2 PDF files to merge."),
+            )
+            self.notebook.tab(3, state="disabled")
+            self.notebook.select(1)
+            self.update_navigation_buttons()
+            return
+
+        if self.controller.is_batch_restricted():
+            self.update_manager.show_pro_dialog(self)
+            self.update_navigation_buttons()
+            return
+
+        self.notebook.tab(3, state="normal")
+        self.notebook.select(3)  # Go directly to Settings tab
+        self.update_navigation_buttons()
+
     # Operation selection methods
     def select_compress(self):
-        self.controller.select_operation("compress")
-        self.highlight_selected_operation(0)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)  # Go to file tab
+        self._activate_selected_operation("compress", 0)
 
     def select_split(self):
-        self.controller.select_operation("split")
-        self.highlight_selected_operation(1)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
+        self._activate_selected_operation("split", 1)
 
     def select_merge(self):
-        self.controller.select_operation("merge")
-        self.highlight_selected_operation(2)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
-
-    def select_to_jpg(self):
-        self.controller.select_operation("to_jpg")
-        self.highlight_selected_operation(4)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
+        self._activate_selected_operation("merge", 2)
 
     def select_jpg_to_pdf(self):
-        self.controller.select_operation("jpg_to_pdf")
-        self.highlight_selected_operation(3)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
+        self._activate_selected_operation("jpg_to_pdf", 3)
+
+    def select_to_jpg(self):
+        self._activate_selected_operation("to_jpg", 4)
 
     def select_rotate(self):
-        self.controller.select_operation("rotate")
-        self.highlight_selected_operation(5)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
+        self._activate_selected_operation("rotate", 5)
 
     def select_repair(self):
-        self.controller.select_operation("repair")
-        self.highlight_selected_operation(6)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
+        self._activate_selected_operation("repair", 6)
 
     def highlight_selected_operation(self, selected_index):
         """Highlight the selected operation button"""
@@ -3349,7 +3574,7 @@ class SafePDFUI:
                 text=self.lang_manager.get("nav_next", "Next →"), state="normal", style="Accent.TButton"
             )
         elif current_tab == 1:
-            if self.controller.selected_operation:
+            if self.controller.selected_file:
                 self.next_btn.config(
                     text=self.lang_manager.get("nav_next", "Next →"), state="normal", style="Accent.TButton"
                 )
@@ -3358,10 +3583,10 @@ class SafePDFUI:
                     text=self.lang_manager.get("nav_next", "Next →"), state="disabled", style="DisabledAccent.TButton"
                 )
         elif current_tab == 2:
-            has_file = bool(self.controller.selected_file)
+            has_op = bool(self.controller.selected_operation)
             if self.controller.selected_operation == "merge":
-                has_file = len(getattr(self.controller, "selected_files", [])) >= 2
-            if has_file:
+                has_op = has_op and len(getattr(self.controller, "selected_files", [])) >= 2
+            if has_op:
                 self.next_btn.config(
                     text=self.lang_manager.get("nav_next", "Next →"), state="normal", style="Accent.TButton"
                 )
@@ -3381,13 +3606,13 @@ class SafePDFUI:
             return
 
         current_tab = self.controller.current_tab
-        if current_tab == 1 and not self.controller.selected_operation:
-            msg = self.lang_manager.get("balloon_select_op", "Please select a PDF operation first.")
+        if current_tab == 1 and not self.controller.selected_file:
+            msg = self.lang_manager.get("balloon_select_file", "Please select a file first.")
         elif current_tab == 2:
             if self.controller.selected_operation == "merge" and len(getattr(self.controller, "selected_files", [])) < 2:
                 msg = self.lang_manager.get("balloon_select_merge", "Please select at least 2 PDF files to merge.")
             else:
-                msg = self.lang_manager.get("balloon_select_file", "Please select a file first.")
+                msg = self.lang_manager.get("balloon_select_op", "Please select a PDF operation first.")
         else:
             msg = self.lang_manager.get("balloon_cannot_proceed", "Cannot proceed from this step.")
 
@@ -3630,6 +3855,8 @@ class SafePDFUI:
                 self.lang_manager.get("success", "Success"),
                 f"{self.lang_manager.get('operation_completed', 'Operation completed successfully!')}\n{message}",
             )
+            if output_location and getattr(self, "auto_open_output_var", None) and self.auto_open_output_var.get():
+                self.open_output_file()
         else:
             op_name = (self.controller.selected_operation or "operation").replace("_", " ").title()
             self.add_notification(f"{op_name} Failed", message, level="error")
@@ -3957,58 +4184,19 @@ class SafePDFUI:
         open_url("https://www.paypal.com/donate/?hosted_button_id=QD5J7HPVUXW5G")
 
     def select_to_word(self):
-        self.controller.select_operation("to_word")
-        self.highlight_selected_operation(7)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
+        self._activate_selected_operation("to_word", 7)
 
     def select_to_txt(self):
-        self.controller.select_operation("to_txt")
-        self.highlight_selected_operation(8)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
+        self._activate_selected_operation("to_txt", 8)
 
     def select_to_ocr(self):
-        if not self.controller.is_pro_activated:
-            self.update_manager.show_pro_dialog(self)
-            return
-        self.controller.select_operation("to_ocr")
-        self.highlight_selected_operation(9)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
+        self._activate_selected_operation("to_ocr", 9, requires_pro=True)
 
     def select_encrypt(self):
-        if not self.controller.is_pro_activated:
-            self.update_manager.show_pro_dialog(self)
-            return
-        self.controller.select_operation("encrypt")
-        self.highlight_selected_operation(11)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
+        self._activate_selected_operation("encrypt", 11, requires_pro=True)
 
     def select_watermark(self):
-        if not self.controller.is_pro_activated:
-            self.update_manager.show_pro_dialog(self)
-            return
-        self.controller.select_operation("watermark")
-        self.highlight_selected_operation(12)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
+        self._activate_selected_operation("watermark", 12, requires_pro=True)
 
     def select_watch_folder(self):
         if not self.controller.is_pro_activated:
@@ -4038,43 +4226,16 @@ class SafePDFUI:
             messagebox.showerror(self.lang_manager.get("error_generic", "Error"), msg)
 
     def select_sanitize(self):
-        self.controller.select_operation("sanitize")
-        self.highlight_selected_operation(14)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
+        self._activate_selected_operation("sanitize", 14)
 
     def select_decrypt(self):
-        self.controller.select_operation("decrypt")
-        self.highlight_selected_operation(15)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
+        self._activate_selected_operation("decrypt", 15)
 
     def select_redact(self):
-        if not self.controller.is_pro_activated:
-            self.update_manager.show_pro_dialog(self)
-            return
-        self.controller.select_operation("redact")
-        self.highlight_selected_operation(16)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
+        self._activate_selected_operation("redact", 16, requires_pro=True)
 
     def select_extract_info(self):
-        self.controller.select_operation("extract_info")
-        self.highlight_selected_operation(10)
-        self.update_settings_for_operation()
-        self.update_file_tab_ui()
-        if self.notebook is not None:
-            self.notebook.tab(2, state="normal")
-            self.notebook.select(2)
+        self._activate_selected_operation("extract_info", 10)
 
     def update_file_display(self):
         """Update the file display UI after file selection"""

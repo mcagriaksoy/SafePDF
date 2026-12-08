@@ -608,6 +608,23 @@ class UpdateUI:
     def check_for_updates(self, event=None):
         """Check for updates from GitHub Releases with improved progress dialog"""
         try:
+            if getattr(self.controller, "app_settings", {}).get("strict_offline"):
+                title = (
+                    self.language_manager.get("strict_offline_active_title", "Strict Offline Mode")
+                    if self.language_manager
+                    else "Strict Offline Mode"
+                )
+                msg = (
+                    self.language_manager.get(
+                        "strict_offline_active_msg",
+                        "Strict Offline Mode is enabled in Preferences. All network update checks are disabled.",
+                    )
+                    if self.language_manager
+                    else "Strict Offline Mode is enabled in Preferences. All network update checks are disabled."
+                )
+                messagebox.showinfo(title, msg)
+                return
+
             # Enhanced progress dialog with better design
             progress_dlg = tk.Toplevel(self.root)
             progress_dlg.title(

@@ -1,58 +1,33 @@
-SafePDF-Hilfe
+# SafePDF-Dokumentation
 
-LIZENZ: GPL-v3.0
+SafePDF verarbeitet jedes Dokument vollständig lokal auf Ihrem Gerät. Dateien verlassen niemals Ihren Computer — ohne Telemetrie und ohne Cloud-Uploads.
 
-Übersicht: SafePDF ist eine schlanke Desktop-Anwendung, mit der Sie gängige PDF-Operationen lokal auf Ihrem Computer durchführen können, ohne Dateien an einen Server zu senden.
+## Schnellstart
+1. Datei laden: Ziehen Sie eine PDF- oder Bilddatei in den Tab „Datei“ oder klicken Sie auf „Datei von Datenträger laden“. Fahren Sie mit der Maus über die Vorschau für die Lupe oder klicken Sie für die Vollbildansicht.
+2. Operation wählen: Wählen Sie im Tab „Operation“ das gewünschte Werkzeug aus.
+3. Einstellungen anpassen: Legen Sie Qualität, DPI, Seitenbereich, Passwort, Wasserzeichen oder Schwärzungsbegriffe sowie den Ausgabeort fest.
+4. Lokal ausführen: Starten Sie die Verarbeitung und öffnen oder speichern Sie das Ergebnis direkt im Tab „Ergebnisse“.
 
-Unterstützte Operationen:
+## PDF-Basiswerkzeuge
+- Komprimieren: PDF-Dateigröße mit den Profilen Niedrig, Mittel, Hoch oder Ultra reduzieren.
+- Teilen & Seiten extrahieren: In Einzelseiten aufteilen oder bestimmte Seitenbereiche exportieren.
+- Zusammenführen: Mehrere PDF-Dateien in gewünschter Reihenfolge zu einem Dokument verbinden.
+- Drehen & Reparieren: Seiten drehen (90°, 180°, 270°) oder lesbare Inhalte aus beschädigten PDFs wiederherstellen.
+- Infos & Text extrahieren: Dokumenteigenschaften prüfen und Text oder Metadaten exportieren.
 
-- Komprimieren: Reduziert die PDF-Dateigröße durch Neukodierung von Bildern und Optimierung der Inhaltsströme.
+## Konvertierung & OCR
+- PDF zu JPG / JPG zu PDF: Seiten in hochauflösende JPEG-Bilder umwandeln oder Bilder zu einer PDF bündeln.
+- PDF zu Word & PDF zu TXT: PDFs lokal in bearbeitbare DOCX-Dateien oder reinen Text konvertieren.
+- OCR PDF: Gescannte PDFs offline mit einer durchsuchbaren Textebene versehen.
 
-- Teilen: Teilt eine PDF-Datei in einzelne Seiten oder bestimmte Seitenbereiche auf.
+## Datenschutz- & Sicherheitswerkzeuge
+- PDF verschlüsseln (AES-256): Sensible Dokumente lokal mit starker Passwortverschlüsselung schützen.
+- PDF entsperren: Passwortschutz autorisierter PDFs lokal entfernen.
+- Metadaten löschen: Versteckte Autor-, Ersteller-, Zeitstempel- und XMP-Daten sowie optional Kommentare entfernen.
+- Dauerhafte Schwärzung (PRO): Sensible Begriffe, E-Mails oder Kennungen unwiderruflich entfernen.
+- Wasserzeichen & Ordnerüberwachung (PRO): Diagonale Wasserzeichen einfügen oder eingehende Dateien in einem lokalen Ordner automatisch verarbeiten.
 
-- Zusammenführen: Kombiniert mehrere PDF-Dateien zu einer einzigen (Unterstützung für das Zusammenführen mehrerer Dateien ist geplant).
-
-- PDF zu JPG: Konvertiert jede PDF-Seite in ein JPEG-Bild.
-
-- Drehen: Dreht Seiten um 90, 180 oder 270 Grad.
-
-- Reparieren: Versucht, lesbare Seiten aus einer beschädigten PDF-Datei wiederherzustellen.
-
-Anwendung:
-1) PDF-Datei auswählen: Ziehen Sie die Datei per Drag & Drop in den Hauptbereich oder klicken Sie auf „Datei von Datenträger laden“.
-
-2) Operation auswählen: Wählen Sie die gewünschte Operation im Fenster „Operationen“ aus.
-
-3) Einstellungen anpassen: Optimieren Sie Optionen wie Komprimierungsqualität, Ausgabespeicherort, DPI für Bilder oder Seitenbereiche.
-
-4) Ausführen: Klicken Sie im Einstellungsfenster auf „Ausführen“ und verfolgen Sie den Fortschritt.
-
-5) Ergebnisse speichern: Speichern Sie die Ausgabedatei oder den Ordner mit „Speichern“ an einem anderen Ort.
-
-Tipps & Empfehlungen:
-
-- Für optimale Komprimierungsergebnisse verwenden Sie die Qualitätsstufe „Hoch“ nur, wenn eine hohe Bildqualität erforderlich ist; „Mittel“ wird empfohlen.
-
-- Sehr kleine PDFs oder bereits optimierte Dateien lassen sich möglicherweise nicht weiter komprimieren.
-
-- Verwenden Sie die Option „Microsoft Print to PDF“ für eine alternative Neukodierung unter Windows, falls die Komprimierung fehlschlägt.
-
-Vorgänge abbrechen:
-
-- Klicken Sie während eines Vorgangs auf die Schaltfläche „Abbrechen“. Eine doppelte Bestätigung ist erforderlich, um versehentliche Abbrüche zu vermeiden.
-
-Fehlerbehebung:
-
-- Falls ein Vorgang nicht startet, überprüfen Sie, ob PyPDF2/pypdf und Pillow installiert sind.
-
-- Sollte die Benutzeroberfläche einfrieren, schließen Sie die Anwendung und starten Sie sie neu. Melden Sie reproduzierbare Probleme, wenn möglich inklusive Beispieldateien.
-
-Lokalisierung:
-- Dieser Hilfetext befindet sich in der Datei `help_content.txt` und kann durch Texte in anderen Sprachen ersetzt werden. Platzieren Sie lokalisierte Dateien wie `help_content_tr.txt` im selben Verzeichnis wie diese Datei. Die Anwendung kann diese dann entsprechend der Benutzersprache laden.
-
-Support & Feedback:
-- Melden Sie Probleme und Funktionswünsche im GitHub-Repository: https://github.com/mcagriaksoy/SafePDF
-
-Datenschutz & Offline-Nutzung:
-
-- SafePDF führt alle Operationen lokal aus und sendet Ihre Dateien standardmäßig nicht an externe Server.
+## Datenschutz & Einstellungen
+- Strikter Offline-Modus: Deaktiviert alle automatischen und manuellen Update-Prüfungen für Air-Gap-Umgebungen.
+- Zero-Trace beim Beenden: Löscht das lokale Anwendungsprotokoll automatisch beim Schließen.
+- Offline-Lizenzierung: Pro- und B2B-Lizenzen werden lokal per Ed25519-Signatur ohne Lizenzserver geprüft.
