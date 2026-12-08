@@ -23,7 +23,13 @@
 
 > **Read more:** [The Security Concerns of Online PDF Tools](https://medium.com/dev-genius/the-untold-security-concerns-of-online-pdf-editing-tools-6ee1d83facd6)
 
-![SafePDF Interface](img/SafePDF_Ad.avif)
+![SafePDF v1.2.0 Pro & B2B](gumroad_assets/gumroad-cover-1280x720.png)
+
+## Demo Video
+
+Watch the walkthrough on YouTube: [SafePDF: An Offline PDF Toolkit](https://www.youtube.com/watch?v=ANb1FlL0qdk)
+
+[![SafePDF: An Offline PDF Toolkit](https://img.youtube.com/vi/ANb1FlL0qdk/hqdefault.jpg)](https://www.youtube.com/watch?v=ANb1FlL0qdk)
 
 ## What's New in v1.2.0
 
@@ -56,7 +62,13 @@
 - Light and dark themes
 - Native window frame with a compact, modern layout
 
-![SafePDF interface](img/UI_v1.avif)
+## Pro & B2B Licensing (100% Offline)
+
+Core single-file PDF tools are free and open source under GPL-3.0. Optional Pro & B2B licenses unlock batch processing, AES-256 encryption, watermarking, unlimited local OCR, and Watch Folder automation — verified completely offline using **Ed25519** cryptographic signatures:
+
+- **Pro Annual (€7 / year):** [Get Pro Annual on Gumroad](https://safepdf.gumroad.com/l/annual)
+- **Pro Lifetime (€14 — one-time, never expires):** [Get Pro Lifetime on Gumroad](https://safepdf.gumroad.com/l/lifetime)
+- **B2B Office & Team (€29+):** Multi-seat packs, organization badge, silent IT deployment (`C:\ProgramData\SafePDF\license.key` or `/etc/safepdf/license.key`), CLI activation (`safepdf --activate-key "SPDF-..."`), and Inno Setup `/LICENSEKEY=` support — [Request via Contact](https://safepdf.de/contact.html).
 
 ## Quick Start
 

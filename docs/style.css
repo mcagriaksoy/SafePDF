@@ -2757,26 +2757,29 @@ body {
 }
 
 .ssl-seal-img {
-  height: 38px;
+  height: 30px;
   width: auto;
   display: block;
 }
 
-[data-launchaf-badge="true"] {
+[data-launchaf-badge="true"],
+.footer-badge-link {
   display: inline-flex;
   align-items: center;
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-[data-launchaf-badge="true"]:hover {
+[data-launchaf-badge="true"]:hover,
+.footer-badge-link:hover {
   transform: translateY(-2px);
   opacity: 0.92;
 }
 
-[data-launchaf-badge="true"] img {
+[data-launchaf-badge="true"] img,
+.footer-badge-link img {
   display: block;
-  height: 40px;
-  width: auto;
+  height: 30px;
+  width: auto !important;
 }
 
 .footer-payment-logos {

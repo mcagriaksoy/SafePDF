@@ -467,4 +467,25 @@
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
+
+  <url>
+    <loc>https://safepdf.de/repair-corrupted-pdf-offline.html</loc>
+    <lastmod>2026-12-08T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/pdf-hidden-metadata-guide.html</loc>
+    <lastmod>2026-12-08T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/merge-split-confidential-pdfs-offline.html</loc>
+    <lastmod>2026-12-08T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>
