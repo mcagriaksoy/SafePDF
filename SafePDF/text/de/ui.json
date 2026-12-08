@@ -5,9 +5,9 @@
   "tab_welcome": "Start",
   "tab_operation": "Vorgang",
   "tab_file": "Datei",
-  "tab_settings": "Einstellungen",
+  "tab_settings": "Optionen",
   "tab_results": "Ergebnisse",
-  "tab_app_settings": "Voreinstellungen",
+  "tab_app_settings": "Einstellungen",
   "tab_help": "Hilfe",
   "status_pro": "✓ PRO Version",
   "status_free": "KOSTENLOS - Jetzt upgraden!",
@@ -390,8 +390,14 @@
   "guide_step1_desc": "Ziehen Sie Dateien in den Tab „Datei“ oder klicken Sie auf „Datei von Datenträger laden“.\n\nFahren Sie mit der Maus über die Vorschau für die Lupe oder klicken Sie für die Vollansicht.",
   "guide_step2_title": "2. Operation auswählen",
   "guide_step2_desc": "Wählen Sie ein Werkzeug im Tab „Operation“ — Komprimieren, Teilen, Zusammenführen, Konvertieren, OCR, AES-256, Entsperren, Wasserzeichen, Metadaten löschen, Schwärzen oder Ordnerüberwachung.\n\nAlles läuft zu 100 % lokal.",
-  "guide_step3_title": "3. Einstellungen anpassen",
+  "guide_step3_title": "3. Optionen anpassen",
   "guide_step3_desc": "Konfigurieren Sie Qualität, DPI, Seitenbereich, Passwort, Wasserzeichen oder Schwärzungsbegriffe.\n\nBehalten Sie den Standard-Ausgabeordner bei oder wählen Sie ein eigenes Ziel.",
   "guide_step4_title": "4. Ausführen & Ergebnisse ansehen",
-  "guide_step4_desc": "Klicken Sie auf „Ausführen“. Öffnen Sie das Ergebnis direkt, aktivieren Sie „Automatisch öffnen“ in den Einstellungen oder prüfen Sie die Glocke oben rechts."
+  "guide_step4_desc": "Klicken Sie auf „Ausführen“. Öffnen Sie das Ergebnis direkt, aktivieren Sie „Automatisch öffnen“ in den Einstellungen oder prüfen Sie die Glocke oben rechts.",
+  "settings_default_output_dir": "Standard-Ausgabeordner:",
+  "settings_default_output_same": "Gleicher Ordner wie Quelldatei",
+  "btn_reset": "Zurücksetzen",
+  "nav_hint_select_file": "Zum Fortfahren zuerst eine Datei wählen",
+  "nav_hint_select_op": "Zum Fortfahren zuerst einen Vorgang wählen",
+  "nav_hint_select_merge": "Mindestens 2 PDFs zum Zusammenführen wählen"
 }

@@ -5,7 +5,7 @@
   "tab_welcome": "Home",
   "tab_operation": "Operation",
   "tab_file": "File",
-  "tab_settings": "Settings",
+  "tab_settings": "Options",
   "tab_results": "Results",
   "tab_app_settings": "Preferences",
   "tab_help": "Help",
@@ -390,8 +390,14 @@
   "guide_step1_desc": "Drag & drop file(s) onto the File tab or click 'Load File from Disk'.\n\nHover over the preview to inspect details with the magnifier, or click it for full-page zoom.",
   "guide_step2_title": "2. Choose an Operation",
   "guide_step2_desc": "Pick any tool from the Operation tab — Compress, Split, Merge, Convert, OCR, AES-256 Encrypt, Unlock, Watermark, Metadata Wipe, Redact, or Watch Folder.\n\nEvery operation runs 100% locally on your device.",
-  "guide_step3_title": "3. Adjust Settings",
+  "guide_step3_title": "3. Adjust Options",
   "guide_step3_desc": "Configure quality, DPI, page range, encryption password, watermark text, or redaction terms.\n\nKeep the default output path or pick a custom destination.",
   "guide_step4_title": "4. Execute & View Results",
-  "guide_step4_desc": "Click 'Execute' to run locally. When complete, open the result directly, enable Auto-Open in Preferences, or check the top-right bell for task history."
+  "guide_step4_desc": "Click 'Execute' to run locally. When complete, open the result directly, enable Auto-Open in Preferences, or check the top-right bell for task history.",
+  "settings_default_output_dir": "Default output folder:",
+  "settings_default_output_same": "Same folder as source file",
+  "btn_reset": "Reset",
+  "nav_hint_select_file": "Select a file to continue",
+  "nav_hint_select_op": "Choose an operation to continue",
+  "nav_hint_select_merge": "Select at least 2 PDFs to merge"
 }
