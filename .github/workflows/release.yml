@@ -151,6 +151,7 @@ jobs:
     needs: [verify, release]
     if: ${{ secrets.WINGET_GITHUB_TOKEN != '' }}
     runs-on: ubuntu-latest
+    permissions: {}
     steps:
       - name: Submit WinGet package update
         uses: vedantmgoyal9/winget-releaser@main
