@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="SafePDF Organize Pages thumbnail editor">
+  <defs>
+    <style>
+      .f { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .mono { font-family: ui-monospace, Consolas, monospace; }
+    </style>
+  </defs>
+  <!-- Window frame -->
+  <rect width="640" height="400" rx="10" fill="#13161c"/>
+  <rect x="1" y="1" width="638" height="398" rx="9" fill="none" stroke="#2c3442" stroke-width="1.5"/>
+
+  <!-- Titlebar -->
+  <rect x="1" y="1" width="638" height="34" rx="9" fill="#1a1e26"/>
+  <rect x="1" y="25" width="638" height="10" fill="#1a1e26"/>
+  <line x1="1" y1="35" x2="639" y2="35" stroke="#2c3442" stroke-width="1"/>
+  <rect x="14" y="11" width="14" height="14" rx="3" fill="#e11d48"/>
+  <text x="36" y="22" class="f" font-size="11.5" font-weight="600" fill="#e5e9f0">SafePDF™ — Organize Pages</text>
+  <circle cx="614" cy="18" r="4.5" fill="#475569"/>
+  <circle cx="598" cy="18" r="4.5" fill="#475569"/>
+  <circle cx="582" cy="18" r="4.5" fill="#475569"/>
+
+  <!-- Top toolbar -->
+  <text x="24" y="62" class="f" font-size="13" font-weight="700" fill="#e5e9f0">Organize Pages (Reorder · Rotate · Delete)</text>
+  <text x="24" y="80" class="f" font-size="10.5" fill="#94a3b8">Keeping 4 of 5 pages — use ◀ ▶ to reorder, ↻ to rotate, ✕ to remove</text>
+  <rect x="548" y="48" width="68" height="26" rx="5" fill="#262d3a" stroke="#2c3442"/>
+  <text x="582" y="65" text-anchor="middle" class="f" font-size="11" font-weight="600" fill="#e5e9f0">Reset</text>
+
+  <!-- Main canvas -->
+  <rect x="20" y="96" width="600" height="252" rx="8" fill="#151921" stroke="#2c3442"/>
+
+  <!-- Card 1: Page 1 -->
+  <g transform="translate(36, 114)">
+    <rect width="128" height="216" rx="6" fill="#1a1e26" stroke="#2c3442"/>
+    <rect x="22" y="14" width="84" height="114" rx="2" fill="#ffffff"/>
+    <rect x="30" y="24" width="52" height="6" rx="1" fill="#1e293b"/>
+    <rect x="30" y="36" width="68" height="4" rx="1" fill="#cbd5e1"/>
+    <rect x="30" y="45" width="60" height="4" rx="1" fill="#cbd5e1"/>
+    <rect x="30" y="54" width="64" height="4" rx="1" fill="#cbd5e1"/>
+    <rect x="30" y="70" width="68" height="36" rx="2" fill="#f1f5f9" stroke="#e2e8f0"/>
+    <text x="64" y="148" text-anchor="middle" class="f" font-size="11" font-weight="700" fill="#e5e9f0">#1 · P1</text>
+    <g transform="translate(14, 162)">
+      <rect x="0" y="0" width="22" height="22" rx="4" fill="#262d3a"/>
+      <text x="11" y="15" text-anchor="middle" class="f" font-size="10" fill="#e5e9f0">◀</text>
+      <rect x="26" y="0" width="22" height="22" rx="4" fill="#262d3a"/>
+      <text x="37" y="15" text-anchor="middle" class="f" font-size="10" fill="#e5e9f0">▶</text>
+      <rect x="52" y="0" width="22" height="22" rx="4" fill="#262d3a"/>
+      <text x="63" y="15" text-anchor="middle" class="f" font-size="11" fill="#e5e9f0">↻</text>
+      <rect x="78" y="0" width="22" height="22" rx="4" fill="#3a1622"/>
+      <text x="89" y="15" text-anchor="middle" class="f" font-size="10" fill="#f43f5e">✕</text>
+    </g>
+  </g>
+
+  <!-- Card 2: Page 3 (Rotated 90°, highlighted) -->
+  <g transform="translate(182, 114)">
+    <rect width="128" height="216" rx="6" fill="#1a1e26" stroke="#e11d48" stroke-width="1.5"/>
+    <rect x="14" y="30" width="100" height="78" rx="2" fill="#ffffff"/>
+    <rect x="22" y="40" width="44" height="5" rx="1" fill="#1e293b"/>
+    <rect x="22" y="51" width="82" height="4" rx="1" fill="#cbd5e1"/>
+    <rect x="22" y="60" width="76" height="4" rx="1" fill="#cbd5e1"/>
+    <rect x="22" y="72" width="82" height="24" rx="2" fill="#fee2e2" stroke="#fca5a5"/>
+    <text x="64" y="148" text-anchor="middle" class="f" font-size="11" font-weight="700" fill="#f43f5e">#2 · P3 (90°)</text>
+    <g transform="translate(14, 162)">
+      <rect x="0" y="0" width="22" height="22" rx="4" fill="#262d3a"/>
+      <text x="11" y="15" text-anchor="middle" class="f" font-size="10" fill="#e5e9f0">◀</text>
+      <rect x="26" y="0" width="22" height="22" rx="4" fill="#262d3a"/>
+      <text x="37" y="15" text-anchor="middle" class="f" font-size="10" fill="#e5e9f0">▶</text>
+      <rect x="52" y="0" width="22" height="22" rx="4" fill="#e11d48"/>
+      <text x="63" y="15" text-anchor="middle" class="f" font-size="11" fill="#ffffff">↻</text>
+      <rect x="78" y="0" width="22" height="22" rx="4" fill="#3a1622"/>
+      <text x="89" y="15" text-anchor="middle" class="f" font-size="10" fill="#f43f5e">✕</text>
+    </g>
+  </g>
+
+  <!-- Card 3: Page 2 -->
+  <g transform="translate(328, 114)">
+    <rect width="128" height="216" rx="6" fill="#1a1e26" stroke="#2c3442"/>
+    <rect x="22" y="14" width="84" height="114" rx="2" fill="#ffffff"/>
+    <rect x="30" y="24" width="46" height="6" rx="1" fill="#1e293b"/>
+    <rect x="30" y="36" width="68" height="4" rx="1" fill="#cbd5e1"/>
+    <rect x="30" y="45" width="62" height="4" rx="1" fill="#cbd5e1"/>
+    <rect x="30" y="54" width="66" height="4" rx="1" fill="#cbd5e1"/>
+    <rect x="30" y="63" width="54" height="4" rx="1" fill="#cbd5e1"/>
+    <rect x="30" y="78" width="68" height="4" rx="1" fill="#cbd5e1"/>
+    <rect x="30" y="87" width="60" height="4" rx="1" fill="#cbd5e1"/>
+    <text x="64" y="148" text-anchor="middle" class="f" font-size="11" font-weight="700" fill="#e5e9f0">#3 · P2</text>
+    <g transform="translate(14, 162)">
+      <rect x="0" y="0" width="22" height="22" rx="4" fill="#262d3a"/>
+      <text x="11" y="15" text-anchor="middle" class="f" font-size="10" fill="#e5e9f0">◀</text>
+      <rect x="26" y="0" width="22" height="22" rx="4" fill="#262d3a"/>
+      <text x="37" y="15" text-anchor="middle" class="f" font-size="10" fill="#e5e9f0">▶</text>
+      <rect x="52" y="0" width="22" height="22" rx="4" fill="#262d3a"/>
+      <text x="63" y="15" text-anchor="middle" class="f" font-size="11" fill="#e5e9f0">↻</text>
+      <rect x="78" y="0" width="22" height="22" rx="4" fill="#3a1622"/>
+      <text x="89" y="15" text-anchor="middle" class="f" font-size="10" fill="#f43f5e">✕</text>
+    </g>
+  </g>
+
+  <!-- Card 4: Page 5 -->
+  <g transform="translate(474, 114)">
+    <rect width="128" height="216" rx="6" fill="#1a1e26" stroke="#2c3442"/>
+    <rect x="22" y="14" width="84" height="114" rx="2" fill="#ffffff"/>
+    <rect x="30" y="24" width="58" height="6" rx="1" fill="#1e293b"/>
+    <rect x="30" y="36" width="68" height="4" rx="1" fill="#cbd5e1"/>
+    <rect x="30" y="45" width="64" height="4" rx="1" fill="#cbd5e1"/>
+    <rect x="30" y="64" width="32" height="32" rx="2" fill="#f1f5f9" stroke="#e2e8f0"/>
+    <rect x="66" y="64" width="32" height="32" rx="2" fill="#f1f5f9" stroke="#e2e8f0"/>
+    <text x="64" y="148" text-anchor="middle" class="f" font-size="11" font-weight="700" fill="#e5e9f0">#4 · P5</text>
+    <g transform="translate(14, 162)">
+      <rect x="0" y="0" width="22" height="22" rx="4" fill="#262d3a"/>
+      <text x="11" y="15" text-anchor="middle" class="f" font-size="10" fill="#e5e9f0">◀</text>
+      <rect x="26" y="0" width="22" height="22" rx="4" fill="#262d3a"/>
+      <text x="37" y="15" text-anchor="middle" class="f" font-size="10" fill="#e5e9f0">▶</text>
+      <rect x="52" y="0" width="22" height="22" rx="4" fill="#262d3a"/>
+      <text x="63" y="15" text-anchor="middle" class="f" font-size="11" fill="#e5e9f0">↻</text>
+      <rect x="78" y="0" width="22" height="22" rx="4" fill="#3a1622"/>
+      <text x="89" y="15" text-anchor="middle" class="f" font-size="10" fill="#f43f5e">✕</text>
+    </g>
+  </g>
+
+  <!-- Bottom bar -->
+  <text x="24" y="376" class="f" font-size="10.5" fill="#94a3b8">Files stay on this device — 100% local lossless PDF assembly</text>
+  <rect x="520" y="358" width="100" height="28" rx="5" fill="#e11d48"/>
+  <text x="570" y="376" text-anchor="middle" class="f" font-size="11.5" font-weight="700" fill="#ffffff">Execute</text>
+</svg>

@@ -53,6 +53,7 @@ Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "contextmenu"; Description: "Add 'Open with SafePDF' to PDF right-click menu"; GroupDescription: "Windows Explorer Integration:"
 
 [Files]
 #ifdef SourceDir
@@ -64,6 +65,11 @@ Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "SafePDF.exe"; Flags: ignore
 [Icons]
 Name: "{autoprograms}\SafePDF"; Filename: "{app}\SafePDF.exe"
 Name: "{autodesktop}\SafePDF"; Filename: "{app}\SafePDF.exe"; Tasks: desktopicon
+
+[Registry]
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\SafePDF"; ValueType: string; ValueName: ""; ValueData: "Open with SafePDF"; Flags: uninsdeletekey; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\SafePDF"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\SafePDF.exe"",0"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\SafePDF\command"; ValueType: string; ValueName: ""; ValueData: """{app}\SafePDF.exe"" --file ""%1"""; Tasks: contextmenu
 
 [Run]
 Filename: "{app}\SafePDF.exe"; Description: "{cm:LaunchProgram,SafePDF}"; Flags: nowait postinstall skipifsilent

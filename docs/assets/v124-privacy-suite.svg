@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="SafePDF Privacy Suite: Metadata Wipe, Permanent Redaction, and Strict Offline Mode">
+  <defs>
+    <style>
+      .f { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .mono { font-family: ui-monospace, Consolas, monospace; }
+    </style>
+  </defs>
+  <!-- Window frame -->
+  <rect width="640" height="400" rx="10" fill="#13161c"/>
+  <rect x="1" y="1" width="638" height="398" rx="9" fill="none" stroke="#2c3442" stroke-width="1.5"/>
+
+  <!-- Titlebar -->
+  <rect x="1" y="1" width="638" height="34" rx="9" fill="#1a1e26"/>
+  <rect x="1" y="25" width="638" height="10" fill="#1a1e26"/>
+  <line x1="1" y1="35" x2="639" y2="35" stroke="#2c3442" stroke-width="1"/>
+  <rect x="14" y="11" width="14" height="14" rx="3" fill="#e11d48"/>
+  <text x="36" y="22" class="f" font-size="11.5" font-weight="600" fill="#e5e9f0">SafePDF™ — Privacy &amp; Air-Gapped Security Suite</text>
+  <circle cx="614" cy="18" r="4.5" fill="#475569"/>
+  <circle cx="598" cy="18" r="4.5" fill="#475569"/>
+  <circle cx="582" cy="18" r="4.5" fill="#475569"/>
+
+  <!-- Left panel: Metadata Wipe & Offline Preferences -->
+  <rect x="20" y="52" width="320" height="296" rx="8" fill="#1a1e26" stroke="#2c3442"/>
+  <text x="36" y="76" class="f" font-size="12.5" font-weight="700" fill="#e5e9f0">Metadata Wipe &amp; Privacy Controls</text>
+
+  <!-- Metadata inspector box -->
+  <rect x="36" y="88" width="288" height="114" rx="5" fill="#151921" stroke="#2c3442"/>
+  <text x="46" y="108" class="mono" font-size="10" fill="#94a3b8">Author:   </text>
+  <text x="114" y="108" class="mono" font-size="10" fill="#f43f5e" text-decoration="line-through">j.mueller@company.de</text>
+  <text x="276" y="108" class="mono" font-size="9.5" fill="#32d583">WIPED</text>
+
+  <text x="46" y="130" class="mono" font-size="10" fill="#94a3b8">Creator:  </text>
+  <text x="114" y="130" class="mono" font-size="10" fill="#f43f5e" text-decoration="line-through">Microsoft Word 365</text>
+  <text x="276" y="130" class="mono" font-size="9.5" fill="#32d583">WIPED</text>
+
+  <text x="46" y="152" class="mono" font-size="10" fill="#94a3b8">Modified: </text>
+  <text x="114" y="152" class="mono" font-size="10" fill="#f43f5e" text-decoration="line-through">2026-12-08T14:22+01</text>
+  <text x="276" y="152" class="mono" font-size="9.5" fill="#32d583">WIPED</text>
+
+  <text x="46" y="174" class="mono" font-size="10" fill="#94a3b8">XMP/Notes:</text>
+  <text x="114" y="174" class="mono" font-size="10" fill="#f43f5e" text-decoration="line-through">3 embedded comments</text>
+  <text x="276" y="174" class="mono" font-size="9.5" fill="#32d583">WIPED</text>
+
+  <text x="46" y="194" class="mono" font-size="9.5" fill="#64748b">Status: Clean copy ready (0 metadata fields)</text>
+
+  <!-- Privacy checkboxes -->
+  <rect x="36" y="218" width="16" height="16" rx="3" fill="#e11d48"/>
+  <path d="M40,226 L43,229 L48,223" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  <text x="60" y="230" class="f" font-size="11" font-weight="600" fill="#e5e9f0">Strict Offline / Air-Gapped Mode</text>
+  <text x="60" y="245" class="f" font-size="9.5" fill="#94a3b8">Blocks all automatic &amp; manual update checks</text>
+
+  <rect x="36" y="264" width="16" height="16" rx="3" fill="#e11d48"/>
+  <path d="M40,272 L43,275 L48,269" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  <text x="60" y="276" class="f" font-size="11" font-weight="600" fill="#e5e9f0">Zero-Trace on Exit</text>
+  <text x="60" y="291" class="f" font-size="9.5" fill="#94a3b8">Clears local application log automatically on close</text>
+
+  <line x1="36" y1="312" x2="324" y2="312" stroke="#2c3442"/>
+  <text x="36" y="332" class="f" font-size="9.5" fill="#94a3b8">Telemetry: Disabled · Cloud: Never · Ed25519 Offline</text>
+
+  <!-- Right panel: Permanent Redaction preview -->
+  <rect x="358" y="52" width="262" height="296" rx="8" fill="#151921" stroke="#2c3442"/>
+  <text x="372" y="72" class="f" font-size="10.5" font-weight="600" fill="#94a3b8">Permanent Redaction (Text Erased)</text>
+  <rect x="386" y="84" width="206" height="250" rx="3" fill="#ffffff"/>
+  <rect x="404" y="102" width="124" height="8" rx="1" fill="#0f172a"/>
+  <rect x="404" y="122" width="56" height="6" rx="1" fill="#64748b"/>
+  <!-- Redacted bar 1 (Name / Email) -->
+  <rect x="466" y="119" width="108" height="12" rx="1" fill="#09090b"/>
+  <rect x="404" y="142" width="44" height="6" rx="1" fill="#64748b"/>
+  <!-- Redacted bar 2 (IBAN) -->
+  <rect x="454" y="139" width="120" height="12" rx="1" fill="#09090b"/>
+
+  <rect x="404" y="166" width="170" height="5" rx="1" fill="#cbd5e1"/>
+  <rect x="404" y="177" width="158" height="5" rx="1" fill="#cbd5e1"/>
+  <rect x="404" y="188" width="166" height="5" rx="1" fill="#cbd5e1"/>
+  <rect x="404" y="206" width="76" height="5" rx="1" fill="#cbd5e1"/>
+  <!-- Redacted bar 3 -->
+  <rect x="486" y="203" width="88" height="11" rx="1" fill="#09090b"/>
+  <rect x="404" y="224" width="162" height="5" rx="1" fill="#cbd5e1"/>
+  <rect x="404" y="235" width="144" height="5" rx="1" fill="#cbd5e1"/>
+
+  <rect x="404" y="294" width="170" height="24" rx="4" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="489" y="310" text-anchor="middle" class="f" font-size="9" font-weight="700" fill="#be123c">3 sensitive matches erased permanently</text>
+
+  <!-- Bottom bar -->
+  <text x="24" y="376" class="f" font-size="10.5" fill="#94a3b8">AES-256 Encrypt · Unlock · Metadata Wipe · Permanent Redact</text>
+  <rect x="520" y="358" width="100" height="28" rx="5" fill="#e11d48"/>
+  <text x="570" y="376" text-anchor="middle" class="f" font-size="11.5" font-weight="700" fill="#ffffff">Execute</text>
+</svg>

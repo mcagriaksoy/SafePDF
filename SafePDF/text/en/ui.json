@@ -399,5 +399,18 @@
   "btn_reset": "Reset",
   "nav_hint_select_file": "Select a file to continue",
   "nav_hint_select_op": "Choose an operation to continue",
-  "nav_hint_select_merge": "Select at least 2 PDFs to merge"
+  "nav_hint_select_merge": "Select at least 2 PDFs to merge",
+  "op_organize": "Organize Pages",
+  "op_organize_desc": "Reorder, rotate, delete",
+  "op_sign": "PNG Signature",
+  "op_sign_desc": "Stamp signature image",
+  "settings_organize_title": "Organize Pages (Reorder / Rotate / Delete)",
+  "settings_organize_count": "Keeping {kept} of {total} page(s) — use ◀ ▶ to reorder, ↻ to rotate, ✕ to remove",
+  "settings_sign_title": "PNG Signature / Image Stamp",
+  "settings_sign_desc": "Stamp a transparent PNG signature or company seal onto your PDF locally.",
+  "settings_sign_pick": "Select PNG Signature or Stamp",
+  "settings_sign_pages": "Target page(s) (last, first, all, or 1,3):",
+  "settings_sign_position": "Position:",
+  "settings_sign_size": "Size (% of page width):",
+  "ops_pro_section": "PRO / B2B Tools"
 }

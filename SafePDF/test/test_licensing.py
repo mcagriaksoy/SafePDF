@@ -256,6 +256,65 @@ class TestOfflineLicensing(unittest.TestCase):
             self.assertEqual(os.path.dirname(out_path_custom), out_dir)
             self.assertEqual(os.path.basename(out_path_custom), "sample_compress.pdf")
 
+    def test_organize_pages_and_png_sign(self):
+        """Organize Pages (reorder/rotate/delete) and PNG Signature stamp work 100% locally."""
+        import fitz
+        from PIL import Image
+
+        from SafePDF.ctrl.safe_pdf_controller import SafePDFController
+
+        ctrl = SafePDFController()
+        with tempfile.TemporaryDirectory() as tmpdir:
+            src_pdf = os.path.join(tmpdir, "multi.pdf")
+            doc = fitz.open()
+            for label in ("PAGE_ONE", "PAGE_TWO", "PAGE_THREE"):
+                p = doc.new_page()
+                p.insert_text((72, 72), label)
+            doc.save(src_pdf)
+            doc.close()
+
+            # 1. Organize Pages: keep page 3 (rotated 90) then page 1, drop page 2
+            org_pdf = os.path.join(tmpdir, "organized.pdf")
+            ok_org, _ = ctrl.pdf_ops.organize_pages(src_pdf, org_pdf, [(2, 90), (0, 0)])
+            self.assertTrue(ok_org)
+            d_org = fitz.open(org_pdf)
+            self.assertEqual(len(d_org), 2)
+            self.assertEqual(d_org[0].rotation, 90)
+            self.assertIn("PAGE_THREE", d_org[0].get_text())
+            self.assertIn("PAGE_ONE", d_org[1].get_text())
+            d_org.close()
+
+            # 2. Visual PNG Signature / Stamp on last page
+            sig_png = os.path.join(tmpdir, "sig.png")
+            img = Image.new("RGBA", (200, 80), (180, 20, 40, 200))
+            img.save(sig_png)
+
+            signed_pdf = os.path.join(tmpdir, "signed.pdf")
+            ok_sign, _ = ctrl.pdf_ops.sign_pdf(
+                src_pdf,
+                signed_pdf,
+                sig_png,
+                page_spec="last",
+                position="bottom_right",
+                width_pct=25,
+                opacity=0.85,
+            )
+            self.assertTrue(ok_sign)
+            d_sign = fitz.open(signed_pdf)
+            self.assertEqual(len(d_sign), 3)
+            self.assertEqual(len(d_sign[0].get_images()), 0)
+            self.assertGreaterEqual(len(d_sign[2].get_images()), 1)
+            d_sign.close()
+
+    def test_cli_parse_file_and_operation(self):
+        """CLI parser accepts --file, positional paths, and --operation."""
+        from SafePDF.safe_pdf_app import parse_args
+
+        args = parse_args(["--file", "a.pdf", "--operation", "organize", "b.pdf"])
+        self.assertEqual(args.cli_files, ["a.pdf"])
+        self.assertEqual(args.positional_files, ["b.pdf"])
+        self.assertEqual(args.operation, "organize")
+
 
 if __name__ == "__main__":
     unittest.main()

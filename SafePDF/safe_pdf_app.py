@@ -40,7 +40,7 @@ from SafePDF.ui.safe_pdf_ui import SafePDFUI  # noqa: E402
 class SafePDFApp:
     """Main application coordinator that manages the UI and controller"""
 
-    def __init__(self, root):
+    def __init__(self, root, initial_files=None, initial_operation=None):
         self.root = root
 
         # Keep a reference to icon image to avoid GC
@@ -64,6 +64,10 @@ class SafePDFApp:
 
         # Set application icon and taskbar properties
         self.set_app_icon_and_taskbar()
+
+        # Pre-load file(s) passed via CLI / Windows "Open with SafePDF"
+        if initial_files and hasattr(self.ui, "load_initial_files"):
+            self.root.after(80, lambda: self.ui.load_initial_files(initial_files, initial_operation))
 
     def update_progress(self, value):
         """Progress callback for PDF operations"""
@@ -132,6 +136,24 @@ def parse_args(argv=None):
         metavar="KEY_OR_FILE",
         help="Silently activate a Pro/B2B license key or license file path and exit.",
     )
+    parser.add_argument(
+        "--file",
+        dest="cli_files",
+        action="append",
+        metavar="PATH",
+        help="Open SafePDF with one or more PDF/JPG files pre-loaded.",
+    )
+    parser.add_argument(
+        "--operation",
+        dest="operation",
+        metavar="OP",
+        help="Optional initial operation to pre-select (e.g. compress, encrypt, organize, sign).",
+    )
+    parser.add_argument(
+        "positional_files",
+        nargs="*",
+        help="Optional file path(s) dropped onto the executable or opened via Explorer.",
+    )
     args, _ = parser.parse_known_args(argv)
     return args
 
@@ -173,7 +195,12 @@ def main(argv=None):
     except Exception:
         root = tk.Tk()  # Fallback if tkinterdnd2 is not available
 
-    SafePDFApp(root)
+    initial_files = []
+    for candidate in (args.cli_files or []) + (args.positional_files or []):
+        if candidate and os.path.isfile(candidate):
+            initial_files.append(os.path.abspath(candidate))
+
+    SafePDFApp(root, initial_files=initial_files or None, initial_operation=args.operation)
     root.mainloop()
 
 
