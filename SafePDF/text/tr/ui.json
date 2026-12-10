@@ -399,5 +399,18 @@
   "btn_reset": "Sıfırla",
   "nav_hint_select_file": "Devam etmek için bir dosya seçin",
   "nav_hint_select_op": "Devam etmek için bir işlem seçin",
-  "nav_hint_select_merge": "Birleştirmek için en az 2 PDF seçin"
+  "nav_hint_select_merge": "Birleştirmek için en az 2 PDF seçin",
+  "op_organize": "Sayfa Düzenle",
+  "op_organize_desc": "Sırala, döndür, sil",
+  "op_sign": "PNG İmza/Kaşe",
+  "op_sign_desc": "İmza görseli bas",
+  "settings_organize_title": "Sayfa Düzenleyici (Sırala / Döndür / Sil)",
+  "settings_organize_count": "{total} sayfadan {kept} tanesi tutuluyor — ◀ ▶ taşı, ↻ döndür, ✕ sil",
+  "settings_sign_title": "PNG İmza / Kaşe Ekle",
+  "settings_sign_desc": "Şeffaf PNG imzanızı veya şirket kaşenizi PDF belgenize yerel olarak basın.",
+  "settings_sign_pick": "PNG İmza veya Kaşe Seç",
+  "settings_sign_pages": "Hedef sayfa(lar) (last, first, all veya 1,3):",
+  "settings_sign_position": "Konum:",
+  "settings_sign_size": "Boyut (sayfa genişliği %):",
+  "ops_pro_section": "PRO / B2B Araçları"
 }

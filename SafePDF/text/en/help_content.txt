@@ -13,6 +13,8 @@ SafePDF processes every document locally on your machine. Files never leave your
 - Split & Extract Pages: Split into single pages or extract specific page ranges.
 - Merge: Combine multiple PDF files into a single document in custom order.
 - Rotate & Repair: Rotate pages (90°, 180°, 270°) or recover readable content from damaged PDFs.
+- Organize Pages: Visually reorder, rotate individual pages, or delete unwanted pages before saving.
+- PNG Signature / Stamp: Place a transparent PNG signature or company seal onto chosen pages locally.
 - Extract Info & Text: Inspect document properties, page counts, and export text or metadata.
 
 ## Convert & OCR

@@ -27,14 +27,14 @@
     <meta name="twitter:image" content="https://safepdf.de/assets/SafePDF_Ad.avif">
     <link rel="canonical" href="https://safepdf.de/downloads.html">
     <link rel="icon" href="/favicon.ico">
-    <link rel="stylesheet" href="style.css?v=1.2.0-mobile">
+    <link rel="stylesheet" href="style.css?v=1.2.4-mobile">
     <script src="head.js"></script>
     <script>
         // Fetch latest version and live stats via Cloudflare Edge-cached endpoint (with GitHub API fallback)
         const cachedStatsEndpoint = 'https://safepdf-license-webhook.organicmehmet.workers.dev/github-stats';
-        let latestVersion = 'v1.2.2'; // fallback version
-        let installerDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.0/SafePdf_v1.2.0_iwin64.exe';
-        let portableDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.0/SafePdf_v1.2.0_portable_win64.exe';
+        let latestVersion = 'v1.2.4'; // fallback version
+        let installerDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_iwin64.exe';
+        let portableDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_portable_win64.exe';
 
         function fmtDownloads(n) {
             return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k+' : n + '+';
@@ -199,7 +199,7 @@
                     signup required • No personal data collected</p>
                 <div class="download-stats">
                     <div class="stat">
-                        <span class="stat-number version-number">v1.2.0</span>
+                        <span class="stat-number version-number">v1.2.4</span>
                         <span class="stat-label">Latest Version</span>
                     </div>
                     <div class="stat">
@@ -214,7 +214,7 @@
             </div>
 
             <div class="hero-media">
-                <img class="hero-banner" src="assets/app-file-preview.webp?v=1.2.0" fetchpriority="high" width="1000"
+                <img class="hero-banner" src="assets/app-file-preview.webp?v=1.2.4" fetchpriority="high" width="1000"
                     height="650" alt="SafePDF v1.2.0 file drop zone with live PDF preview and magnifier zoom" />
             </div>
         </div>
@@ -261,12 +261,12 @@
                     <h3>Windows</h3>
                     <p>Compatible with Windows 10 and later</p>
                     <div class="download-options">
-                        <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.0/SafePdf_v1.2.0_iwin64.exe"
+                        <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_iwin64.exe"
                             class="btn primary download-btn windows-installer-link">
                             <span class="download-icon">⬇️</span>
                             Download Installer
                         </a>
-                        <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.0/SafePdf_v1.2.0_portable_win64.exe"
+                        <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_portable_win64.exe"
                             class="btn download-btn secondary windows-portable-link">
                             <span class="download-icon">📦</span>
                             Portable Version
@@ -373,8 +373,12 @@
                     <div style="font-size: 0.9rem; color: #64748b;">Loading latest SHA-256 checksums…</div>
                 </div>
                 <div style="margin-top: 12px; font-size: 0.9rem; color: #475569;">
+                    Install via Windows Package Manager (WinGet):
+                    <code style="display: block; word-break: break-all; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px; margin-top: 6px; color: #0f172a;">winget install mcagriaksoy.SafePDF</code>
+                </div>
+                <div style="margin-top: 12px; font-size: 0.9rem; color: #475569;">
                     Verify provenance with GitHub CLI:
-                    <code id="attestation-cmd" style="display: block; word-break: break-all; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px; margin-top: 6px; color: #0f172a;">gh attestation verify SafePdf_v1.2.0_iwin64.exe --repo mcagriaksoy/SafePDF</code>
+                    <code id="attestation-cmd" style="display: block; word-break: break-all; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px; margin-top: 6px; color: #0f172a;">gh attestation verify SafePdf_v1.2.4_iwin64.exe --repo mcagriaksoy/SafePDF</code>
                 </div>
             </div>
 
@@ -382,11 +386,11 @@
             <div class="whats-new">
                 <h3>What's New in <span class="version-number"></span></h3>
                 <ul class="changelog">
-                    <li>100% offline Ed25519 Pro &amp; B2B licensing (zero network calls, zero telemetry)</li>
-                    <li>AES-256 PDF encryption, custom text watermarking, and background Watch Folder automation</li>
-                    <li>Batch processing (2+ files), Ultra compression, and unlimited local Tesseract OCR</li>
-                    <li>Silent IT deployment (<code>--activate-key</code>, system license paths, Inno Setup <code>/LICENSEKEY=</code>)</li>
-                    <li>Refreshed 5-column operation grid, notification center, and magnified PDF preview modal</li>
+                    <li><strong>Visual Page Organizer:</strong> Reorder, rotate individual pages, and delete pages from a thumbnail grid locally</li>
+                    <li><strong>Visual PNG Signature &amp; Stamp:</strong> Place transparent PNG signatures or company seals with position, size, and opacity controls</li>
+                    <li><strong>Windows Explorer Integration:</strong> Right-click any PDF ("Open with SafePDF") or launch via <code>--file</code> CLI argument</li>
+                    <li><strong>Default Output Folder &amp; Privacy Preferences:</strong> Persistent output folder, Strict Offline / Air-Gapped Mode, Zero-Trace on Exit, Auto-Open, and Reduce Motion</li>
+                    <li><strong>Privacy Suite &amp; Polish:</strong> Metadata Wipe, Unlock PDF, Permanent Redaction, File-first workflow with hover loupe magnifier, and crisp DPI-aware Dark Mode</li>
                 </ul>
                 <p><strong>Previous version highlights:</strong></p>
                 <ul class="changelog">

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="SafePDF Visual PNG Signature and Stamp tool">
+  <defs>
+    <style>
+      .f { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .mono { font-family: ui-monospace, Consolas, monospace; }
+    </style>
+  </defs>
+  <!-- Window frame -->
+  <rect width="640" height="400" rx="10" fill="#13161c"/>
+  <rect x="1" y="1" width="638" height="398" rx="9" fill="none" stroke="#2c3442" stroke-width="1.5"/>
+
+  <!-- Titlebar -->
+  <rect x="1" y="1" width="638" height="34" rx="9" fill="#1a1e26"/>
+  <rect x="1" y="25" width="638" height="10" fill="#1a1e26"/>
+  <line x1="1" y1="35" x2="639" y2="35" stroke="#2c3442" stroke-width="1"/>
+  <rect x="14" y="11" width="14" height="14" rx="3" fill="#e11d48"/>
+  <text x="36" y="22" class="f" font-size="11.5" font-weight="600" fill="#e5e9f0">SafePDF™ — PNG Signature &amp; Image Stamp</text>
+  <circle cx="614" cy="18" r="4.5" fill="#475569"/>
+  <circle cx="598" cy="18" r="4.5" fill="#475569"/>
+  <circle cx="582" cy="18" r="4.5" fill="#475569"/>
+
+  <!-- Left controls column -->
+  <rect x="20" y="52" width="320" height="296" rx="8" fill="#1a1e26" stroke="#2c3442"/>
+  <text x="36" y="76" class="f" font-size="12.5" font-weight="700" fill="#e5e9f0">PNG Signature / Company Seal</text>
+  <text x="36" y="94" class="f" font-size="10" fill="#94a3b8">Stamp transparent PNG images locally — no cloud upload</text>
+
+  <!-- File input row -->
+  <rect x="36" y="108" width="212" height="28" rx="4" fill="#151921" stroke="#2c3442"/>
+  <text x="44" y="126" class="mono" font-size="10" fill="#e2e8f0">signature_transparent.png</text>
+  <rect x="256" y="108" width="68" height="28" rx="4" fill="#262d3a" stroke="#2c3442"/>
+  <text x="290" y="126" text-anchor="middle" class="f" font-size="10.5" font-weight="600" fill="#e5e9f0">Browse…</text>
+
+  <!-- Signature preview box -->
+  <rect x="36" y="146" width="140" height="44" rx="4" fill="#ffffff"/>
+  <path d="M52,175 C64,154 74,154 76,170 C78,180 88,160 98,164 C108,168 112,174 126,162 C136,154 146,170 160,166" fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Target page + Position -->
+  <text x="36" y="214" class="f" font-size="10.5" fill="#94a3b8">Target page(s):</text>
+  <rect x="150" y="198" width="174" height="24" rx="4" fill="#151921" stroke="#2c3442"/>
+  <text x="158" y="214" class="f" font-size="10.5" fill="#e5e9f0">last (or first, all, 1,3)</text>
+
+  <text x="36" y="248" class="f" font-size="10.5" fill="#94a3b8">Position:</text>
+  <rect x="150" y="232" width="174" height="24" rx="4" fill="#151921" stroke="#2c3442"/>
+  <text x="158" y="248" class="f" font-size="10.5" fill="#e5e9f0">bottom_right</text>
+
+  <!-- Sliders -->
+  <text x="36" y="282" class="f" font-size="10.5" fill="#94a3b8">Width (25%):</text>
+  <rect x="150" y="275" width="174" height="4" rx="2" fill="#2c3442"/>
+  <rect x="150" y="275" width="70" height="4" rx="2" fill="#e11d48"/>
+  <circle cx="220" cy="277" r="6" fill="#e5e9f0"/>
+
+  <text x="36" y="314" class="f" font-size="10.5" fill="#94a3b8">Opacity (95%):</text>
+  <rect x="150" y="307" width="174" height="4" rx="2" fill="#2c3442"/>
+  <rect x="150" y="307" width="156" height="4" rx="2" fill="#e11d48"/>
+  <circle cx="306" cy="309" r="6" fill="#e5e9f0"/>
+
+  <!-- Right live page preview -->
+  <rect x="358" y="52" width="262" height="296" rx="8" fill="#151921" stroke="#2c3442"/>
+  <text x="372" y="72" class="f" font-size="10.5" font-weight="600" fill="#94a3b8">Preview — Contract_2026.pdf (Page 3)</text>
+  <rect x="386" y="84" width="206" height="250" rx="3" fill="#ffffff"/>
+  <rect x="404" y="102" width="110" height="8" rx="1" fill="#0f172a"/>
+  <rect x="404" y="120" width="170" height="5" rx="1" fill="#cbd5e1"/>
+  <rect x="404" y="131" width="160" height="5" rx="1" fill="#cbd5e1"/>
+  <rect x="404" y="142" width="166" height="5" rx="1" fill="#cbd5e1"/>
+  <rect x="404" y="160" width="170" height="5" rx="1" fill="#cbd5e1"/>
+  <rect x="404" y="171" width="152" height="5" rx="1" fill="#cbd5e1"/>
+  <rect x="404" y="182" width="162" height="5" rx="1" fill="#cbd5e1"/>
+  <line x1="404" y1="298" x2="472" y2="298" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="500" y1="298" x2="574" y2="298" stroke="#94a3b8" stroke-width="1"/>
+  <text x="404" y="310" class="f" font-size="7.5" fill="#64748b">Date &amp; Place</text>
+  <text x="500" y="310" class="f" font-size="7.5" fill="#64748b">Authorized Signature</text>
+
+  <!-- Placed signature highlight box -->
+  <rect x="496" y="256" width="84" height="38" rx="3" fill="#eff6ff" fill-opacity="0.7" stroke="#e11d48" stroke-dasharray="3 2"/>
+  <path d="M504,282 C514,264 522,264 524,278 C526,286 534,270 542,273 C550,276 554,280 564,270 C570,264 574,274 576,272" fill="none" stroke="#1d4ed8" stroke-width="2.1" stroke-linecap="round"/>
+
+  <!-- Bottom bar -->
+  <text x="24" y="376" class="f" font-size="10.5" fill="#94a3b8">Output: Contract_2026_signed.pdf · Processed 100% locally</text>
+  <rect x="520" y="358" width="100" height="28" rx="5" fill="#e11d48"/>
+  <text x="570" y="376" text-anchor="middle" class="f" font-size="11.5" font-weight="700" fill="#ffffff">Execute</text>
+</svg>

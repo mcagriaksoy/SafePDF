@@ -817,3 +817,153 @@ class PDFOperations:
             return True, f"Permanently redacted {redacted_count} match(es): {output_path}"
         except Exception as e:
             return False, f"PDF redaction failed: {e}"
+
+    def organize_pages(self, input_path: str, output_path: str, page_plan) -> Tuple[bool, str]:
+        """Reorder, rotate, and/or delete PDF pages according to page_plan.
+
+        `page_plan` is a list of `(zero_based_page_index, extra_rotation_deg)` tuples.
+        """
+        if not page_plan:
+            return False, "Please keep at least one page before saving."
+        try:
+            import fitz
+
+            self.update_progress(10)
+            src = fitz.open(input_path)
+            out = fitz.open()
+            try:
+                total = max(1, len(page_plan))
+                src_len = len(src)
+                for i, entry in enumerate(page_plan):
+                    if isinstance(entry, (tuple, list)):
+                        page_idx, extra_rot = int(entry[0]), int(entry[1])
+                    else:
+                        page_idx, extra_rot = int(entry), 0
+                    if not (0 <= page_idx < src_len):
+                        continue
+                    out.insert_pdf(src, from_page=page_idx, to_page=page_idx)
+                    if extra_rot % 360 != 0:
+                        new_page = out[-1]
+                        new_page.set_rotation((new_page.rotation + extra_rot) % 360)
+                    self.update_progress(10 + int(80 * (i + 1) / total))
+
+                if len(out) == 0:
+                    return False, "No valid pages selected to save."
+
+                def _write_organized(tmp_path):
+                    out.save(tmp_path, garbage=4, deflate=True)
+
+                self._atomic_write_via_path(output_path, _write_organized)
+                kept = len(out)
+            finally:
+                out.close()
+                src.close()
+            self.update_progress(100)
+            return True, f"Saved organized PDF ({kept} page(s)): {output_path}"
+        except Exception as e:
+            return False, f"Page organization failed: {e}"
+
+    def sign_pdf(
+        self,
+        input_path: str,
+        output_path: str,
+        image_path: str,
+        page_spec: str = "last",
+        position: str = "bottom_right",
+        width_pct: float = 25.0,
+        opacity: float = 1.0,
+    ) -> Tuple[bool, str]:
+        """Stamp a transparent PNG signature or image stamp onto selected PDF page(s) locally."""
+        if not image_path or not os.path.isfile(image_path):
+            return False, "Please select a valid PNG or image file for the signature/stamp."
+        try:
+            import io
+
+            import fitz
+            from PIL import Image
+
+            self.update_progress(10)
+            img = Image.open(image_path).convert("RGBA")
+            img_w, img_h = img.size
+            if img_w <= 0 or img_h <= 0:
+                return False, "Selected image has invalid dimensions."
+
+            clamped_opacity = max(0.15, min(1.0, float(opacity)))
+            if clamped_opacity < 0.99:
+                r, g, b, a = img.split()
+                a = a.point(lambda p: int(p * clamped_opacity))
+                img = Image.merge("RGBA", (r, g, b, a))
+
+            buf = io.BytesIO()
+            img.save(buf, format="PNG")
+            png_bytes = buf.getvalue()
+
+            doc = fitz.open(input_path)
+            try:
+                num_pages = len(doc)
+                if num_pages == 0:
+                    return False, "PDF has no pages."
+
+                spec = str(page_spec or "last").strip().lower()
+                if spec == "last":
+                    target_indices = [num_pages - 1]
+                elif spec == "first":
+                    target_indices = [0]
+                elif spec == "all":
+                    target_indices = list(range(num_pages))
+                else:
+                    target_indices = []
+                    for part in spec.split(","):
+                        part = part.strip()
+                        if "-" in part:
+                            a_s, b_s = part.split("-", 1)
+                            lo = max(1, int(a_s))
+                            hi = min(num_pages, int(b_s))
+                            target_indices.extend(range(lo - 1, hi))
+                        elif part.isdigit():
+                            p = int(part)
+                            if 1 <= p <= num_pages:
+                                target_indices.append(p - 1)
+                    target_indices = sorted(set(target_indices))
+                    if not target_indices:
+                        target_indices = [num_pages - 1]
+
+                pct = max(8.0, min(65.0, float(width_pct))) / 100.0
+                margin = 36.0
+                pos = str(position or "bottom_right").strip().lower()
+
+                total = max(1, len(target_indices))
+                for i, p_idx in enumerate(target_indices):
+                    page = doc[p_idx]
+                    pw, ph = page.rect.width, page.rect.height
+                    stamp_w = pw * pct
+                    stamp_h = stamp_w * (img_h / img_w)
+
+                    if pos == "bottom_left":
+                        x0, y0 = margin, ph - margin - stamp_h
+                    elif pos == "bottom_center":
+                        x0, y0 = (pw - stamp_w) / 2.0, ph - margin - stamp_h
+                    elif pos == "top_right":
+                        x0, y0 = pw - margin - stamp_w, margin
+                    elif pos == "top_left":
+                        x0, y0 = margin, margin
+                    elif pos == "center":
+                        x0, y0 = (pw - stamp_w) / 2.0, (ph - stamp_h) / 2.0
+                    else:  # bottom_right
+                        x0, y0 = pw - margin - stamp_w, ph - margin - stamp_h
+
+                    rect = fitz.Rect(x0, y0, x0 + stamp_w, y0 + stamp_h)
+                    page.insert_image(rect, stream=png_bytes, overlay=True)
+                    self.update_progress(20 + int(70 * (i + 1) / total))
+
+                def _write_signed(tmp_path):
+                    doc.save(tmp_path, garbage=4, deflate=True)
+
+                self._atomic_write_via_path(output_path, _write_signed)
+            finally:
+                doc.close()
+
+            self.update_progress(100)
+            return True, f"Signature/stamp applied to {len(target_indices)} page(s): {output_path}"
+        except Exception as e:
+            return False, f"PNG signature/stamp failed: {e}"

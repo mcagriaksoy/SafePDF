@@ -728,6 +728,22 @@ class OperationSettingsUI:
         )
         default_cb.pack(anchor="w", pady=2)
 
+        # Show active default output folder from Preferences for clarity
+        pref_dir = ""
+        if self.controller is not None:
+            pref_dir = str(getattr(self.controller, "app_settings", {}).get("default_output_dir") or "").strip()
+        active_default_txt = (
+            pref_dir
+            if pref_dir
+            else self.lang_manager.get("settings_default_output_same", "Same folder as source file")
+        )
+        ttk.Label(
+            output_frame,
+            text=f"↳ {active_default_txt}",
+            font=(CommonElements.FONT, 8),
+            foreground=CommonElements.FG_SECONDARY,
+        ).pack(anchor="w", padx=(22, 0), pady=(0, 4))
+
         # Custom path selection
         self.custom_output_frame = ttk.Frame(output_frame)
         self.custom_output_frame.pack(fill="x", pady=5)
@@ -915,3 +931,274 @@ class OperationSettingsUI:
         ).pack(anchor="w", pady=(0, 6))
 
         ttk.Entry(red_frame, textvariable=terms_var, width=44).pack(anchor="w", pady=(2, 0), fill="x")
+
+    def create_organize_settings(self, page_plan_holder):
+        """Create visual Organize Pages (Reorder / Rotate / Delete) thumbnail editor."""
+        org_frame = ttk.LabelFrame(
+            self.settings_container,
+            text=self.lang_manager.get("settings_organize_title", "Organize Pages (Reorder / Rotate / Delete)"),
+            padding="10",
+        )
+        org_frame.pack(fill="both", expand=True, pady=(0, 10))
+
+        pdf_path = getattr(self.controller, "selected_file", None) if self.controller else None
+        total_pages = 0
+        thumb_images = {}
+
+        if pdf_path:
+            try:
+                import fitz
+                from PIL import Image, ImageTk
+
+                doc = fitz.open(pdf_path)
+                try:
+                    total_pages = len(doc)
+                    # Render compact thumbnails for up to 36 pages to keep UI instant
+                    for idx in range(min(total_pages, 36)):
+                        page = doc[idx]
+                        rect = page.rect
+                        scale = min(68.0 / max(1.0, rect.width), 88.0 / max(1.0, rect.height))
+                        pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
+                        img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+                        thumb_images[idx] = ImageTk.PhotoImage(img)
+                finally:
+                    doc.close()
+            except Exception:
+                pass
+
+        # Initialize plan: list of [orig_idx, extra_rot]
+        items = [[i, 0] for i in range(total_pages)]
+        page_plan_holder["plan"] = [(i, 0) for i in range(total_pages)]
+        org_frame._thumb_refs = thumb_images  # prevent GC
+
+        top_bar = ttk.Frame(org_frame)
+        top_bar.pack(fill="x", pady=(0, 6))
+        status_lbl = ttk.Label(top_bar, text="", font=(CommonElements.FONT, 9))
+        status_lbl.pack(side="left")
+
+        def _sync_plan():
+            page_plan_holder["plan"] = [(it[0], it[1]) for it in items]
+            status_lbl.config(
+                text=self.lang_manager.get(
+                    "settings_organize_count",
+                    "Keeping {kept} of {total} page(s) — use ◀ ▶ to reorder, ↻ to rotate, ✕ to remove",
+                ).format(kept=len(items), total=total_pages)
+            )
+
+        def _reset_all():
+            items[:] = [[i, 0] for i in range(total_pages)]
+            _render_cards()
+
+        ttk.Button(
+            top_bar,
+            text=self.lang_manager.get("btn_reset", "Reset"),
+            command=_reset_all,
+            style="TButton",
+        ).pack(side="right")
+
+        # Scrollable canvas for page cards
+        list_wrap = ttk.Frame(org_frame)
+        list_wrap.pack(fill="both", expand=True)
+        canvas = tk.Canvas(
+            list_wrap,
+            height=210,
+            bg=CommonElements.TEXT_BG,
+            highlightthickness=1,
+            highlightbackground=CommonElements.TAB_BG,
+        )
+        v_sb = ttk.Scrollbar(list_wrap, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=v_sb.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        v_sb.pack(side="right", fill="y")
+
+        inner = tk.Frame(canvas, bg=CommonElements.TEXT_BG)
+        canvas_win = canvas.create_window((0, 0), window=inner, anchor="nw")
+        inner.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(canvas_win, width=e.width))
+
+        def _move(pos, delta):
+            new_pos = pos + delta
+            if 0 <= new_pos < len(items):
+                items[pos], items[new_pos] = items[new_pos], items[pos]
+                _render_cards()
+
+        def _rotate(pos):
+            items[pos][1] = (items[pos][1] + 90) % 360
+            _render_cards()
+
+        def _delete(pos):
+            if len(items) <= 1:
+                return
+            items.pop(pos)
+            _render_cards()
+
+        def _render_cards():
+            for w in inner.winfo_children():
+                w.destroy()
+            _sync_plan()
+
+            if not items:
+                ttk.Label(inner, text="No PDF pages found.").pack(pady=16)
+                return
+
+            cols = 4
+            for pos, (orig_idx, rot) in enumerate(items):
+                r, c = divmod(pos, cols)
+                card = tk.Frame(
+                    inner,
+                    bg=CommonElements.BG_CARD,
+                    highlightthickness=1,
+                    highlightbackground=CommonElements.TAB_BG,
+                    padx=6,
+                    pady=6,
+                )
+                card.grid(row=r, column=c, padx=5, pady=5, sticky="nsew")
+                inner.columnconfigure(c, weight=1)
+
+                thumb = thumb_images.get(orig_idx)
+                if thumb is not None:
+                    tk.Label(card, image=thumb, bg=CommonElements.BG_CARD).pack(pady=(0, 4))
+                else:
+                    tk.Label(
+                        card,
+                        text=f"P{orig_idx + 1}",
+                        font=(CommonElements.FONT, 12, "bold"),
+                        bg=CommonElements.BG_CARD,
+                        fg=CommonElements.FG_TEXT,
+                        height=3,
+                    ).pack(pady=(0, 4))
+
+                rot_suffix = f" ({rot}°)" if rot else ""
+                tk.Label(
+                    card,
+                    text=f"#{pos + 1} · P{orig_idx + 1}{rot_suffix}",
+                    font=(CommonElements.FONT, 8, "bold"),
+                    bg=CommonElements.BG_CARD,
+                    fg=CommonElements.FG_TEXT,
+                ).pack(pady=(0, 4))
+
+                btn_row = tk.Frame(card, bg=CommonElements.BG_CARD)
+                btn_row.pack()
+                for sym, cmd in (
+                    ("◀", lambda p=pos: _move(p, -1)),
+                    ("▶", lambda p=pos: _move(p, 1)),
+                    ("↻", lambda p=pos: _rotate(p)),
+                    ("✕", lambda p=pos: _delete(p)),
+                ):
+                    tk.Button(
+                        btn_row,
+                        text=sym,
+                        command=cmd,
+                        font=(CommonElements.FONT, 8, "bold"),
+                        bg=CommonElements.BUTTON_BG,
+                        fg=CommonElements.BUTTON_FG,
+                        bd=0,
+                        padx=5,
+                        pady=1,
+                        cursor="hand2",
+                        relief=tk.FLAT,
+                    ).pack(side="left", padx=1)
+
+        _render_cards()
+
+    def create_sign_settings(self, image_path_var, page_spec_var, position_var, width_pct_var, opacity_var):
+        """Create Visual PNG Signature / Stamp settings."""
+        from tkinter import filedialog
+
+        sign_frame = ttk.LabelFrame(
+            self.settings_container,
+            text=self.lang_manager.get("settings_sign_title", "PNG Signature / Image Stamp"),
+            padding="10",
+        )
+        sign_frame.pack(fill="x", pady=(0, 10))
+
+        ttk.Label(
+            sign_frame,
+            text=self.lang_manager.get(
+                "settings_sign_desc",
+                "Stamp a transparent PNG signature or company seal onto your PDF locally.",
+            ),
+            font=(CommonElements.FONT, 9),
+        ).pack(anchor="w", pady=(0, 8))
+
+        # Image file picker row + small preview
+        file_row = ttk.Frame(sign_frame)
+        file_row.pack(fill="x", pady=(0, 8))
+
+        ttk.Entry(file_row, textvariable=image_path_var, width=32).pack(side="left", fill="x", expand=True, padx=(0, 6))
+        preview_lbl = tk.Label(sign_frame, text="", bg=CommonElements.BG_CARD, fg=CommonElements.FG_SECONDARY)
+
+        def _update_stamp_preview(path_str):
+            if not path_str:
+                preview_lbl.config(image="", text="")
+                return
+            try:
+                from PIL import Image, ImageTk
+
+                im = Image.open(path_str).convert("RGBA")
+                im.thumbnail((150, 56))
+                photo = ImageTk.PhotoImage(im)
+                preview_lbl._photo = photo
+                preview_lbl.config(image=photo, text="")
+            except Exception:
+                preview_lbl.config(image="", text="")
+
+        def _browse_png():
+            chosen = filedialog.askopenfilename(
+                title=self.lang_manager.get("settings_sign_pick", "Select PNG Signature or Stamp"),
+                filetypes=[("PNG & Images", "*.png *.jpg *.jpeg *.webp"), ("All files", "*.*")],
+            )
+            if chosen:
+                image_path_var.set(chosen)
+                _update_stamp_preview(chosen)
+
+        ttk.Button(
+            file_row,
+            text=self.lang_manager.get("btn_browse", "Browse…"),
+            command=_browse_png,
+            style="TButton",
+        ).pack(side="left")
+        preview_lbl.pack(anchor="w", pady=(0, 6))
+        if image_path_var.get():
+            _update_stamp_preview(image_path_var.get())
+
+        # Target page & Position grid
+        grid_f = ttk.Frame(sign_frame)
+        grid_f.pack(fill="x", pady=(0, 6))
+
+        ttk.Label(
+            grid_f, text=self.lang_manager.get("settings_sign_pages", "Target page(s) (last, first, all, or 1,3):")
+        ).grid(row=0, column=0, sticky="w", padx=(0, 8), pady=3)
+        page_combo = ttk.Combobox(grid_f, textvariable=page_spec_var, values=("last", "first", "all", "1"), width=14)
+        page_combo.grid(row=0, column=1, sticky="w", pady=3)
+
+        ttk.Label(grid_f, text=self.lang_manager.get("settings_sign_position", "Position:")).grid(
+            row=1, column=0, sticky="w", padx=(0, 8), pady=3
+        )
+        pos_combo = ttk.Combobox(
+            grid_f,
+            textvariable=position_var,
+            values=("bottom_right", "bottom_left", "bottom_center", "top_right", "top_left", "center"),
+            state="readonly",
+            width=14,
+        )
+        pos_combo.grid(row=1, column=1, sticky="w", pady=3)
+
+        # Size & Opacity sliders
+        size_row = ttk.Frame(sign_frame)
+        size_row.pack(fill="x", pady=(4, 2))
+        ttk.Label(size_row, text=self.lang_manager.get("settings_sign_size", "Size (% of page width):")).pack(
+            side="left", padx=(0, 8)
+        )
+        ttk.Scale(size_row, from_=10, to=55, variable=width_pct_var, orient="horizontal").pack(
+            side="left", fill="x", expand=True
+        )
+
+        op_row = ttk.Frame(sign_frame)
+        op_row.pack(fill="x", pady=(4, 0))
+        ttk.Label(op_row, text=self.lang_manager.get("settings_watermark_opacity", "Opacity:")).pack(
+            side="left", padx=(0, 8)
+        )
+        ttk.Scale(op_row, from_=0.25, to=1.0, variable=opacity_var, orient="horizontal").pack(
+            side="left", fill="x", expand=True
+        )

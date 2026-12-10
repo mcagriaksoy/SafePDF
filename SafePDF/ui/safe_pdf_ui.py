@@ -201,6 +201,12 @@ class SafePDFUI:
         self.sanitize_annots_var = tk.BooleanVar(value=True)
         self.decrypt_password_var = tk.StringVar()
         self.redact_terms_var = tk.StringVar()
+        self.organize_page_plan_holder = {"plan": []}
+        self.sign_image_path_var = tk.StringVar()
+        self.sign_page_spec_var = tk.StringVar(value="last")
+        self.sign_position_var = tk.StringVar(value="bottom_right")
+        self.sign_width_pct_var = tk.DoubleVar(value=25.0)
+        self.sign_opacity_var = tk.DoubleVar(value=1.0)
         # Merge-specific UI state: second file path and order (end/beginning)
         self.merge_second_file_var = tk.StringVar(value="")
         self.merge_order_var = tk.StringVar(value="end")  # 'end' or 'beginning'
@@ -1277,6 +1283,7 @@ class SafePDFUI:
         self.drop_label.bind("<Button-1>", self.browse_file)
         self._draw_dashed_border()
         drop_frame.bind("<Configure>", lambda e: self._draw_dashed_border())
+        self.drop_canvas.bind("<Configure>", lambda e: self._draw_dashed_border())
         self.setup_drag_drop()
 
         self.update_file_tab_ui()
@@ -1715,8 +1722,8 @@ class SafePDFUI:
             if abs_img_path.exists():
                 # Optimize image loading
                 img = Image.open(str(abs_img_path))
-                # Reduce size for memory efficiency
-                max_size = 64  # Reduced from 100
+                # Compact icon size so all operation rows fit comfortably on screen
+                max_size = 34
                 img.thumbnail((max_size, max_size), Image.LANCZOS)
                 return ImageTk.PhotoImage(img)
         except Exception:
@@ -1725,90 +1732,35 @@ class SafePDFUI:
         return None
 
     def _draw_dashed_border(self):
-        """Draw a dashed border around the drop zone using canvas"""
+        """Draw a refined 1px dashed rectangle inset inside drop_canvas so all 4 edges stay crisp."""
         try:
             if not hasattr(self, "drop_canvas") or not self.drop_canvas:
                 return
 
-            # Clear existing border
             self.drop_canvas.delete("border")
+            self.drop_canvas.delete("label")
 
-            # Get canvas dimensions
             width = self.drop_canvas.winfo_width()
             height = self.drop_canvas.winfo_height()
 
-            if width <= 1 or height <= 1:
-                # Canvas not yet sized, schedule redraw
-                self.drop_canvas.after(10, self._draw_dashed_border)
+            if width <= 8 or height <= 8:
+                self.drop_canvas.after(15, self._draw_dashed_border)
                 return
 
-            # Border parameters (theme-aware so dark mode doesn't show harsh bright dashes)
             pal = self._resolve_theme_palette()
-            border_width = 2
-            dash_length = 8
-            gap_length = 5
-            border_color = "#3d4758" if pal.get("theme") == "dark" else "#acb2bb"
+            border_color = "#3b4656" if pal.get("theme") == "dark" else "#cbd5e1"
+            inset = 4
 
-            # Calculate border segments
-            # Top border
-            x = border_width // 2
-            while x < width:
-                end_x = min(x + dash_length, width - border_width // 2)
-                self.drop_canvas.create_line(
-                    x,
-                    border_width // 2,
-                    end_x,
-                    border_width // 2,
-                    fill=border_color,
-                    width=border_width,
-                    tags="border",
-                )
-                x += dash_length + gap_length
-
-            # Right border
-            y = border_width // 2
-            while y < height:
-                end_y = min(y + dash_length, height - border_width // 2)
-                self.drop_canvas.create_line(
-                    width - border_width // 2,
-                    y,
-                    width - border_width // 2,
-                    end_y,
-                    fill=border_color,
-                    width=border_width,
-                    tags="border",
-                )
-                y += dash_length + gap_length
-
-            # Bottom border
-            x = width - border_width // 2
-            while x > 0:
-                start_x = max(x - dash_length, border_width // 2)
-                self.drop_canvas.create_line(
-                    x,
-                    height - border_width // 2,
-                    start_x,
-                    height - border_width // 2,
-                    fill=border_color,
-                    width=border_width,
-                    tags="border",
-                )
-                x -= dash_length + gap_length
-
-            # Left border
-            y = height - border_width // 2
-            while y > 0:
-                start_y = max(y - dash_length, border_width // 2)
-                self.drop_canvas.create_line(
-                    border_width // 2,
-                    y,
-                    border_width // 2,
-                    start_y,
-                    fill=border_color,
-                    width=border_width,
-                    tags="border",
-                )
-                y -= dash_length + gap_length
+            self.drop_canvas.create_rectangle(
+                inset,
+                inset,
+                width - inset,
+                height - inset,
+                outline=border_color,
+                width=1,
+                dash=(5, 4),
+                tags="border",
+            )
 
             # Position the label in the center
             if hasattr(self, "drop_label") and self.drop_label:
@@ -1821,8 +1773,7 @@ class SafePDFUI:
         """Update the color of the dashed border on the canvas"""
         try:
             if hasattr(self, "drop_canvas") and self.drop_canvas:
-                # Update all border lines
-                self.drop_canvas.itemconfig("border", fill=color)
+                self.drop_canvas.itemconfig("border", outline=color)
         except Exception as e:
             logger.debug(f"Error updating canvas border color: {e}", exc_info=True)
 
@@ -1898,18 +1849,49 @@ class SafePDFUI:
                 True,
             ),
             (
-                self.lang_manager.get("op_to_ocr", "OCR Scan"),
-                self.lang_manager.get("op_to_ocr_desc", "Unlimited OCR scan"),
-                self.select_to_ocr,
-                "assets/pdf2ocr.png",
-                bool(self.controller.is_pro_activated),
-            ),
-            (
                 self.lang_manager.get("op_extract", "Extract Info"),
                 self.lang_manager.get("op_extract_desc", "Hidden PDF data"),
                 self.select_extract_info,
                 "assets/extract.png",
                 True,
+            ),
+            (
+                self.lang_manager.get("op_sanitize", "Metadata Wipe"),
+                self.lang_manager.get("op_sanitize_desc", "Strip hidden metadata"),
+                self.select_sanitize,
+                "assets/extract.png",
+                True,
+            ),
+            (
+                self.lang_manager.get("op_decrypt", "Unlock PDF"),
+                self.lang_manager.get("op_decrypt_desc", "Remove PDF password"),
+                self.select_decrypt,
+                "assets/repair.png",
+                True,
+            ),
+            (
+                self.lang_manager.get("op_organize", "Organize Pages"),
+                self.lang_manager.get("op_organize_desc", "Reorder, rotate, delete"),
+                self.select_organize,
+                "assets/split.png",
+                True,
+            ),
+            (
+                self.lang_manager.get("op_sign", "PNG Signature"),
+                self.lang_manager.get("op_sign_desc", "Stamp signature image"),
+                self.select_sign,
+                "assets/extract.png",
+                True,
+            ),
+        ]
+
+        pro_operations = [
+            (
+                self.lang_manager.get("op_to_ocr", "OCR Scan"),
+                self.lang_manager.get("op_to_ocr_desc", "Unlimited OCR scan"),
+                self.select_to_ocr,
+                "assets/pdf2ocr.png",
+                bool(self.controller.is_pro_activated),
             ),
             (
                 self.lang_manager.get("op_encrypt", "AES-256 Encrypt"),
@@ -1933,20 +1915,6 @@ class SafePDFUI:
                 bool(self.controller.is_pro_activated),
             ),
             (
-                self.lang_manager.get("op_sanitize", "Metadata Wipe"),
-                self.lang_manager.get("op_sanitize_desc", "Strip hidden metadata"),
-                self.select_sanitize,
-                "assets/extract.png",
-                True,
-            ),
-            (
-                self.lang_manager.get("op_decrypt", "Unlock PDF"),
-                self.lang_manager.get("op_decrypt_desc", "Remove PDF password"),
-                self.select_decrypt,
-                "assets/repair.png",
-                True,
-            ),
-            (
                 self.lang_manager.get("op_redact", "Redact PDF"),
                 self.lang_manager.get("op_redact_desc", "Erase sensitive text"),
                 self.select_redact,
@@ -1958,15 +1926,13 @@ class SafePDFUI:
         self.operation_buttons = []
         self.operation_cards = []
         self.operation_images = []
-        columns = 6 if len(operations) >= 16 else (5 if len(operations) >= 12 else (4 if len(operations) >= 8 else 3))
+        columns = 5
 
         for col in range(columns):
             group_frame.grid_columnconfigure(col, weight=1, uniform="ops")
 
-        for i, (text, description, command, img_path, is_enabled) in enumerate(operations):
-            row = i // columns
-            col = i % columns
-            group_frame.grid_rowconfigure(row, weight=1, uniform="ops", minsize=126)
+        def _place_op_card(idx, row_idx, col_idx, text, description, command, img_path, is_enabled):
+            group_frame.grid_rowconfigure(row_idx, weight=1, uniform="ops_row", minsize=86)
 
             tk_img = self._load_operation_image(img_path)
             self.operation_images.append(tk_img)
@@ -1979,25 +1945,25 @@ class SafePDFUI:
                 highlightthickness=1,
                 cursor="hand2" if is_enabled else "arrow",
             )
-            card.grid(row=row, column=col, padx=5, pady=5, sticky="nsew")
+            card.grid(row=row_idx, column=col_idx, padx=4, pady=4, sticky="nsew")
 
             inner = tk.Frame(card, bg=pal["bg_card"])
-            inner.pack(expand=True, fill="both", padx=8, pady=6)
+            inner.pack(expand=True, fill="both", padx=6, pady=4)
 
             widgets = [card, inner]
 
             if tk_img:
                 img_label = tk.Label(inner, image=tk_img, bg=pal["bg_card"], bd=0)
-                img_label.pack(pady=(0, 6))
+                img_label.pack(pady=(0, 3))
                 widgets.append(img_label)
 
             title_label = tk.Label(
                 inner,
                 text=text,
-                font=(CommonElements.FONT, 11, "bold"),
+                font=(CommonElements.FONT, 10, "bold"),
                 bg=pal["bg_card"],
                 fg=pal["fg_text"],
-                wraplength=130,
+                wraplength=150,
                 justify="center",
             )
             title_label.pack()
@@ -2006,35 +1972,66 @@ class SafePDFUI:
             desc_label = tk.Label(
                 inner,
                 text=description,
-                font=(CommonElements.FONT, 9),
+                font=(CommonElements.FONT, 8),
                 bg=pal["bg_card"],
                 fg=pal["muted_text"],
-                wraplength=130,
+                wraplength=150,
                 justify="center",
             )
             desc_label.is_desc = True
-            desc_label.pack(pady=(3, 0))
+            desc_label.pack(pady=(1, 0))
             widgets.append(desc_label)
 
             if not is_enabled:
                 badge = tk.Label(
                     card,
                     text=self.lang_manager.get("pro_badge_pro", "PRO"),
-                    font=(CommonElements.FONT, 8, "bold"),
+                    font=(CommonElements.FONT, 7, "bold"),
                     bg=pal["accent"],
                     fg="#ffffff",
-                    padx=7,
+                    padx=5,
                     pady=1,
                     bd=0,
                 )
                 badge.is_badge = True
-                badge.place(relx=1.0, y=8, x=-8, anchor="ne")
+                badge.place(relx=1.0, y=5, x=-5, anchor="ne")
                 widgets.append(badge)
 
-            self._bind_operation_card_events(card, widgets, command, i, is_enabled)
+            self._bind_operation_card_events(card, widgets, command, idx, is_enabled)
             self.operation_cards.append((card, widgets))
             self.operation_buttons.append(card)
             self._set_operation_card_state(card, widgets, is_selected=False, is_disabled=not is_enabled)
+
+        # Free operations (rows 0..2)
+        for i, (text, description, command, img_path, is_enabled) in enumerate(operations):
+            _place_op_card(i, i // columns, i % columns, text, description, command, img_path, is_enabled)
+
+        # Dedicated PRO / B2B section divider + bottom row
+        free_rows = (len(operations) + columns - 1) // columns
+        divider_row = free_rows
+        group_frame.grid_rowconfigure(divider_row, weight=0, minsize=22)
+        pro_divider = ttk.Frame(group_frame, style="TFrame")
+        pro_divider.grid(row=divider_row, column=0, columnspan=columns, sticky="ew", padx=4, pady=(4, 2))
+        ttk.Label(
+            pro_divider,
+            text=self.lang_manager.get("ops_pro_section", "PRO / B2B Tools"),
+            font=(CommonElements.FONT, 8, "bold"),
+            style="Muted.TLabel",
+        ).pack(side="left", padx=(0, 8))
+        ttk.Separator(pro_divider, orient="horizontal").pack(side="left", fill="x", expand=True)
+
+        pro_start_idx = len(operations)
+        for j, (text, description, command, img_path, is_enabled) in enumerate(pro_operations):
+            _place_op_card(
+                pro_start_idx + j,
+                divider_row + 1 + (j // columns),
+                j % columns,
+                text,
+                description,
+                command,
+                img_path,
+                is_enabled,
+            )
 
     def _bind_operation_card_events(self, card_frame, widgets, command, index, is_enabled=True):
         """Attach click/hover behavior to operation cards and child widgets."""
@@ -2613,14 +2610,16 @@ class SafePDFUI:
                         "repair": 6,
                         "to_word": 7,
                         "to_txt": 8,
-                        "to_ocr": 9,
-                        "extract_info": 10,
-                        "encrypt": 11,
-                        "watermark": 12,
-                        "watch_folder": 13,
-                        "sanitize": 14,
-                        "decrypt": 15,
-                        "redact": 16,
+                        "extract_info": 9,
+                        "sanitize": 10,
+                        "decrypt": 11,
+                        "organize": 12,
+                        "sign": 13,
+                        "to_ocr": 14,
+                        "encrypt": 15,
+                        "watermark": 16,
+                        "watch_folder": 17,
+                        "redact": 18,
                     }
                     idx = op_to_index.get(getattr(self.controller, "selected_operation", None))
                     if idx is not None:
@@ -3349,6 +3348,22 @@ class SafePDFUI:
             ops_ui.create_output_path_selection(
                 False, self.use_default_output, self.output_path_var, self._on_browse_output
             )
+        elif self.controller.selected_operation == "organize":
+            ops_ui.create_organize_settings(self.organize_page_plan_holder)
+            ops_ui.create_output_path_selection(
+                False, self.use_default_output, self.output_path_var, self._on_browse_output
+            )
+        elif self.controller.selected_operation == "sign":
+            ops_ui.create_sign_settings(
+                self.sign_image_path_var,
+                self.sign_page_spec_var,
+                self.sign_position_var,
+                self.sign_width_pct_var,
+                self.sign_opacity_var,
+            )
+            ops_ui.create_output_path_selection(
+                False, self.use_default_output, self.output_path_var, self._on_browse_output
+            )
 
         operation_name = self.controller.selected_operation.replace("_", " ").title()
         self.settings_label.config(text=f"Settings for {operation_name}")
@@ -3448,6 +3463,10 @@ class SafePDFUI:
             return f"{base_name}_unlocked.pdf"
         if operation == "redact":
             return f"{base_name}_redacted.pdf"
+        if operation == "organize":
+            return f"{base_name}_organized.pdf"
+        if operation == "sign":
+            return f"{base_name}_signed.pdf"
         return f"{base_name}_{operation}.pdf"
 
     def _get_output_filetypes(self):
@@ -3810,6 +3829,14 @@ class SafePDFUI:
             settings["decrypt_password"] = self.decrypt_password_var.get()
         elif self.controller.selected_operation == "redact":
             settings["redact_terms"] = self.redact_terms_var.get()
+        elif self.controller.selected_operation == "organize":
+            settings["organize_page_plan"] = list(self.organize_page_plan_holder.get("plan") or [])
+        elif self.controller.selected_operation == "sign":
+            settings["sign_image_path"] = self.sign_image_path_var.get().strip()
+            settings["sign_page_spec"] = self.sign_page_spec_var.get().strip() or "last"
+            settings["sign_position"] = self.sign_position_var.get().strip() or "bottom_right"
+            settings["sign_width_pct"] = float(self.sign_width_pct_var.get() or 25.0)
+            settings["sign_opacity"] = float(self.sign_opacity_var.get() or 1.0)
 
         self.controller.set_operation_settings(settings)
 
@@ -4212,13 +4239,13 @@ class SafePDFUI:
         self._activate_selected_operation("to_txt", 8)
 
     def select_to_ocr(self):
-        self._activate_selected_operation("to_ocr", 9, requires_pro=True)
+        self._activate_selected_operation("to_ocr", 14, requires_pro=True)
 
     def select_encrypt(self):
-        self._activate_selected_operation("encrypt", 11, requires_pro=True)
+        self._activate_selected_operation("encrypt", 15, requires_pro=True)
 
     def select_watermark(self):
-        self._activate_selected_operation("watermark", 12, requires_pro=True)
+        self._activate_selected_operation("watermark", 16, requires_pro=True)
 
     def select_watch_folder(self):
         if not self.controller.is_pro_activated:
@@ -4248,16 +4275,76 @@ class SafePDFUI:
             messagebox.showerror(self.lang_manager.get("error_generic", "Error"), msg)
 
     def select_sanitize(self):
-        self._activate_selected_operation("sanitize", 14)
+        self._activate_selected_operation("sanitize", 10)
 
     def select_decrypt(self):
-        self._activate_selected_operation("decrypt", 15)
+        self._activate_selected_operation("decrypt", 11)
 
     def select_redact(self):
-        self._activate_selected_operation("redact", 16, requires_pro=True)
+        self._activate_selected_operation("redact", 18, requires_pro=True)
+
+    def select_organize(self):
+        self._activate_selected_operation("organize", 12)
+
+    def select_sign(self):
+        self._activate_selected_operation("sign", 13)
+
+    def load_initial_files(self, file_paths, initial_operation=None):
+        """Pre-load file(s) passed via CLI / Windows Explorer right-click menu."""
+        if not file_paths:
+            return
+        try:
+            payload = file_paths if len(file_paths) > 1 else file_paths[0]
+            ok, _ = self.controller.select_file(payload)
+            if not ok:
+                return
+            self.update_file_display()
+            if self.controller.selected_file:
+                self.show_pdf_preview(self.controller.selected_file, animate=False)
+            if self.notebook is not None:
+                self.notebook.tab(2, state="normal")
+            self.update_navigation_buttons()
+
+            # Jump directly to Operation tab (or Options tab if --operation was supplied)
+            if initial_operation:
+                op_key = str(initial_operation).strip().lower()
+                op_handlers = {
+                    "compress": self.select_compress,
+                    "split": self.select_split,
+                    "merge": self.select_merge,
+                    "jpg_to_pdf": self.select_jpg_to_pdf,
+                    "to_jpg": self.select_to_jpg,
+                    "rotate": self.select_rotate,
+                    "repair": self.select_repair,
+                    "to_word": self.select_to_word,
+                    "to_txt": self.select_to_txt,
+                    "to_ocr": self.select_to_ocr,
+                    "extract_info": self.select_extract_info,
+                    "encrypt": self.select_encrypt,
+                    "watermark": self.select_watermark,
+                    "sanitize": self.select_sanitize,
+                    "decrypt": self.select_decrypt,
+                    "redact": self.select_redact,
+                    "organize": self.select_organize,
+                    "sign": self.select_sign,
+                }
+                handler = op_handlers.get(op_key)
+                if callable(handler):
+                    handler()
+                    self.controller.current_tab = 3
+                    self.notebook.select(3)
+                    self.update_settings_for_operation()
+                    self.update_navigation_buttons()
+                    return
+
+            self.controller.current_tab = 2
+            self.notebook.select(2)
+            self.update_navigation_buttons()
+        except Exception:
+            logger.debug("Error pre-loading CLI initial files", exc_info=True)
 
     def select_extract_info(self):
-        self._activate_selected_operation("extract_info", 10)
+        self._activate_selected_operation("extract_info", 9)
 
     def update_file_display(self):
         """Update the file display UI after file selection"""

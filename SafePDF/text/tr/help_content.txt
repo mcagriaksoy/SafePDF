@@ -13,6 +13,8 @@ SafePDF tüm belgeleri yalnızca sizin bilgisayarınızda işler. Dosyalar cihaz
 - Bölme ve Sayfa Ayırma: PDF'i tek tek sayfalara ayırın veya belirli sayfa aralıklarını çıkarın.
 - Birleştirme: Birden fazla PDF dosyasını istediğiniz sırada tek belgede birleştirin.
 - Döndürme ve Onarım: Sayfaları 90°, 180°, 270° döndürün veya hasarlı PDF'lerden okunabilir sayfaları kurtarın.
+- Sayfa Düzenleyici: Sayfaları görsel olarak yeniden sıralayın, tek tek döndürün veya istemediğiniz sayfaları silin.
+- PNG İmza / Kaşe: Şeffaf PNG imzanızı veya şirket kaşenizi seçili sayfalara yerel olarak basın.
 - Bilgi ve Metin Çıkarma: Belge özelliklerini, sayfa sayısını inceleyin ve metni veya metadata bilgilerini dışa aktarın.
 
 ## Dönüştürme ve OCR

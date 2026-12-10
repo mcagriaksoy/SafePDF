@@ -399,5 +399,18 @@
   "btn_reset": "Zurücksetzen",
   "nav_hint_select_file": "Zum Fortfahren zuerst eine Datei wählen",
   "nav_hint_select_op": "Zum Fortfahren zuerst einen Vorgang wählen",
-  "nav_hint_select_merge": "Mindestens 2 PDFs zum Zusammenführen wählen"
+  "nav_hint_select_merge": "Mindestens 2 PDFs zum Zusammenführen wählen",
+  "op_organize": "Seiten ordnen",
+  "op_organize_desc": "Sortieren, drehen, löschen",
+  "op_sign": "PNG-Signatur",
+  "op_sign_desc": "Unterschrift / Stempel",
+  "settings_organize_title": "Seiten organisieren (Sortieren / Drehen / Löschen)",
+  "settings_organize_count": "{kept} von {total} Seite(n) behalten — ◀ ▶ verschieben, ↻ drehen, ✕ entfernen",
+  "settings_sign_title": "PNG-Signatur / Bildstempel",
+  "settings_sign_desc": "Platzieren Sie eine transparente PNG-Unterschrift oder einen Firmenstempel lokal auf Ihrem PDF.",
+  "settings_sign_pick": "PNG-Unterschrift oder Stempel auswählen",
+  "settings_sign_pages": "Zielseite(n) (last, first, all oder 1,3):",
+  "settings_sign_position": "Position:",
+  "settings_sign_size": "Größe (% der Seitenbreite):",
+  "ops_pro_section": "PRO / B2B-Werkzeuge"
 }

@@ -1,18 +1,51 @@
-# SafePDF - Privacy-First PDF Toolkit
+# SafePDF — An Offline PDF Toolkit
 
-<p align="center"> 
-  <img src="img/SafePDF_small.avif" alt="SafePDF Banner" /> 
+<p align="center">
+  <img src="img/SafePDF_small.avif" alt="SafePDF Banner" />
 </p>
 
-[![GitHub release](https://img.shields.io/github/release/mcagriaksoy/SafePDF?include_prereleases=&sort=semver&color=red)](https://github.com/mcagriaksoy/SafePDF/releases/)
-[![License](https://img.shields.io/badge/License-GPL--3.0-red)](#license)
-[![stars - SafePDF](https://img.shields.io/github/stars/mcagriaksoy/SafePDF?style=social)](https://github.com/mcagriaksoy/SafePDF)
+<p align="center">
+  <a href="https://github.com/mcagriaksoy/SafePDF/releases/latest">
+    <img src="https://img.shields.io/github/v/release/mcagriaksoy/SafePDF?style=flat-square&logo=github&color=e11d48&label=Release" alt="Latest Release" />
+  </a>
+  <a href="https://github.com/mcagriaksoy/SafePDF/releases">
+    <img src="https://img.shields.io/github/downloads/mcagriaksoy/SafePDF/total?style=flat-square&logo=github&color=1e293b&label=Downloads" alt="Total Downloads" />
+  </a>
+  <a href="https://github.com/mcagriaksoy/SafePDF/issues">
+    <img src="https://img.shields.io/github/issues/mcagriaksoy/SafePDF?style=flat-square&logo=github&color=475569&label=Issues" alt="Open Issues" />
+  </a>
+  <a href="#license">
+    <img src="https://img.shields.io/github/license/mcagriaksoy/SafePDF?style=flat-square&color=e11d48&label=License" alt="GPL-3.0 License" />
+  </a>
+  <a href="https://github.com/mcagriaksoy/SafePDF/stargazers">
+    <img src="https://img.shields.io/github/stars/mcagriaksoy/SafePDF?style=flat-square&logo=github&color=1e293b&label=Stars" alt="GitHub Stars" />
+  </a>
+</p>
 
-**SafePDF** is a free, open-source desktop app for Windows, macOS and Linux. It merges, splits, compresses, converts, rotates and repairs PDFs entirely on your own device — your sensitive documents never leave your computer.
+<p align="center">
+  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-1e293b?style=flat-square&logo=windows&logoColor=white" alt="Windows 10 / 11" />
+  <img src="https://img.shields.io/badge/macOS-Supported-1e293b?style=flat-square&logo=apple&logoColor=white" alt="macOS" />
+  <img src="https://img.shields.io/badge/Linux-Supported-1e293b?style=flat-square&logo=linux&logoColor=white" alt="Linux" />
+  <img src="https://img.shields.io/badge/Python-3.9%2B-1e293b?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
+  <img src="https://img.shields.io/badge/Processing-100%25%20Offline-12b76a?style=flat-square" alt="100% Offline Processing" />
+  <a href="https://safepdf.de/">
+    <img src="https://img.shields.io/badge/Website-safepdf.de-e11d48?style=flat-square" alt="SafePDF Website" />
+  </a>
+</p>
 
-<a href="https://github.com/mcagriaksoy/SafePDF/releases/" download>
-  <img src="https://img.shields.io/badge/Download-Windows_Installer-blue?style=for-the-badge" alt="Download SafePDF">
-</a>
+**SafePDF** is a free, open-source desktop app for Windows, macOS and Linux. It compresses, splits, merges, organizes, signs, converts, encrypts, wipes metadata from, and redacts PDFs entirely on your own device — your sensitive documents never leave your computer.
+
+<p align="center">
+  <a href="https://github.com/mcagriaksoy/SafePDF/releases/latest">
+    <img src="https://img.shields.io/badge/Download-Windows_Installer-e11d48?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows Installer" />
+  </a>
+  <a href="https://safepdf.de/downloads.html">
+    <img src="https://img.shields.io/badge/All_Downloads-safepdf.de-1e293b?style=for-the-badge" alt="All Downloads" />
+  </a>
+  <a href="https://github.com/mcagriaksoy/SafePDF/issues">
+    <img src="https://img.shields.io/badge/Report-Issue-475569?style=for-the-badge&logo=github&logoColor=white" alt="Report Issue" />
+  </a>
+</p>
 
 ## Why SafePDF?
 
@@ -30,6 +63,14 @@
 Watch the walkthrough on YouTube: [SafePDF: An Offline PDF Toolkit](https://www.youtube.com/watch?v=ANb1FlL0qdk)
 
 [![SafePDF: An Offline PDF Toolkit](https://img.youtube.com/vi/ANb1FlL0qdk/hqdefault.jpg)](https://www.youtube.com/watch?v=ANb1FlL0qdk)
+
+## What's New in v1.2.4
+
+- **Visual Page Organizer:** Thumbnail grid editor to reorder pages, rotate individual sheets, and delete unwanted pages losslessly offline.
+- **Visual PNG Signature & Stamp:** Place transparent PNG signatures or company seals onto chosen pages with position, size, and opacity controls.
+- **Windows Explorer Integration & CLI `--file` Launch:** Optional *"Open with SafePDF"* right-click menu entry and direct file pre-loading via `--file` / drag onto executable.
+- **Privacy & Workflow Preferences:** Persistent **Default Output Folder**, **Strict Offline / Air-Gapped Mode**, **Zero-Trace on Exit**, **Auto-Open Output**, and **Reduce Motion**.
+- **Privacy Suite & UI Polish:** **Metadata Wipe**, **Unlock PDF**, **Permanent Redaction (PRO)**, File-first workflow with hover loupe magnifier, DPI-aware Dark Mode, and redesigned 2-column Help tab.
 
 ## What's New in v1.2.0
 

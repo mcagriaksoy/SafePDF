@@ -150,6 +150,8 @@ class SafePDFController:
             "sanitize",
             "decrypt",
             "redact",
+            "organize",
+            "sign",
         ]
         if operation in valid_operations:
             self.selected_operation = operation
@@ -222,6 +224,8 @@ class SafePDFController:
             "sanitize",
             "decrypt",
             "redact",
+            "organize",
+            "sign",
         ]:
             base_name = os_path.join(base_dir, file_stem)
             if self.selected_operation == "to_word":
@@ -248,6 +252,10 @@ class SafePDFController:
                 return f"{base_name}_unlocked.pdf", None
             elif self.selected_operation == "redact":
                 return f"{base_name}_redacted.pdf", None
+            elif self.selected_operation == "organize":
+                return f"{base_name}_organized.pdf", None
+            elif self.selected_operation == "sign":
+                return f"{base_name}_signed.pdf", None
             else:
                 return f"{base_name}_{self.selected_operation}.pdf", None
         else:
@@ -400,6 +408,26 @@ class SafePDFController:
                 else:
                     terms = self.operation_settings.get("redact_terms", "")
                     success, message = self.pdf_ops.redact_pdf(self.selected_file, output_path, terms)
+
+            elif self.selected_operation == "organize":
+                page_plan = self.operation_settings.get("organize_page_plan") or []
+                success, message = self.pdf_ops.organize_pages(self.selected_file, output_path, page_plan)
+
+            elif self.selected_operation == "sign":
+                image_path = self.operation_settings.get("sign_image_path", "")
+                page_spec = self.operation_settings.get("sign_page_spec", "last")
+                position = self.operation_settings.get("sign_position", "bottom_right")
+                width_pct = float(self.operation_settings.get("sign_width_pct", 25.0))
+                opacity = float(self.operation_settings.get("sign_opacity", 1.0))
+                success, message = self.pdf_ops.sign_pdf(
+                    self.selected_file,
+                    output_path,
+                    image_path,
+                    page_spec=page_spec,
+                    position=position,
+                    width_pct=width_pct,
+                    opacity=opacity,
+                )
 
             # Store current output location
             self.current_output = output_path or output_dir if success else None

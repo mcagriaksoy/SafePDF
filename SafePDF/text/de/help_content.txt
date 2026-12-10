@@ -13,6 +13,8 @@ SafePDF verarbeitet jedes Dokument vollständig lokal auf Ihrem Gerät. Dateien 
 - Teilen & Seiten extrahieren: In Einzelseiten aufteilen oder bestimmte Seitenbereiche exportieren.
 - Zusammenführen: Mehrere PDF-Dateien in gewünschter Reihenfolge zu einem Dokument verbinden.
 - Drehen & Reparieren: Seiten drehen (90°, 180°, 270°) oder lesbare Inhalte aus beschädigten PDFs wiederherstellen.
+- Seiten organisieren: Seiten visuell neu anordnen, einzeln drehen oder unerwünschte Seiten löschen.
+- PNG-Signatur / Stempel: Transparente PNG-Unterschrift oder Firmenstempel lokal auf gewählten Seiten platzieren.
 - Infos & Text extrahieren: Dokumenteigenschaften prüfen und Text oder Metadaten exportieren.
 
 ## Konvertierung & OCR

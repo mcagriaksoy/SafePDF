@@ -3100,6 +3100,15 @@ a.proof-item:hover {
   color: #f87171;
 }
 
+.privacy-diagram {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin-top: 20px;
+  border-radius: 8px;
+}
+
 .privacy-band h2 {
   color: #ffffff;
   margin: 0 0 10px;
@@ -3785,5 +3794,77 @@ a.proof-item:hover {
 
   .privacy-band {
     padding: 24px 18px;
+  }
+}
+
+/* v1.2.4 Visual Feature Showcase (privacy workstation style) */
+.v124-showcase {
+  margin: 44px 0 12px;
+  padding: 28px 0 32px;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.v124-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 22px;
+}
+
+.v124-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.v124-card-media {
+  background: #13161c;
+  padding: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.v124-card-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.v124-card-body {
+  padding: 16px 18px 18px;
+}
+
+.v124-card-body h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  color: #0f172a;
+}
+
+.v124-card-body p {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.v124-card-link {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #be123c;
+  text-decoration: none;
+}
+
+.v124-card-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .v124-showcase-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
   }
 }
