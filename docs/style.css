@@ -230,8 +230,13 @@ a:not([class]):hover {
   font-weight: 600;
   font-size: 0.88rem;
   cursor: pointer;
-  outline: none;
   padding-right: 4px;
+}
+
+.language-select:focus-visible {
+  outline: 2px solid #e11d48;
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .container {
@@ -2941,7 +2946,8 @@ body {
 .hero-nav:focus-visible {
   background: #e11d48;
   border-color: #e11d48;
-  outline: none;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 .hero-shot-caption {
@@ -3007,7 +3013,8 @@ body {
 .hero-thumb:hover,
 .hero-thumb:focus-visible {
   border-color: #64748b;
-  outline: none;
+  outline: 2px solid #e11d48;
+  outline-offset: 2px;
 }
 
 .hero-thumb:hover img,
@@ -3867,4 +3874,336 @@ a.proof-item:hover {
     grid-template-columns: 1fr;
     gap: 18px;
   }
+}
+
+/* ==========================================================================
+   Unslop / Monochrome Workstation System (Site-Wide)
+   Dark graphite (#101419) product-led hero & contrast bands paired with
+   pure white (#FFFFFF) pages, crisp 1px hairlines (#e5e5e5), tabular figures,
+   and SafePDF crimson (#e11d48) reserved for primary actions & focus states.
+   ========================================================================== */
+
+body {
+  background: #ffffff;
+  color: #0a0a0a;
+}
+
+/* Unified dark graphite hero across all pages (matches downloads.html monochrome proportion) */
+header.hero {
+  background: #101419;
+  color: #f8fafc;
+  border-bottom: 1px solid #222934;
+  padding: 52px 24px 46px;
+}
+
+header.hero .hero-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.02fr 0.98fr;
+  gap: 40px;
+  align-items: center;
+}
+
+header.hero .hero-pill {
+  display: inline-block;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0 0 10px;
+  color: #94a3b8;
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+
+header.hero h1 {
+  max-width: 20ch;
+  margin: 0 0 14px;
+  color: #ffffff;
+  font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+}
+
+header.hero .lead,
+header.hero .hero-text p {
+  margin: 0 0 22px;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: #b4becb;
+  max-width: 52ch;
+}
+
+header.hero .proof-bar {
+  margin-top: 22px;
+  padding: 14px 0 0;
+  border-top: 1px solid #242c37;
+  gap: 10px 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+header.hero .proof-item {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+header.hero .proof-item svg {
+  width: 15px;
+  height: 15px;
+  stroke: #94a3b8;
+}
+
+header.hero .proof-item strong {
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (max-width: 900px) {
+  header.hero {
+    padding: 40px 20px 36px;
+  }
+
+  header.hero .hero-inner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  header.hero h1 {
+    max-width: none;
+  }
+}
+
+header.hero .btn:not(.primary) {
+  background: #181e27;
+  color: #f1f5f9;
+  border: 1px solid #333e4f;
+  box-shadow: none;
+}
+
+header.hero .btn:not(.primary):hover {
+  background: #1f2733;
+  border-color: #94a3b8;
+  box-shadow: none;
+  transform: none;
+}
+
+header.hero .btn.primary,
+.btn.primary {
+  background: #e11d48;
+  border-color: #e11d48;
+  color: #ffffff;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+header.hero .btn.primary:hover,
+.btn.primary:hover {
+  background: #be123c;
+  border-color: #be123c;
+  box-shadow: none;
+  transform: none;
+}
+
+.btn:not(.primary) {
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.btn:not(.primary):hover {
+  box-shadow: none;
+  transform: none;
+}
+
+/* Flat, sharp capability matrix (no floating SaaS shadows or hover bounce) */
+.features-top-grid {
+  gap: 1px;
+  background: #e5e5e5;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.features-top-grid .feature-card {
+  background: #ffffff;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  transition: background-color 0.14s ease;
+}
+
+.features-top-grid .feature-card:hover {
+  background: #fafafa;
+  box-shadow: none;
+  transform: none;
+}
+
+.features-top-grid .feature-icon-wrapper {
+  background: #f5f5f5;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+/* Dark graphite privacy & CTA contrast bands (matching downloads.html) */
+.privacy-band {
+  background: #101419;
+  border: 1px solid #242c37;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.cta-strip {
+  background: #101419;
+  color: #f8fafc;
+  border: 1px solid #242c37;
+  border-radius: 8px;
+  box-shadow: none;
+  padding: 40px 32px;
+  margin: 40px 0;
+}
+
+.cta-strip h2 {
+  color: #ffffff;
+}
+
+.cta-strip .lead,
+.cta-strip p {
+  color: #b4becb;
+}
+
+.cta-strip .btn:not(.primary) {
+  background: #181e27;
+  color: #f1f5f9;
+  border: 1px solid #333e4f;
+}
+
+.cta-strip .btn:not(.primary):hover {
+  background: #1f2733;
+  border-color: #94a3b8;
+}
+
+/* Sharp hairline surfaces across all pages (v1.2.4 showcase, guides, articles, pricing, converters) */
+.v124-card,
+.download-card,
+.alt-option,
+.resource-section .resource-card,
+.article-card,
+.plan-card,
+.converter-card,
+.info-card {
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  box-shadow: none;
+  transform: none;
+}
+
+.plan-card.plan-featured {
+  border: 1.5px solid #e11d48;
+  box-shadow: none;
+}
+
+.plan-card .price {
+  font-variant-numeric: tabular-nums;
+}
+
+.download-card:hover,
+.alt-option:hover,
+.resource-section .resource-card:hover,
+.plan-card:hover,
+.converter-card:hover {
+  border-color: #a3a3a3;
+  box-shadow: none;
+  transform: none;
+}
+
+/* FAQ: calm horizontal-ruled Q&A rows instead of boxed cards */
+.faq-home .faq-item {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #e5e5e5;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 18px 4px;
+}
+
+.faq-home .faq-item:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+/* Crisp keyboard focus ring across all interactive elements */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #e11d48;
+  outline-offset: 2px;
+}
+
+/* Homepage Monochrome Workstation Polish (applies to EN, DE, TR index.html) */
+.hero-shot {
+  border: 1px solid #2b3442;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.section-heading .eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e11d48;
+}
+
+/* Converters directory: flat 1px hairline matrix matching downloads.html */
+.converters .op-grid {
+  gap: 1px;
+  background: #e5e5e5;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.converters .op-card {
+  background: #ffffff;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  padding: 20px 22px;
+}
+
+.converters .op-card:hover {
+  background: #fafafa;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Pricing section: crisp monochrome surface + 1px hairline columns */
+.buy-pro {
+  background: #fafafa;
+  border-top: 1px solid #e5e5e5;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.buy-pro .plan-card {
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.buy-pro .plan-card.plan-featured,
+.buy-pro .plan-card.featured,
+.buy-pro .plan-card.recommended {
+  border: 1.5px solid #e11d48;
+  box-shadow: none;
 }

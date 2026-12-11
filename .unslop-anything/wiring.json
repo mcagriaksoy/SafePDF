@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "targets": [
+    "docs/downloads.html"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "docs/downloads.html",
+      "file": "docs/downloads.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "https://safepdf.de/downloads.html",
+      "line": 28,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "link",
+      "value": "/favicon.ico",
+      "line": 29,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "link",
+      "value": "style.css?v=1.2.4-mobile",
+      "line": 30,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "link",
+      "value": "offline-pdf-tools.html",
+      "line": 230,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "link",
+      "value": "secure-pdf-processing.html",
+      "line": 235,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_iwin64.exe",
+      "line": 264,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_portable_win64.exe",
+      "line": 269,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://github.com/mcagriaksoy/SafePDF/releases",
+      "line": 314,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://github.com/mcagriaksoy/SafePDF",
+      "line": 321,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://pypi.org/project/safepdf/",
+      "line": 328,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://github.com/mcagriaksoy/SafePDF/releases/",
+      "line": 405,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "link",
+      "value": "index.html#buy-pro",
+      "line": 424,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "link",
+      "value": "index.html#buy-pro",
+      "line": 425,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "id",
+      "value": "downloads-total-stat",
+      "line": 206,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "id",
+      "value": "checksum-list",
+      "line": 372,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "id",
+      "value": "attestation-cmd",
+      "line": 381,
+      "file": "docs/downloads.html"
+    },
+    {
+      "kind": "id",
+      "value": "contact",
+      "line": 431,
+      "file": "docs/downloads.html"
+    }
+  ]
+}
