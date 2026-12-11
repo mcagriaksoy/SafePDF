@@ -54,87 +54,82 @@
     </header>
 
     <main class="container">
-        <!-- Mission Section -->
-        <section style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 48px; border-radius: 20px; margin-bottom: 48px; box-shadow: 0 10px 40px rgba(16, 185, 129, 0.3);">
-            <div style="max-width: 800px; margin: 0 auto; text-align: center;">
-                <div style="font-size: 4rem; margin-bottom: 16px;">🌍</div>
-                <h2 style="margin-top: 0; color: white; font-size: 2rem;">Our Sustainability Mission</h2>
-                <p style="font-size: 1.15rem; line-height: 1.7; margin: 0;">At SafePDF, we believe in creating tools that not only empower users but also contribute to a sustainable future. By enabling offline PDF processing, we reduce the need for energy-intensive cloud servers, minimizing our carbon footprint and protecting our planet.</p>
+        <!-- Mission Section (Dark Monochrome Band) -->
+        <section style="background: #101419; color: #f8fafc; padding: 36px 32px; border-radius: 8px; border: 1px solid #242c37; margin: 28px 0 40px;">
+            <div style="max-width: 760px;">
+                <h2 style="margin: 0 0 10px; color: #ffffff; font-size: 1.5rem;">Local processing means zero cloud server energy</h2>
+                <p style="font-size: 1rem; line-height: 1.6; color: #b4becb; margin: 0;">Every time a document is uploaded to an online PDF service, it travels across network infrastructure and spins up remote server compute. SafePDF processes files directly on your existing hardware — eliminating cloud data-center overhead entirely.</p>
             </div>
         </section>
 
-        <!-- Impact Stats -->
-        <section style="margin-bottom: 64px;">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;">
-                <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05)); padding: 32px; border-radius: 16px; border: 2px solid rgba(16, 185, 129, 0.2); text-align: center;">
-                    <div style="font-size: 2.5rem; color: #10b981; font-weight: 700; margin-bottom: 8px;">0kg</div>
-                    <div style="color: var(--muted); font-weight: 500;">CO₂ Emissions per User</div>
-                    <p style="font-size: 0.9rem; color: var(--muted); margin-top: 12px;">All processing happens locally</p>
+        <!-- Impact Summary (Hairline Matrix) -->
+        <section style="margin-bottom: 48px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px; background: #e5e5e5; border: 1px solid #e5e5e5; border-radius: 6px; overflow: hidden;">
+                <div style="background: #ffffff; padding: 24px;">
+                    <div style="font-size: 1.6rem; color: #0a0a0a; font-weight: 700; font-family: ui-monospace, Consolas, monospace; margin-bottom: 6px;">0 bytes</div>
+                    <div style="color: #0a0a0a; font-weight: 600; font-size: 0.95rem;">Cloud Upload Traffic</div>
+                    <p style="font-size: 0.88rem; color: #525252; margin: 6px 0 0;">All PDF operations execute strictly on your local disk and CPU.</p>
                 </div>
 
-                <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05)); padding: 32px; border-radius: 16px; border: 2px solid rgba(16, 185, 129, 0.2); text-align: center;">
-                    <div style="font-size: 2.5rem; color: #10b981; font-weight: 700; margin-bottom: 8px;">100%</div>
-                    <div style="color: var(--muted); font-weight: 500;">Offline Processing</div>
-                    <p style="font-size: 0.9rem; color: var(--muted); margin-top: 12px;">No server infrastructure needed</p>
+                <div style="background: #ffffff; padding: 24px;">
+                    <div style="font-size: 1.6rem; color: #0a0a0a; font-weight: 700; font-family: ui-monospace, Consolas, monospace; margin-bottom: 6px;">Offline</div>
+                    <div style="color: #0a0a0a; font-weight: 600; font-size: 0.95rem;">Zero Server Infrastructure</div>
+                    <p style="font-size: 0.88rem; color: #525252; margin: 6px 0 0;">No always-on conversion clusters or cloud storage buckets required.</p>
                 </div>
 
-                <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05)); padding: 32px; border-radius: 16px; border: 2px solid rgba(16, 185, 129, 0.2); text-align: center;">
-                    <div style="font-size: 2.5rem; color: #10b981; font-weight: 700; margin-bottom: 8px;">♻️</div>
-                    <div style="color: var(--muted); font-weight: 500;">Open Source</div>
-                    <p style="font-size: 0.9rem; color: var(--muted); margin-top: 12px;">Reducing redundant development</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Eco-Friendly Practices -->
-        <section style="margin-bottom: 64px;">
-            <h2 style="text-align: center; margin-bottom: 48px; color: #0f1724;">Our Green Practices</h2>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px;">
-                <div style="background: var(--card); padding: 32px; border-radius: 16px; border-left: 4px solid #10b981; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
-                    <div style="font-size: 2.5rem; margin-bottom: 16px;">🌳</div>
-                    <h3 style="margin: 0 0 12px 0; color: #10b981;">Paperless Workflows</h3>
-                    <p style="color: var(--muted); line-height: 1.6;">We encourage digital document management to save trees and reduce waste. Every PDF you process locally is a step towards a greener future.</p>
-                </div>
-
-                <div style="background: var(--card); padding: 32px; border-radius: 16px; border-left: 4px solid #10b981; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
-                    <div style="font-size: 2.5rem; margin-bottom: 16px;">⚡</div>
-                    <h3 style="margin: 0 0 12px 0; color: #10b981;">Energy Efficiency</h3>
-                    <p style="color: var(--muted); line-height: 1.6;">Our software is optimized for minimal energy consumption on user devices, significantly reducing power usage compared to cloud-based solutions.</p>
-                </div>
-
-                <div style="background: var(--card); padding: 32px; border-radius: 16px; border-left: 4px solid #10b981; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
-                    <div style="font-size: 2.5rem; margin-bottom: 16px;">🤝</div>
-                    <h3 style="margin: 0 0 12px 0; color: #10b981;">Open Source Collaboration</h3>
-                    <p style="color: var(--muted); line-height: 1.6;">By making SafePDF open source, we reduce redundant development efforts across the industry, saving collective resources and energy.</p>
-                </div>
-
-                <div style="background: var(--card); padding: 32px; border-radius: 16px; border-left: 4px solid #10b981; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
-                    <div style="font-size: 2.5rem; margin-bottom: 16px;"></div>
-                    <h3 style="margin: 0 0 12px 0; color: #10b981;">No Data Centers</h3>
-                    <p style="color: var(--muted); line-height: 1.6;">By processing everything locally, we eliminate the need for energy-hungry data centers and cooling systems, drastically reducing our environmental impact.</p>
-                </div>
-
-                <div style="background: var(--card); padding: 32px; border-radius: 16px; border-left: 4px solid #10b981; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
-                    <div style="font-size: 2.5rem; margin-bottom: 16px;">📦</div>
-                    <h3 style="margin: 0 0 12px 0; color: #10b981;">Minimal Dependencies</h3>
-                    <p style="color: var(--muted); line-height: 1.6;">We keep our software lightweight with minimal dependencies, reducing the overall carbon footprint of development and distribution.</p>
-                </div>
-
-                <div style="background: var(--card); padding: 32px; border-radius: 16px; border-left: 4px solid #10b981; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
-                    <div style="font-size: 2.5rem; margin-bottom: 16px;">🌱</div>
-                    <h3 style="margin: 0 0 12px 0; color: #10b981;">Long-term Support</h3>
-                    <p style="color: var(--muted); line-height: 1.6;">We design for longevity, ensuring our software remains useful for years, reducing electronic waste from forced upgrades and replacements.</p>
+                <div style="background: #ffffff; padding: 24px;">
+                    <div style="font-size: 1.6rem; color: #0a0a0a; font-weight: 700; font-family: ui-monospace, Consolas, monospace; margin-bottom: 6px;">GPL-3.0</div>
+                    <div style="color: #0a0a0a; font-weight: 600; font-size: 0.95rem;">Open Source Reuse</div>
+                    <p style="font-size: 0.88rem; color: #525252; margin: 6px 0 0;">Auditable, reusable software built for long-term maintenance.</p>
                 </div>
             </div>
         </section>
 
-        <!-- Call to Action -->
-        <section style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05)); padding: 48px; border-radius: 20px; text-align: center; border: 2px solid rgba(16, 185, 129, 0.2);">
-            <h2 style="margin-top: 0; color: #10b981; font-size: 2rem;">Join Our Sustainability Journey</h2>
-            <p style="font-size: 1.1rem; color: var(--muted); max-width: 700px; margin: 0 auto 32px auto; line-height: 1.7;">Together, we can make a difference. Share your ideas, contribute to our open-source project, or simply spread the word about privacy-focused, sustainable software.</p>
-            <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
-                <a href="https://safepdf.de/contact" class="btn primary" style="padding: 14px 32px; font-size: 1.05rem;">Contact Us</a>
-                <a href="https://github.com/mcagriaksoy/SafePDF" target="_blank" rel="noopener" class="btn" style="padding: 14px 32px; font-size: 1.05rem;">Contribute on GitHub</a>
+        <!-- Engineering Practices (Hairline Grid) -->
+        <section style="margin-bottom: 48px;">
+            <h2 style="margin-bottom: 20px; color: #0a0a0a;">How SafePDF minimizes footprint</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1px; background: #e5e5e5; border: 1px solid #e5e5e5; border-radius: 6px; overflow: hidden;">
+                <div style="background: #ffffff; padding: 24px;">
+                    <h3 style="margin: 0 0 8px; color: #0a0a0a; font-size: 1rem;">Paperless Local Workflows</h3>
+                    <p style="color: #525252; line-height: 1.55; margin: 0; font-size: 0.92rem;">Sign, organize, compress, and archive PDFs digitally without printing or scanning cycles.</p>
+                </div>
+
+                <div style="background: #ffffff; padding: 24px;">
+                    <h3 style="margin: 0 0 8px; color: #0a0a0a; font-size: 1rem;">Lightweight Local Execution</h3>
+                    <p style="color: #525252; line-height: 1.55; margin: 0; font-size: 0.92rem;">Native desktop processing uses minimal CPU/RAM compared to heavy browser apps and remote cloud pipelines.</p>
+                </div>
+
+                <div style="background: #ffffff; padding: 24px;">
+                    <h3 style="margin: 0 0 8px; color: #0a0a0a; font-size: 1rem;">No Data Centers</h3>
+                    <p style="color: #525252; line-height: 1.55; margin: 0; font-size: 0.92rem;">Processing locally removes the need for energy-intensive remote PDF conversion farms.</p>
+                </div>
+
+                <div style="background: #ffffff; padding: 24px;">
+                    <h3 style="margin: 0 0 8px; color: #0a0a0a; font-size: 1rem;">Minimal Dependencies</h3>
+                    <p style="color: #525252; line-height: 1.55; margin: 0; font-size: 0.92rem;">Focused dependency tree keeps downloads small and builds reproducible on GitHub Actions.</p>
+                </div>
+
+                <div style="background: #ffffff; padding: 24px;">
+                    <h3 style="margin: 0 0 8px; color: #0a0a0a; font-size: 1rem;">Open Source Collaboration</h3>
+                    <p style="color: #525252; line-height: 1.55; margin: 0; font-size: 0.92rem;">Shared public codebase reduces duplicated effort and stays transparent under GPL-3.0.</p>
+                </div>
+
+                <div style="background: #ffffff; padding: 24px;">
+                    <h3 style="margin: 0 0 8px; color: #0a0a0a; font-size: 1rem;">Long-Term Support</h3>
+                    <p style="color: #525252; line-height: 1.55; margin: 0; font-size: 0.92rem;">Runs cleanly on older Windows, macOS, and Linux machines without forcing hardware upgrades.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action (Dark Contrast Band) -->
+        <section class="cta-strip">
+            <div class="container" style="padding: 0;">
+                <h2>Contribute or share feedback</h2>
+                <p class="lead">SafePDF is open source and built for private, low-footprint local document work.</p>
+                <div class="cta-buttons">
+                    <a href="contact.html" class="btn primary">Contact Us</a>
+                    <a href="https://github.com/mcagriaksoy/SafePDF" target="_blank" rel="noopener" class="btn">View on GitHub</a>
+                </div>
             </div>
         </section>
     </main>

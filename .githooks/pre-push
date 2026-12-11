@@ -1,0 +1,25 @@
+#!/bin/sh
+# Block pushing any new commit authored or committed with a blocked work email domain.
+
+BLOCKED_DOMAIN="audivo.com"
+ZERO="0000000000000000000000000000000000000000"
+
+while read local_ref local_sha remote_ref remote_sha; do
+    if [ "$local_sha" = "$ZERO" ]; then
+        continue
+    fi
+    if [ "$remote_sha" = "$ZERO" ]; then
+        RANGE="$local_sha --not --remotes"
+    else
+        RANGE="${remote_sha}..${local_sha}"
+    fi
+
+    BAD_COMMITS=$(git log $RANGE --format="%h %ae %ce %s" 2>/dev/null | grep -i "$BLOCKED_DOMAIN")
+    if [ -n "$BAD_COMMITS" ]; then
+        echo "ERROR: Push blocked! Outgoing commits contain blocked domain ($BLOCKED_DOMAIN):"
+        echo "$BAD_COMMITS"
+        exit 1
+    fi
+done
+
+exit 0

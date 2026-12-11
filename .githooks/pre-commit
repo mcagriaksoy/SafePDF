@@ -1,0 +1,22 @@
+#!/bin/sh
+# Block commits made with blocked work email domains or leaking them in staged diffs.
+
+BLOCKED_DOMAIN="audivo.com"
+
+AUTHOR_EMAIL="${GIT_AUTHOR_EMAIL:-$(git config user.email)}"
+COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-$(git config user.email)}"
+
+if echo "$AUTHOR_EMAIL $COMMITTER_EMAIL" | grep -iq "$BLOCKED_DOMAIN"; then
+    echo "ERROR: Commit blocked! Work email domain ($BLOCKED_DOMAIN) is not allowed in this repository."
+    echo "       Author:    $AUTHOR_EMAIL"
+    echo "       Committer: $COMMITTER_EMAIL"
+    echo "       Fix with:  git config --local user.email \"organicmehmet@gmail.com\""
+    exit 1
+fi
+
+if git diff --cached -U0 | grep -E '^\+' | grep -iv '^\+\+\+' | grep -iq "@${BLOCKED_DOMAIN}"; then
+    echo "ERROR: Commit blocked! Staged changes contain an @${BLOCKED_DOMAIN} email address."
+    exit 1
+fi
+
+exit 0
