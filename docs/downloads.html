@@ -350,7 +350,7 @@
     <script src="head.js"></script>
     <script>
         // Fetch latest version and live stats via Cloudflare Edge-cached endpoint (with GitHub API fallback)
-        const cachedStatsEndpoint = 'https://safepdf-license-webhook.organicmehmet.workers.dev/github-stats';
+        const cachedStatsEndpoint = 'stats.json';
         let latestVersion = 'v1.2.4';
         let installerDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_iwin64.exe';
         let portableDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_portable_win64.exe';
@@ -480,7 +480,8 @@
             twitterTitle: "Download SafePDF - Open Source Offline PDF Toolkit",
             twitterDescription: "Download SafePDF for your platform. Open source offline PDF toolkit: compress, split, merge, convert, rotate and repair locally on your device.",
             twitterImageAlt: "SafePDF download page showing platform options",
-            baseUrl: "https://safepdf.de/downloads.html"
+            baseUrl: "https://safepdf.de/downloads.html",
+            disableAds: true
         };
         createCommonHead(pageConfig);
     </script>

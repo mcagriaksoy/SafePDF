@@ -14,6 +14,8 @@ const footerLabels = {
         jpgToPdf: "JPG to PDF",
         resources: "Resources",
         downloads: "Downloads",
+        guides: "All Guides",
+        about: "About SafePDF",
         offlineGuide: "Offline PDF Guide",
         secureProcessing: "Secure PDF Processing",
         sustainability: "Sustainability",
@@ -41,6 +43,8 @@ const footerLabels = {
         jpgToPdf: "JPG in PDF",
         resources: "Ressourcen",
         downloads: "Downloads",
+        guides: "Alle Anleitungen",
+        about: "Über SafePDF",
         offlineGuide: "Offline-PDF-Ratgeber",
         secureProcessing: "Sichere PDF-Verarbeitung",
         sustainability: "Nachhaltigkeit",
@@ -68,6 +72,8 @@ const footerLabels = {
         jpgToPdf: "JPG'den PDF'e",
         resources: "Kaynaklar",
         downloads: "İndirmeler",
+        guides: "Tüm Rehberler",
+        about: "Hakkında",
         offlineGuide: "Çevrimdışı PDF Rehberi",
         secureProcessing: "Güvenli PDF İşleme",
         sustainability: "Sürdürülebilirlik",
@@ -118,6 +124,8 @@ function createFooter() {
             <h3>${t.resources}</h3>
             <ul class="footer-links">
                 <li><a href="/downloads.html">${t.downloads}</a></li>
+                <li><a href="/guides.html">${t.guides}</a></li>
+                <li><a href="/about.html">${t.about}</a></li>
                 <li><a href="/offline-pdf-tools.html">${t.offlineGuide}</a></li>
                 <li><a href="/secure-pdf-processing.html">${t.secureProcessing}</a></li>
                 <li><a href="/sustainability.html">${t.sustainability}</a></li>

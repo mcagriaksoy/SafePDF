@@ -56,7 +56,7 @@
 
 > **Read more:** [The Security Concerns of Online PDF Tools](https://medium.com/dev-genius/the-untold-security-concerns-of-online-pdf-editing-tools-6ee1d83facd6)
 
-![SafePDF v1.2.0 Pro & B2B](gumroad_assets/gumroad-cover-1280x720.png)
+![SafePDF v1.2.X Pro & B2B](gumroad_assets/gumroad-cover-1280x720.png)
 
 ## Demo Video
 

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>About SafePDF — Independent Open-Source Offline PDF Toolkit</title>
+    <meta name="description" content="Learn who builds SafePDF, why it is 100% offline and open source under GPL-3.0, and how our privacy-first desktop architecture protects your documents." />
+    <meta name="keywords" content="about SafePDF, mcagriaksoy, open source PDF toolkit, offline PDF software Germany, privacy-first PDF app" />
+    <meta name="author" content="mcagriaksoy">
+    <meta name="robots" content="index,follow">
+    <meta name="language" content="en">
+
+    <meta property="og:title" content="About SafePDF — Open-Source Offline PDF Toolkit">
+    <meta property="og:description" content="Independent, open-source desktop PDF toolkit built in Germany so sensitive files never have to be uploaded to a web server.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://safepdf.de/about.html">
+    <meta property="og:image" content="https://safepdf.de/assets/SafePDF_Ad.avif">
+    <meta property="og:site_name" content="SafePDF">
+
+    <link rel="canonical" href="https://safepdf.de/about.html">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" href="style.css?v=1.2.4-mobile">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "AboutPage",
+      "name": "About SafePDF",
+      "url": "https://safepdf.de/about.html",
+      "mainEntity": {
+        "@type": "SoftwareApplication",
+        "name": "SafePDF",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows, macOS, Linux",
+        "license": "https://www.gnu.org/licenses/gpl-3.0.en.html",
+        "author": { "@type": "Person", "name": "Mehmet Cagri Aksoy", "url": "https://github.com/mcagriaksoy" }
+      }
+    }
+    </script>
+    <script src="head.js"></script>
+    <script>
+        createCommonHead({
+            baseUrl: "https://safepdf.de/",
+            canonicalUrl: "https://safepdf.de/about.html",
+            jsonLd: false,
+            disableAds: true
+        });
+    </script>
+</head>
+
+<body>
+    <script src="nav.js"></script>
+    <script>
+        createNavigation();
+    </script>
+
+    <header class="hero">
+        <div class="container hero-inner">
+            <div class="hero-text">
+                <span class="hero-pill">About SafePDF</span>
+                <h1>Built so you never have to upload a private PDF</h1>
+                <p class="lead">SafePDF is an independent, open-source desktop PDF toolkit created by Mehmet Cagri Aksoy. Every release is compiled transparently on GitHub Actions and runs 100% locally on your computer.</p>
+            </div>
+            <div class="hero-media">
+                <figure class="hero-shot">
+                    <img src="assets/local-only-architecture.svg" width="520" height="148"
+                        alt="SafePDF local-only processing architecture diagram" />
+                </figure>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="article-content">
+            <section class="article-card">
+                <h2>Why SafePDF exists</h2>
+                <p>Most people only need to compress a bank statement, merge two signed contracts, redact an IBAN, or strip hidden metadata from a PDF. Yet the top search results are almost always cloud upload sites that ask you to send confidential documents to remote servers — often behind file-size caps, login walls, or recurring subscriptions.</p>
+                <p>SafePDF was created as a direct, practical alternative: a lightweight native desktop utility for Windows, macOS, and Linux where every operation happens strictly in local CPU and RAM. There is no cloud processing backend, no user account, and no telemetry inside the desktop app.</p>
+            </section>
+
+            <section class="article-card">
+                <h2>Architecture &amp; verifiable transparency</h2>
+                <ul class="article-list">
+                    <li><strong>Open-source codebase (GPL-3.0):</strong> Every line of Python, PDF processing, and UI code is publicly auditable at <a href="https://github.com/mcagriaksoy/SafePDF" target="_blank" rel="noopener">github.com/mcagriaksoy/SafePDF</a>.</li>
+                    <li><strong>Reproducible CI builds:</strong> Official Windows installers and portable binaries are built directly by GitHub Actions with verifiable build-provenance attestations and published SHA-256 checksums.</li>
+                    <li><strong>Offline Ed25519 licensing:</strong> Optional Pro and B2B licenses that help sustain development are verified locally via asymmetric Ed25519 signatures — the app never phones home to a license server.</li>
+                    <li><strong>Air-gapped controls:</strong> Users in strict security environments can enable <em>Strict Offline Mode</em> (disables all update checks) and <em>Zero-Trace on Exit</em> (clears the local log file on close) directly in Preferences.</li>
+                </ul>
+            </section>
+
+            <section class="article-card">
+                <h2>Maintainer &amp; contact</h2>
+                <p>SafePDF is independently maintained from Germany and localized in English, German, and Turkish. Bug reports, feature suggestions, and enterprise licensing inquiries are always welcome:</p>
+                <ul class="article-list">
+                    <li><strong>Email:</strong> <a href="mailto:info@safepdf.de">info@safepdf.de</a></li>
+                    <li><strong>Source &amp; Issue Tracker:</strong> <a href="https://github.com/mcagriaksoy/SafePDF/issues" target="_blank" rel="noopener">GitHub Issues</a></li>
+                    <li><strong>Legal Notice:</strong> <a href="impressum.html">Impressum</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></li>
+                </ul>
+            </section>
+
+            <section class="cta-strip article-cta">
+                <div class="container" style="padding: 0;">
+                    <h2>Try SafePDF locally</h2>
+                    <p class="lead">Free for single-file workflows. No account, no uploads.</p>
+                    <div class="cta-buttons">
+                        <a class="btn primary" href="downloads.html">Download SafePDF</a>
+                        <a class="btn" href="guides.html">Read Technical Guides</a>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="contact"></footer>
+    <script src="footer.js"></script>
+</body>
+
+</html>
