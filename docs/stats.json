@@ -1,12 +1,25 @@
 {
   "ok": true,
-  "updated_at": "2026-12-22T08:00:00Z",
-  "stars": null,
-  "total_downloads": 3300,
+  "updated_at": "2026-12-22T18:50:14Z",
+  "stars": 12,
+  "total_downloads": 3383,
   "latest": {
     "tag_name": "v1.2.4",
     "installer_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_iwin64.exe",
     "portable_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_portable_win64.exe",
-    "assets": []
+    "assets": [
+      {
+        "name": "SafePdf_v1.2.4_iwin64.exe",
+        "size": 43990101,
+        "digest": "sha256:6801704b3046c236117a398c5b3c19ccaf5b14553796104d64682166b5d0f36c",
+        "download_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_iwin64.exe"
+      },
+      {
+        "name": "SafePdf_v1.2.4_portable_win64.exe",
+        "size": 57564956,
+        "digest": "sha256:0fcb1b0a0ac7e57e1f73b181647656da0dc3cb155bda84147a271f431dcb6496",
+        "download_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_portable_win64.exe"
+      }
+    ]
   }
 }
