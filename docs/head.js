@@ -87,17 +87,62 @@ function createCommonHead(pageConfig = {}) {
       ]
     }
     </script>` : ''}
-    <!-- Google Tag Manager -->
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W5DQWW2S"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    </script>
     `;
 
   // Insert into head
   document.head.insertAdjacentHTML('beforeend', headContent);
+
+  // Google Consent Mode v2 defaults (strict GDPR/DSGVO: denied until Cookiebot opt-in)
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  if (!window.__safepdfConsentInitialized) {
+    window.__safepdfConsentInitialized = true;
+    window.gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      functionality_storage: 'granted',
+      security_storage: 'granted',
+      wait_for_update: 500
+    });
+    window.gtag('js', new Date());
+
+    const syncCookiebotConsent = function () {
+      const c = window.Cookiebot && window.Cookiebot.consent;
+      if (!c) return;
+      window.gtag('consent', 'update', {
+        ad_storage: c.marketing ? 'granted' : 'denied',
+        ad_user_data: c.marketing ? 'granted' : 'denied',
+        ad_personalization: c.marketing ? 'granted' : 'denied',
+        analytics_storage: c.statistics ? 'granted' : 'denied'
+      });
+    };
+    window.addEventListener('CookiebotOnAccept', syncCookiebotConsent);
+    window.addEventListener('CookiebotOnDecline', syncCookiebotConsent);
+    window.addEventListener('CookiebotOnLoad', syncCookiebotConsent);
+  }
+
+  // Load Google Tag Manager after Consent Mode v2 default is registered
+  if (!document.getElementById('safepdf-gtm')) {
+    const gtm = document.createElement('script');
+    gtm.id = 'safepdf-gtm';
+    gtm.async = true;
+    gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-W5DQWW2S';
+    document.head.appendChild(gtm);
+  }
+
+  // Optional Google AdSense loader (fill ADSENSE_CLIENT_ID once approved, e.g. 'ca-pub-XXXXXXXXXXXXXXXX')
+  // By default, pages can opt out via pageConfig.disableAds = true (recommended for homepage & downloads).
+  const ADSENSE_CLIENT_ID = 'ca-pub-3456164589806161';
+  if (ADSENSE_CLIENT_ID && !pageConfig.disableAds && !document.getElementById('safepdf-adsense')) {
+    const ads = document.createElement('script');
+    ads.id = 'safepdf-adsense';
+    ads.async = true;
+    ads.crossOrigin = 'anonymous';
+    ads.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(ADSENSE_CLIENT_ID)}`;
+    document.head.appendChild(ads);
+  }
 
   // Load Cookiebot CMP across all pages unless already present
   if (!document.getElementById('Cookiebot')) {

@@ -508,4 +508,39 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://safepdf.de/de/pdf-schwaerzen-offline.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://safepdf.de/redact-pdf-offline.html" />
   </url>
+
+  <url>
+    <loc>https://safepdf.de/guides.html</loc>
+    <lastmod>2026-12-22T00:00:00+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/about.html</loc>
+    <lastmod>2026-12-22T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/pdf-compression-guide.html</loc>
+    <lastmod>2026-12-22T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/aes-256-pdf-encryption-guide.html</loc>
+    <lastmod>2026-12-22T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/sign-pdf-offline-png-guide.html</loc>
+    <lastmod>2026-12-22T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>

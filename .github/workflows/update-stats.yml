@@ -1,0 +1,108 @@
+name: Update Website GitHub Stats
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Fetch live GitHub stats into docs/stats.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.request
+          from datetime import datetime, timezone
+
+          repo = os.environ["REPO"]
+          token = os.environ["GH_TOKEN"]
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {token}",
+              "User-Agent": "SafePDF-Stats-Updater",
+          }
+
+          def gh_get(path):
+              req = urllib.request.Request(f"https://api.github.com/{path}", headers=headers)
+              with urllib.request.urlopen(req, timeout=20) as r:
+                  return json.loads(r.read().decode("utf-8"))
+
+          repo_data = gh_get(f"repos/{repo}")
+          releases = gh_get(f"repos/{repo}/releases?per_page=100")
+
+          total_downloads = 0
+          for rel in releases:
+              for asset in rel.get("assets") or []:
+                  total_downloads += int(asset.get("download_count") or 0)
+
+          latest_rel = next((r for r in releases if not r.get("draft") and not r.get("prerelease")), None)
+          if latest_rel is None and releases:
+              latest_rel = releases[0]
+
+          installer_url = None
+          portable_url = None
+          assets_out = []
+          tag_name = latest_rel.get("tag_name") if latest_rel else None
+
+          if latest_rel:
+              for a in latest_rel.get("assets") or []:
+                  name = a.get("name") or ""
+                  lower = name.lower()
+                  url = a.get("browser_download_url")
+                  if (any(k in lower for k in ("installer", "setup", "iwin64")) and (lower.endswith(".exe") or lower.endswith(".msi"))):
+                      installer_url = url
+                  elif any(k in lower for k in ("portable", ".7z", ".zip")):
+                      portable_url = url
+                  assets_out.append({
+                      "name": name,
+                      "size": a.get("size"),
+                      "digest": a.get("digest"),
+                      "download_url": url,
+                  })
+
+          payload = {
+              "ok": True,
+              "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "stars": repo_data.get("stargazers_count"),
+              "total_downloads": total_downloads,
+              "latest": {
+                  "tag_name": tag_name,
+                  "installer_url": installer_url,
+                  "portable_url": portable_url,
+                  "assets": assets_out,
+              },
+          }
+
+          with open("docs/stats.json", "w", encoding="utf-8") as f:
+              json.dump(payload, f, indent=2)
+              f.write("\n")
+          print(f"Updated docs/stats.json: stars={payload['stars']}, downloads={total_downloads}, latest={tag_name}")
+          PY
+
+      - name: Commit docs/stats.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet docs/stats.json; then
+            git add docs/stats.json
+            git commit -m "chore(web): refresh docs/stats.json from GitHub API"
+            git push origin main
+          else
+            echo "No stats change to commit."
+          fi

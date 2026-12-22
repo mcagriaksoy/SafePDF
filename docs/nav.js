@@ -184,7 +184,7 @@ function createNavigation() {
         { href: `${anchorPrefix}#converters`, text: labels.converters },
         { href: `${anchorPrefix}#buy-pro`, text: labels.pricing },
         { href: `${base}downloads.html`, text: labels.downloads },
-        { href: `${base}offline-pdf-tools.html`, text: labels.guides }
+        { href: `${base}guides.html`, text: labels.guides }
     ];
 
     const navContent = `

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AES-256 PDF Encryption vs. Owner Passwords: What Actually Protects a PDF | SafePDF</title>
+    <meta name="description" content="Understand the difference between PDF open passwords (AES-256 encryption) and weak permissions-only locks, and learn how to password-protect and unlock PDFs offline." />
+    <meta name="keywords" content="aes-256 pdf encryption, password protect pdf offline, pdf user password vs owner password, encrypt pdf locally, unlock pdf offline" />
+    <meta name="author" content="mcagriaksoy">
+    <meta name="robots" content="index,follow">
+    <meta name="language" content="en">
+
+    <meta property="og:title" content="AES-256 PDF Encryption vs. Owner Passwords | SafePDF">
+    <meta property="og:description" content="Why permissions-only PDF locks are trivially bypassed and how true AES-256 user-password encryption works locally.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://safepdf.de/aes-256-pdf-encryption-guide.html">
+    <meta property="og:image" content="https://safepdf.de/assets/v124-privacy-suite.svg">
+    <meta property="og:site_name" content="SafePDF">
+
+    <link rel="canonical" href="https://safepdf.de/aes-256-pdf-encryption-guide.html">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" href="style.css?v=1.2.4-mobile">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "AES-256 PDF Encryption vs. Owner Passwords: What Actually Protects a PDF",
+      "description": "Technical guide explaining PDF encryption algorithms (RC4, AES-128, AES-256), user vs. owner passwords, and offline encryption best practices.",
+      "author": { "@type": "Person", "name": "Mehmet Cagri Aksoy" },
+      "publisher": { "@type": "Organization", "name": "SafePDF", "url": "https://safepdf.de/" },
+      "mainEntityOfPage": "https://safepdf.de/aes-256-pdf-encryption-guide.html",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22"
+    }
+    </script>
+    <script src="head.js"></script>
+    <script>
+        createCommonHead({
+            baseUrl: "https://safepdf.de/",
+            canonicalUrl: "https://safepdf.de/aes-256-pdf-encryption-guide.html",
+            jsonLd: false
+        });
+    </script>
+</head>
+
+<body>
+    <script src="nav.js"></script>
+    <script>
+        createNavigation();
+    </script>
+
+    <header class="hero">
+        <div class="container hero-inner">
+            <div class="hero-text">
+                <span class="hero-pill">Security Architecture</span>
+                <h1>AES-256 PDF encryption vs. permissions locks: what actually protects a file</h1>
+                <p class="lead">Not all "password-protected" PDFs are equal. Learn why legacy RC4 and owner-only permissions flags fail — and how to encrypt sensitive files with AES-256 offline.</p>
+                <div class="badges">
+                    <a class="btn primary" href="downloads.html">Download SafePDF</a>
+                    <a class="btn" href="redact-pdf-offline.html">Redaction &amp; Metadata Guide</a>
+                </div>
+            </div>
+            <div class="hero-media">
+                <figure class="hero-shot">
+                    <img src="assets/v124-privacy-suite.svg" width="640" height="400"
+                        alt="SafePDF Privacy and Security Suite including AES-256 encryption, Metadata Wipe, and Strict Offline Mode" />
+                </figure>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="article-content">
+            <section class="article-card">
+                <h2>User password vs. owner password: the critical distinction</h2>
+                <p>The PDF specification defines two separate password roles, and confusing them is one of the most common document security mistakes:</p>
+                <ul class="article-list">
+                    <li><strong>Owner (permissions) password only:</strong> The file opens without asking for a password, and the PDF merely asks compliant viewers to disable printing or copying. Any non-compliant viewer or simple command-line script can strip those flags in under a second because the decryption key is already embedded in the file.</li>
+                    <li><strong>User (open) password with AES-256:</strong> The actual document content streams and strings are cryptographically encrypted with a 256-bit AES key derived from your password (PDF 2.0 / ISO 32000-2 standard). Without the password, neither a viewer nor a parser can read the text or images.</li>
+                </ul>
+            </section>
+
+            <section class="article-card">
+                <h2>Why you should never enter a password on a web PDF encryptor</h2>
+                <p>Using an online "Protect PDF" website means transmitting both your unencrypted document <em>and</em> the secret password to a third-party web server over the internet. Even if the provider promises automatic deletion after an hour, you have already shared the plaintext and the key with an external party. Local encryption ensures the plaintext and password stay strictly inside your machine's memory.</p>
+            </section>
+
+            <section class="article-card">
+                <h2>Best practices when sharing encrypted PDFs</h2>
+                <ul class="article-list">
+                    <li><strong>Use a strong passphrase:</strong> Prefer 14+ random characters or 4–5 unrelated words instead of a short date or invoice number.</li>
+                    <li><strong>Send the password over a separate channel:</strong> Never put the PDF attachment and its password in the same email. Send the PDF by email and share the password via SMS, Signal, or phone call.</li>
+                    <li><strong>Wipe metadata before encrypting:</strong> Run <strong>Metadata Wipe</strong> first so author names, internal filenames, and comments are removed before the final copy is encrypted.</li>
+                    <li><strong>Need to remove a password you own?</strong> SafePDF includes a free local <strong>Unlock PDF</strong> tool so authorized recipients can save an unlocked archival copy without uploading the file.</li>
+                </ul>
+            </section>
+
+            <section class="cta-strip article-cta">
+                <div class="container" style="padding: 0;">
+                    <h2>Encrypt and unlock PDFs 100% locally</h2>
+                    <p class="lead">AES-256 encryption, Unlock PDF, Metadata Wipe, and Strict Offline Mode in one desktop utility.</p>
+                    <div class="cta-buttons">
+                        <a class="btn primary" href="downloads.html">Download SafePDF</a>
+                        <a class="btn" href="guides.html">Browse All Guides</a>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="contact"></footer>
+    <script src="footer.js"></script>
+</body>
+
+</html>
