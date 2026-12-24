@@ -124,14 +124,29 @@
             renderChecksums(assets, latestVersion);
         }
 
+        function parseVerParts(v) { return String(v || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0); }
+        function isNewerOrEqualVer(aTag, bTag) {
+            const a = parseVerParts(aTag), b = parseVerParts(bTag);
+            for (let i = 0; i < Math.max(a.length, b.length); i++) {
+                const av = a[i] || 0, bv = b[i] || 0;
+                if (av > bv) return true;
+                if (av < bv) return false;
+            }
+            return true;
+        }
         async function fetchLatestRelease() {
             try {
                 const r = await fetch(cachedStatsEndpoint);
                 if (r.ok) {
                     const c = await r.json();
                     if (c && c.ok && c.latest) {
-                        applyReleaseUI(c.latest.tag_name, c.latest.installer_url, c.latest.portable_url, c.total_downloads, c.latest.assets, c.latest);
-                        return;
+                        if (isNewerOrEqualVer(c.latest.tag_name, latestVersion)) {
+                            applyReleaseUI(c.latest.tag_name, c.latest.installer_url, c.latest.portable_url, c.total_downloads, c.latest.assets, c.latest);
+                            return;
+                        } else if (typeof c.total_downloads === 'number' && c.total_downloads > 0) {
+                            const dlEl = document.getElementById('downloads-total-stat');
+                            if (dlEl) dlEl.textContent = fmtDownloads(c.total_downloads);
+                        }
                     }
                 }
             } catch (_) {}
@@ -189,6 +204,9 @@
                     <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe" class="mono-btn-primary windows-installer-link">Windows Installer (.exe)</a>
                     <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe" class="mono-btn-secondary windows-portable-link">Portable (.exe)</a>
                 </div>
+                <p style="margin: 12px 0 0; font-size: 0.84rem; color: #94a3b8; line-height: 1.45;">
+                    SmartScreen-Hinweis: Bei unsignierten Open-Source-Builds auf <strong style="color:#e2e8f0;">Weitere Informationen &rarr; Trotzdem ausführen</strong> klicken (oder <code style="color:#f8fafc;">winget install mcagriaksoy.SafePDF</code> nutzen).
+                </p>
             </div>
 
             <figure class="mono-shot">

@@ -282,3 +282,15 @@ jobs:
           files: |
             release-artifacts/*.exe
           update_release_body: true
+
+  refresh-stats:
+    name: Refresh website release stats
+    needs: [release]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Trigger update-stats workflow on main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run update-stats.yml --repo "${{ github.repository }}" --ref main || true

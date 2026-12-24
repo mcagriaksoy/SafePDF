@@ -443,21 +443,41 @@
             renderChecksums(assets, latestVersion);
         }
 
+        function parseVerParts(v) {
+            return String(v || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+        }
+
+        function isNewerOrEqualVer(candidate, baseline) {
+            const a = parseVerParts(candidate), b = parseVerParts(baseline);
+            const len = Math.max(a.length, b.length);
+            for (let i = 0; i < len; i++) {
+                const av = a[i] || 0, bv = b[i] || 0;
+                if (av > bv) return true;
+                if (av < bv) return false;
+            }
+            return true;
+        }
+
         async function fetchLatestRelease() {
             try {
                 const cachedRes = await fetch(cachedStatsEndpoint);
                 if (cachedRes.ok) {
                     const cached = await cachedRes.json();
                     if (cached && cached.ok && cached.latest) {
-                        applyReleaseUI(
-                            cached.latest.tag_name,
-                            cached.latest.installer_url,
-                            cached.latest.portable_url,
-                            cached.total_downloads,
-                            cached.latest.assets,
-                            cached.latest
-                        );
-                        return;
+                        if (isNewerOrEqualVer(cached.latest.tag_name, latestVersion)) {
+                            applyReleaseUI(
+                                cached.latest.tag_name,
+                                cached.latest.installer_url,
+                                cached.latest.portable_url,
+                                cached.total_downloads,
+                                cached.latest.assets,
+                                cached.latest
+                            );
+                            return;
+                        } else if (typeof cached.total_downloads === 'number' && cached.total_downloads > 0) {
+                            const dlEl = document.getElementById('downloads-total-stat');
+                            if (dlEl) dlEl.textContent = fmtDownloads(cached.total_downloads);
+                        }
                     }
                 }
             } catch (_) {
@@ -574,6 +594,9 @@
                         Portable (.exe)
                     </a>
                 </div>
+                <p style="margin: 12px 0 0; font-size: 0.84rem; color: #94a3b8; line-height: 1.45;">
+                    Windows SmartScreen note: because releases are unsigned open-source builds, click <strong style="color:#e2e8f0;">More info &rarr; Run anyway</strong> (or install via <code style="color:#f8fafc;">winget install mcagriaksoy.SafePDF</code>).
+                </p>
             </div>
 
             <figure class="mono-shot">
