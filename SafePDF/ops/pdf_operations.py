@@ -918,20 +918,29 @@ class PDFOperations:
             from PIL import Image
 
             self.update_progress(10)
-            img = Image.open(image_path).convert("RGBA")
-            img_w, img_h = img.size
-            if img_w <= 0 or img_h <= 0:
-                return False, "Selected image has invalid dimensions."
+            with Image.open(image_path) as raw_img:
+                img = raw_img.convert("RGBA")
+            try:
+                img_w, img_h = img.size
+                if img_w <= 0 or img_h <= 0:
+                    return False, "Selected image has invalid dimensions."
 
-            clamped_opacity = max(0.15, min(1.0, float(opacity)))
-            if clamped_opacity < 0.99:
-                r, g, b, a = img.split()
-                a = a.point(lambda p: int(p * clamped_opacity))
-                img = Image.merge("RGBA", (r, g, b, a))
+                clamped_opacity = max(0.15, min(1.0, float(opacity)))
+                if clamped_opacity < 0.99:
+                    r, g, b, a = img.split()
+                    a = a.point(lambda p: int(p * clamped_opacity))
+                    merged = Image.merge("RGBA", (r, g, b, a))
+                    img.close()
+                    img = merged
 
-            buf = io.BytesIO()
-            img.save(buf, format="PNG")
-            png_bytes = buf.getvalue()
+                with io.BytesIO() as buf:
+                    img.save(buf, format="PNG")
+                    png_bytes = buf.getvalue()
+            finally:
+                try:
+                    img.close()
+                except Exception:
+                    pass
 
             doc = fitz.open(input_path)
             try:

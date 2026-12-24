@@ -373,15 +373,29 @@ class PDFOCRConverter:
                 if self._cancel_requested:
                     return False, self._lang_text("op_word_cancelled", "Operation cancelled")
 
-                page = pdf[page_num]
-                pil_image = page.render(scale=scale).to_pil()
-                self.update_status(
-                    self._lang_text(
-                        "ocr_status_recognizing_page",
-                        "Recognizing text on page {page} of {total}...",
-                    ).format(page=page_index, total=total_pages)
-                )
-                recognized = self._recognize_page(pil_image, ocr_langs, include_layout=include_layout)
+                page = None
+                pil_image = None
+                try:
+                    page = pdf[page_num]
+                    pil_image = page.render(scale=scale).to_pil()
+                    self.update_status(
+                        self._lang_text(
+                            "ocr_status_recognizing_page",
+                            "Recognizing text on page {page} of {total}...",
+                        ).format(page=page_index, total=total_pages)
+                    )
+                    recognized = self._recognize_page(pil_image, ocr_langs, include_layout=include_layout)
+                finally:
+                    if pil_image is not None:
+                        try:
+                            pil_image.close()
+                        except Exception:
+                            pass
+                    if page is not None:
+                        try:
+                            page.close()
+                        except Exception:
+                            pass
                 if include_layout:
                     _text, boxes = recognized
                     chunks.append((page_index, boxes))

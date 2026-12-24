@@ -73,31 +73,50 @@ class PDFToJPEGConverter:
                 )
                 return False, error_msg.format(error=str(e))
 
-            total_pages = len(pdf)
-            self.update_progress(20)
+            try:
+                total_pages = len(pdf)
+                self.update_progress(20)
 
-            # Calculate scale from DPI (72 DPI is default)
-            scale = dpi / 72.0
+                # Calculate scale from DPI (72 DPI is default)
+                scale = dpi / 72.0
 
-            for page_num in range(total_pages):
-                if self._cancel_requested:
+                for page_num in range(total_pages):
+                    if self._cancel_requested:
+                        return False, self.language_manager.get(
+                            "op_cancelled", "Operation cancelled by user"
+                        ) if self.language_manager else "Operation cancelled by user"
+
+                    page = None
+                    pil_image = None
+                    try:
+                        page = pdf[page_num]
+                        pil_image = page.render(scale=scale).to_pil()
+                        if pil_image.mode != "RGB":
+                            converted = pil_image.convert("RGB")
+                            pil_image.close()
+                            pil_image = converted
+
+                        output_filename = f"page_{page_num + 1}.jpg"
+                        output_path = os_path.join(output_dir, output_filename)
+                        pil_image.save(output_path, "JPEG", quality=92)
+                    finally:
+                        if pil_image is not None:
+                            try:
+                                pil_image.close()
+                            except Exception:
+                                pass
+                        if page is not None:
+                            try:
+                                page.close()
+                            except Exception:
+                                pass
+
+                    self.update_progress(20 + (70 * (page_num + 1) // max(1, total_pages)))
+            finally:
+                try:
                     pdf.close()
-                    return False, self.language_manager.get(
-                        "op_cancelled", "Operation cancelled by user"
-                    ) if self.language_manager else "Operation cancelled by user"
-
-                # Render page to PIL Image
-                page = pdf[page_num]
-                pil_image = page.render(scale=scale).to_pil()
-
-                # Save as JPG
-                output_filename = f"page_{page_num + 1}.jpg"
-                output_path = os_path.join(output_dir, output_filename)
-                pil_image.save(output_path, "JPEG", quality=95, optimize=True)
-
-                self.update_progress(20 + (70 * page_num // total_pages))
-
-            pdf.close()
+                except Exception:
+                    pass
             self.update_progress(100)
 
             success_msg = (

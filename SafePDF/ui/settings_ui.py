@@ -100,7 +100,7 @@ class SettingsUI:
             if self.language_manager
             else "Manual disables startup checks. Daily/Weekly run in background only."
         )
-        ttk.Label(parent, text=hint_text, font=(self.font, CommonElements.FONT_SIZE), foreground="#666").pack(
+        ttk.Label(parent, text=hint_text, style="Muted.TLabel").pack(
             anchor="w", pady=(4, 0)
         )
 
@@ -136,7 +136,7 @@ class SettingsUI:
             if self.language_manager
             else "Change the application's appearance. Restart may be required for full effect."
         )
-        ttk.Label(parent, text=theme_hint, font=(self.font, CommonElements.FONT_SIZE), foreground="#666").pack(
+        ttk.Label(parent, text=theme_hint, style="Muted.TLabel").pack(
             anchor="w", pady=(4, 0)
         )
 
@@ -197,8 +197,7 @@ class SettingsUI:
                     "settings_strict_offline_hint",
                     "Prevents automatic and manual GitHub update checks. All PDF processing is always 100% local.",
                 ),
-                font=(self.font, CommonElements.FONT_SIZE - 1),
-                foreground="#666",
+                style="Muted.TLabel",
                 wraplength=420,
                 justify="left",
             ).pack(anchor="w", padx=(22, 0), pady=(0, 6))
@@ -296,8 +295,7 @@ class SettingsUI:
                 "settings_security_status",
                 "Telemetry: Disabled  ·  Cloud Uploads: Never  ·  License: Offline Ed25519",
             ),
-            font=(self.font, CommonElements.FONT_SIZE - 1),
-            foreground="#666",
+            style="Muted.TLabel",
             wraplength=440,
             justify="left",
         ).pack(anchor="w", pady=(0, 4))
@@ -320,7 +318,7 @@ class SettingsUI:
             x = self.root.winfo_x() + (self.root.winfo_width() // 2) - (400 // 2)
             y = self.root.winfo_y() + (self.root.winfo_height() // 2) - (320 // 2)
             dlg.geometry(f"+{x}+{y}")
-            dlg.configure(bg="#ffffff")
+            dlg.configure(bg=CommonElements.BG_MAIN)
 
             content = ttk.Frame(dlg)
             content.pack(fill="both", expand=True, padx=12, pady=12)

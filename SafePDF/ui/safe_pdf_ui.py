@@ -7,6 +7,7 @@ This module contains the SafePDFUI class which manages the user interface.
 
 import os
 import sys
+import time
 import tkinter as tk
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -1394,9 +1395,20 @@ class SafePDFUI:
                     justify="center",
                 )
 
-        if not pdf_path:
+        def _release_hires_preview():
+            old_hires = getattr(self, "_preview_hires_pil", None)
             self._preview_hires_pil = None
+            if old_hires is not None:
+                try:
+                    old_hires.close()
+                except Exception:
+                    pass
+
+        if not pdf_path:
+            _release_hires_preview()
             self._preview_disp_box = None
+            self.pdf_preview_image = None
+            self.settings_preview_image = None
             self._hide_preview_loupe()
             if hasattr(self, "preview_label") and self.preview_label:
                 self.preview_label.config(text=self.lang_manager.get("preview", "Preview:"))
@@ -1417,6 +1429,7 @@ class SafePDFUI:
         if hasattr(self, "preview_zoom_btn") and self.preview_zoom_btn:
             self.preview_zoom_btn.config(state="normal")
 
+        base_img = None
         try:
             pdf_path = str(Path(pdf_path))
             if not Path(pdf_path).exists():
@@ -1425,67 +1438,105 @@ class SafePDFUI:
             Image, ImageTk = _get_pil()
             if not Image or not ImageTk:
                 raise ImportError("Pillow is not available")
+            if not targets:
+                return
+
+            sized_targets = [(canvas, attr, *canvas_size(canvas, dw, dh)) for canvas, attr, dw, dh in targets]
+            has_main_preview = any(canvas is getattr(self, "pdf_preview_canvas", None) for canvas, _, _, _ in sized_targets)
+            max_w = max(w for _, _, w, _ in sized_targets)
+            max_h = max(h for _, _, _, h in sized_targets)
 
             is_image = Path(pdf_path).suffix.lower() in (".jpg", ".jpeg")
             rotate = getattr(self.controller, "selected_operation", None) == "rotate"
 
-            for canvas, attr, dw, dh in targets:
-                w, h = canvas_size(canvas, dw, dh)
-                is_main_preview = canvas is getattr(self, "pdf_preview_canvas", None)
+            if is_image:
+                with Image.open(pdf_path) as raw_img:
+                    base_img = raw_img.copy()
+            else:
+                # Render page ONCE and reuse across both preview canvases
+                import pypdfium2 as pdfium
 
-                if is_image:
-                    img = Image.open(pdf_path)
-                    if is_main_preview:
-                        hires = img.copy()
-                else:
-                    # Use pypdfium2 for rendering (no external dependencies)
-                    import pypdfium2 as pdfium
-
-                    pdf = pdfium.PdfDocument(pdf_path)
+                pdf = pdfium.PdfDocument(pdf_path)
+                page = None
+                try:
                     if len(pdf) < 1:
-                        pdf.close()
                         raise ValueError("Empty PDF")
                     page = pdf[0]
-                    scale = min(w / page.get_width(), h / page.get_height()) * 0.95
-                    if is_main_preview:
-                        hires = page.render(scale=min(4.0, scale * 2.5)).to_pil()
-                        img = hires.copy()
-                    else:
-                        img = page.render(scale=scale).to_pil()
-                    pdf.close()
-
-                # Rotate preview in real-time if active operation is 'rotate'
-                if rotate:
+                    base_scale = min(max_w / max(1.0, page.get_width()), max_h / max(1.0, page.get_height())) * 0.95
+                    render_scale = min(4.0, base_scale * 2.2) if has_main_preview else max(0.2, base_scale)
+                    base_img = page.render(scale=render_scale).to_pil()
+                finally:
+                    if page is not None:
+                        try:
+                            page.close()
+                        except Exception:
+                            pass
                     try:
-                        angle_str = self.rotation_var.get()
-                        if angle_str:
-                            img = img.rotate(-int(angle_str), expand=True)
-                            if is_main_preview:
-                                hires = hires.rotate(-int(angle_str), expand=True)
+                        pdf.close()
                     except Exception:
                         pass
 
-                img.thumbnail((max(1, w - 10), max(1, h - 10)), Image.LANCZOS)
-                if is_main_preview:
-                    self._preview_hires_pil = hires
-                    self._preview_disp_box = (
-                        (w - img.width) // 2,
-                        (h - img.height) // 2,
-                        max(1, img.width),
-                        max(1, img.height),
-                    )
-                preview_img = ImageTk.PhotoImage(img)
+            if rotate:
+                try:
+                    angle_str = self.rotation_var.get()
+                    if angle_str:
+                        rotated = base_img.rotate(-int(angle_str), expand=True)
+                        base_img.close()
+                        base_img = rotated
+                except Exception:
+                    pass
+
+            _release_hires_preview()
+            if has_main_preview:
+                self._preview_hires_pil = base_img
+
+            for canvas, attr, w, h in sized_targets:
+                is_main_preview = canvas is getattr(self, "pdf_preview_canvas", None)
+                thumb_img = base_img.copy()
+                try:
+                    thumb_img.thumbnail((max(1, w - 10), max(1, h - 10)), Image.LANCZOS)
+                    if is_main_preview:
+                        self._preview_disp_box = (
+                            (w - thumb_img.width) // 2,
+                            (h - thumb_img.height) // 2,
+                            max(1, thumb_img.width),
+                            max(1, thumb_img.height),
+                        )
+                    preview_img = ImageTk.PhotoImage(thumb_img)
+                finally:
+                    try:
+                        thumb_img.close()
+                    except Exception:
+                        pass
                 setattr(self, attr, preview_img)
                 canvas.create_image(w // 2, h // 2, image=preview_img)
 
+            if not has_main_preview and base_img is not None:
+                try:
+                    base_img.close()
+                except Exception:
+                    pass
+
         except Exception:
-            self._preview_hires_pil = None
+            if base_img is not None and base_img is not getattr(self, "_preview_hires_pil", None):
+                try:
+                    base_img.close()
+                except Exception:
+                    pass
+            _release_hires_preview()
             self._preview_disp_box = None
             self._hide_preview_loupe()
             draw_placeholder(self.lang_manager.get("preview_unavailable", "Preview\nUnavailable"))
 
     def _hide_preview_loupe(self, event=None):
-        """Hide the floating hover magnifier lens."""
+        """Hide the floating hover magnifier lens and release its last frame."""
+        lbl = getattr(self, "_preview_loupe_label", None)
+        if lbl is not None:
+            try:
+                lbl.config(image="")
+                lbl._loupe_img = None
+            except Exception:
+                pass
         loupe = getattr(self, "_preview_loupe", None)
         if loupe is not None:
             try:
@@ -1506,6 +1557,11 @@ class SafePDFUI:
             self._hide_preview_loupe()
             return
 
+        now = time.monotonic()
+        if now - getattr(self, "_last_loupe_ts", 0.0) < 0.025:
+            return
+        self._last_loupe_ts = now
+
         Image, ImageTk = _get_pil()
         if not Image or not ImageTk:
             return
@@ -1522,10 +1578,17 @@ class SafePDFUI:
         right = min(hires.width, left + lens_size)
         bottom = min(hires.height, top + lens_size)
         crop = hires.crop((left, top, right, bottom))
-        if crop.size != (lens_size, lens_size):
-            crop = crop.resize((lens_size, lens_size), Image.LANCZOS)
-
-        photo = ImageTk.PhotoImage(crop)
+        try:
+            if crop.size != (lens_size, lens_size):
+                resized = crop.resize((lens_size, lens_size), Image.BILINEAR)
+                crop.close()
+                crop = resized
+            photo = ImageTk.PhotoImage(crop)
+        finally:
+            try:
+                crop.close()
+            except Exception:
+                pass
         loupe = getattr(self, "_preview_loupe", None)
         if loupe is None or not loupe.winfo_exists():
             loupe = tk.Toplevel(self.root)
@@ -1560,56 +1623,72 @@ class SafePDFUI:
         if not Image or not ImageTk:
             return
 
+        pal = self._resolve_theme_palette()
+        zoom_bg = pal["bg_main"]
+        zoom_bar_bg = pal["bg_card"]
+        zoom_fg = pal["fg_text"]
+        zoom_muted = pal["muted_text"]
+        zoom_border = pal["border"]
+        btn_bg = pal["secondary_button_bg"]
+        btn_active = pal["secondary_button_active"]
+        btn_fg = pal["button_fg"]
+
         zoom_dlg = tk.Toplevel(self.root)
         zoom_dlg.title(f"Preview — {os.path.basename(pdf_path)}")
         zoom_dlg.transient(self.root)
         zoom_dlg.geometry("760x820")
-        zoom_dlg.configure(bg="#f4f6fb")
+        zoom_dlg.configure(bg=zoom_bg)
         if hasattr(self, "update_manager") and hasattr(self.update_manager, "_apply_window_icon"):
             self.update_manager._apply_window_icon(zoom_dlg)
 
         # Top info & controls bar
-        top_bar = tk.Frame(zoom_dlg, bg="#e5e7eb", padx=12, pady=8)
+        top_bar = tk.Frame(
+            zoom_dlg,
+            bg=zoom_bar_bg,
+            highlightbackground=zoom_border,
+            highlightthickness=1,
+            padx=12,
+            pady=8,
+        )
         top_bar.pack(fill="x")
 
         tk.Label(
             top_bar,
             text=str(pdf_path),
             font=(CommonElements.FONT, 9),
-            bg="#e5e7eb",
-            fg="#1f2937",
+            bg=zoom_bar_bg,
+            fg=zoom_fg,
             anchor="w",
         ).pack(side="left", fill="x", expand=True)
 
-        state = {"page": 0, "total": 1, "zoom": 1.4}
+        state = {"page": 0, "total": 1, "zoom": 1.4, "pdf_doc": None}
         is_image = Path(pdf_path).suffix.lower() in (".jpg", ".jpeg")
 
         if not is_image:
             import pypdfium2 as pdfium
 
-            doc_tmp = pdfium.PdfDocument(str(pdf_path))
-            state["total"] = max(1, len(doc_tmp))
-            doc_tmp.close()
+            state["pdf_doc"] = pdfium.PdfDocument(str(pdf_path))
+            state["total"] = max(1, len(state["pdf_doc"]))
 
-        ctrl_bar = tk.Frame(zoom_dlg, bg="#f4f6fb", padx=12, pady=6)
+        ctrl_bar = tk.Frame(zoom_dlg, bg=zoom_bg, padx=12, pady=8)
         ctrl_bar.pack(fill="x")
 
-        page_lbl = tk.Label(ctrl_bar, text="", font=(CommonElements.FONT, 9, "bold"), bg="#f4f6fb", fg="#111827")
-        zoom_lbl = tk.Label(ctrl_bar, text="", font=(CommonElements.FONT, 9), bg="#f4f6fb", fg="#4b5563")
+        page_lbl = tk.Label(ctrl_bar, text="", font=(CommonElements.FONT, 9, "bold"), bg=zoom_bg, fg=zoom_fg)
+        zoom_lbl = tk.Label(ctrl_bar, text="", font=(CommonElements.FONT, 9), bg=zoom_bg, fg=zoom_muted)
 
         # Scrollable canvas
-        canvas_frame = tk.Frame(zoom_dlg, bg="#f4f6fb")
+        canvas_frame = tk.Frame(zoom_dlg, bg=zoom_bg)
         canvas_frame.pack(fill="both", expand=True, padx=10, pady=(0, 10))
 
         vbar = ttk.Scrollbar(canvas_frame, orient="vertical")
         hbar = ttk.Scrollbar(canvas_frame, orient="horizontal")
         z_canvas = tk.Canvas(
             canvas_frame,
-            bg="#e5e7eb",
+            bg=pal["bg_frame"],
             yscrollcommand=vbar.set,
             xscrollcommand=hbar.set,
             highlightthickness=1,
-            highlightbackground="#cbd5e1",
+            highlightbackground=zoom_border,
         )
         vbar.config(command=z_canvas.yview)
         hbar.config(command=z_canvas.xview)
@@ -1617,26 +1696,60 @@ class SafePDFUI:
         hbar.pack(side="bottom", fill="x")
         z_canvas.pack(side="left", fill="both", expand=True)
 
+        def _cleanup_zoom():
+            pdf_doc = state.get("pdf_doc")
+            state["pdf_doc"] = None
+            if pdf_doc is not None:
+                try:
+                    pdf_doc.close()
+                except Exception:
+                    pass
+            try:
+                z_canvas._zoom_img = None
+            except Exception:
+                pass
+
+        zoom_dlg.protocol("WM_DELETE_WINDOW", lambda: (_cleanup_zoom(), zoom_dlg.destroy()))
+        zoom_dlg.bind("<Destroy>", lambda e: _cleanup_zoom() if e.widget is zoom_dlg else None)
+
         def render_zoom():
             z_canvas.delete("all")
-            if is_image:
-                img = Image.open(str(pdf_path))
-                w, h = img.size
-                img = img.resize((max(1, int(w * state["zoom"])), max(1, int(h * state["zoom"]))), Image.LANCZOS)
-            else:
-                import pypdfium2 as pdfium
+            img = None
+            try:
+                if is_image:
+                    with Image.open(str(pdf_path)) as raw_img:
+                        w, h = raw_img.size
+                        img = raw_img.resize(
+                            (max(1, int(w * state["zoom"])), max(1, int(h * state["zoom"]))), Image.BILINEAR
+                        )
+                else:
+                    pdf_doc = state.get("pdf_doc")
+                    if pdf_doc is None:
+                        return
+                    page = None
+                    try:
+                        page = pdf_doc[state["page"]]
+                        img = page.render(scale=state["zoom"]).to_pil()
+                    finally:
+                        if page is not None:
+                            try:
+                                page.close()
+                            except Exception:
+                                pass
 
-                pdf = pdfium.PdfDocument(str(pdf_path))
-                page = pdf[state["page"]]
-                img = page.render(scale=state["zoom"]).to_pil()
-                pdf.close()
-
-            tk_img = ImageTk.PhotoImage(img)
-            z_canvas._zoom_img = tk_img
-            z_canvas.create_image(12, 12, anchor="nw", image=tk_img)
-            z_canvas.config(scrollregion=(0, 0, img.width + 24, img.height + 24))
-            page_lbl.config(text=f"Page {state['page'] + 1} / {state['total']}")
-            zoom_lbl.config(text=f"{int(state['zoom'] * 100)}%")
+                img_w, img_h = img.width, img.height
+                tk_img = ImageTk.PhotoImage(img)
+                z_canvas._zoom_img = tk_img
+                z_canvas.create_image(12, 12, anchor="nw", image=tk_img)
+                z_canvas.config(scrollregion=(0, 0, img_w + 24, img_h + 24))
+                page_lbl.config(text=f"Page {state['page'] + 1} / {state['total']}")
+                zoom_lbl.config(text=f"{int(state['zoom'] * 100)}%")
+            finally:
+                if img is not None:
+                    try:
+                        img.close()
+                    except Exception:
+                        pass
 
         def prev_page():
             if state["page"] > 0:
@@ -1656,13 +1769,25 @@ class SafePDFUI:
             state["zoom"] = max(0.5, round(state["zoom"] - 0.25, 2))
             render_zoom()
 
-        ttk.Button(ctrl_bar, text="◀", width=3, command=prev_page).pack(side="left")
+        btn_opts = {
+            "font": (CommonElements.FONT, 9, "bold"),
+            "bg": btn_bg,
+            "fg": btn_fg,
+            "activebackground": btn_active,
+            "activeforeground": btn_fg,
+            "bd": 0,
+            "padx": 10,
+            "pady": 4,
+            "cursor": "hand2",
+            "relief": tk.FLAT,
+        }
+        tk.Button(ctrl_bar, text="◀", command=prev_page, **btn_opts).pack(side="left")
         page_lbl.pack(side="left", padx=8)
-        ttk.Button(ctrl_bar, text="▶", width=3, command=next_page).pack(side="left")
+        tk.Button(ctrl_bar, text="▶", command=next_page, **btn_opts).pack(side="left")
 
-        ttk.Button(ctrl_bar, text="🔍+", width=4, command=zoom_in).pack(side="right")
+        tk.Button(ctrl_bar, text="+", command=zoom_in, **btn_opts).pack(side="right")
         zoom_lbl.pack(side="right", padx=8)
-        ttk.Button(ctrl_bar, text="🔍-", width=4, command=zoom_out).pack(side="right")
+        tk.Button(ctrl_bar, text="−", command=zoom_out, **btn_opts).pack(side="right")
 
         render_zoom()
 
@@ -2763,6 +2888,8 @@ class SafePDFUI:
                 except Exception:
                     pass
             elif widget_class == "Button" and not isinstance(widget, ttk.Button):
+                if widget is getattr(self, "pro_status_btn", None):
+                    return
                 try:
                     current_bg = widget.cget("bg")
                     if current_bg not in {"#c40e2f", CommonElements.RED_COLOR}:
@@ -2775,6 +2902,8 @@ class SafePDFUI:
                 except Exception:
                     pass
             elif widget_class == "Label" and not isinstance(widget, ttk.Label):
+                if widget is getattr(self, "pro_badge_label", None):
+                    return
                 try:
                     # Don't update header labels (with RED_COLOR bg)
                     current_bg = widget.cget("bg")
@@ -4551,10 +4680,11 @@ class SafePDFUI:
                         foreground="#888",
                     )
                 if hasattr(self, "drop_label") and self.drop_label:
+                    pal = self._resolve_theme_palette()
                     self.drop_label.config(
                         text=self.lang_manager.get("drop_pdf_file", "📄 Drop PDF File Here\n\nClick to browse"),
-                        bg="#FFFFFF",
-                        fg="#666",
+                        bg=pal["bg_card"],
+                        fg=pal["muted_text"],
                         relief=tk.RIDGE,
                         bd=2,
                     )

@@ -1,9 +1,8 @@
-• Ultra Yüksek Kaliteli Sıkıştırma (300 DPI %95 JPEG kalitesi)
-• Maksimum kalite koruması için kayıpsız sıkıştırma
-• Goruntu tabanli PDF'ler icin OCR tarama ve metin cikarma
-• Öncelikli müşteri desteği ve daha hızlı yanıt süreleri
-• Yeni özellikler ve iyileştirmelerle düzenli güncellemeler
-• İmzalı doğrulama ile otomatik güncelleme kontrolü
-• Güvenlik için GPG imzalı aktivasyon anahtarları
-• Birden fazla dosya için toplu işlem
-• Gelişmiş seçeneklerle üstün kullanıcı deneyimi
+Ultra Yüksek Kaliteli & Kayıpsız Sıkıştırma (300 DPI)
+Çoklu Dosya Toplu İşlem Kuyruğu (aynı anda 2+ PDF)
+Yerel OCR Tarama (Aranabilir PDF, PDF/A-2b, DOCX ve TXT)
+Hassas belgeler için AES-256 Parola Şifreleme
+Kalıcı Karartma (gizli metin ve alanları kalıcı silme)
+Saydamlık ve açı ayarlı özel Metin Filigranı
+Gelen PDF'ler için Klasör İzleme (Watch Folder) otomasyonu
+%100 Çevrimdışı Ed25519 Lisans Doğrulama (sıfır telemetri)
