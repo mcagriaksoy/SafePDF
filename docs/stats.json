@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "updated_at": "2026-12-23T18:44:20Z",
+  "updated_at": "2026-12-24T05:06:07Z",
   "stars": 12,
-  "total_downloads": 3429,
+  "total_downloads": 3454,
   "latest": {
     "tag_name": "v1.2.4",
     "installer_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_iwin64.exe",
