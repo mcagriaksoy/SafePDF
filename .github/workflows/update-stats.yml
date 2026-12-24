@@ -101,10 +101,23 @@ jobs:
               },
           }
 
-          with open("docs/stats.json", "w", encoding="utf-8") as f:
-              json.dump(payload, f, indent=2)
-              f.write("\n")
-          print(f"Updated docs/stats.json: stars={payload['stars']}, downloads={total_downloads}, latest={tag_name}")
+          existing = None
+          if os.path.exists("docs/stats.json"):
+              try:
+                  with open("docs/stats.json", "r", encoding="utf-8") as f:
+                      existing = json.load(f)
+              except Exception:
+                  existing = None
+
+          if isinstance(existing, dict) and all(
+              existing.get(k) == payload.get(k) for k in ("ok", "stars", "total_downloads", "latest")
+          ):
+              print("Stats unchanged (skipping write to avoid empty commit).")
+          else:
+              with open("docs/stats.json", "w", encoding="utf-8") as f:
+                  json.dump(payload, f, indent=2)
+                  f.write("\n")
+              print(f"Updated docs/stats.json: stars={payload['stars']}, downloads={total_downloads}, latest={tag_name}")
           PY
 
       - name: Commit docs/stats.json if changed
