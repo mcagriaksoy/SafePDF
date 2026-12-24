@@ -59,12 +59,11 @@ function createCommonHead(pageConfig = {}) {
       "publisher": {
         "@type": "Person",
         "name": "mcagriaksoy",
-        "email": "info@safepdf.de",
         "url": "https://github.com/mcagriaksoy"
       },
       "contactPoint": {
         "@type": "ContactPoint",
-        "email": "info@safepdf.de",
+        "url": "https://safepdf.de/contact.html",
         "contactType": "customer support"
       },
       "operatingSystem": "Windows, macOS, Linux",

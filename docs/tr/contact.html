@@ -33,9 +33,15 @@
         <section style="max-width:800px; margin:0 auto;">
             <div style="background:var(--card); padding:32px; border-radius:16px; border:1px solid var(--card-border, #e2e8f0); margin-bottom:32px;">
                 <h2 style="margin-top:0; color:var(--text, #0f1724);">Mesaj Gönderin</h2>
-                <p style="color:var(--muted); margin-bottom:24px;">Formu doldurun veya doğrudan <a href="mailto:info@safepdf.de">info@safepdf.de</a> adresine yazın (1–2 iş günü içinde dönüş yapılır).</p>
+                <p style="color:var(--muted); margin-bottom:24px;">Formu doldurun, 1–2 iş günü içinde dönüş yapalım (Doğrudan e-posta için <a href="../impressum.html">Impressum</a> sayfasına bakabilirsiniz).</p>
 
-                <form action="https://formspree.io/f/xnnrkpvk" method="POST" style="display:flex; flex-direction:column; gap:16px;">
+                <form id="safepdf-contact-form" action="https://formspree.io/f/xnnrkpvk" method="POST"
+                    data-redirect-url="contact-thanks.html"
+                    data-sending-text="Gönderiliyor..."
+                    data-turnstile-missing="Lütfen göndermeden önce güvenlik doğrulamasını tamamlayın."
+                    data-error-text="Mesaj gönderilemedi. Lütfen tekrar deneyin."
+                    style="display:flex; flex-direction:column; gap:16px;">
+                    <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
                     <div>
                         <label for="name" style="display:block; margin-bottom:8px; font-weight:500;">Ad Soyad</label>
                         <input type="text" id="name" name="name" required style="width:100%; padding:12px; border:1px solid rgba(15,23,36,0.14); border-radius:8px; font-size:1rem; background:#fff;">
@@ -58,6 +64,8 @@
                         <label for="message" style="display:block; margin-bottom:8px; font-weight:500;">Mesajınız</label>
                         <textarea id="message" name="message" required style="width:100%; padding:12px; border:1px solid rgba(15,23,36,0.14); border-radius:8px; font-size:1rem; min-height:150px; background:#fff;"></textarea>
                     </div>
+                    <div id="contact-turnstile" data-sitekey="0x4AAAAAAG_3HVtpcf-CThM0" data-action="contact"></div>
+                    <p id="contact-form-status" class="small" hidden role="status" aria-live="polite" style="margin:0;"></p>
                     <button type="submit" class="btn primary" style="padding:14px 28px; font-size:1.05rem;">Gönder</button>
                     <p class="small muted" style="margin:4px 0 0;">Mesajınız yanıtlanmak üzere Formspree aracılığıyla işlenir. Detaylar için <a href="../privacy.html">Gizlilik Politikası</a> sayfasına bakın.</p>
                 </form>
@@ -66,5 +74,7 @@
     </main>
 
     <script src="../footer.js"></script>
+    <script src="../contact-form.js"></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onSafePdfTurnstileLoad&render=explicit" async defer></script>
 </body>
 </html>

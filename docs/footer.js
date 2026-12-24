@@ -140,7 +140,6 @@ function createFooter() {
 
         <div class="footer-col">
             <h3>${t.contact}</h3>
-            <p class="small"><a href="mailto:info@safepdf.de">info@safepdf.de</a></p>
             <p class="small"><a href="/${langPrefix}contact.html">${t.contactForm}</a></p>
             <p class="small"><a href="/cookie-policy.html" id="cookie-settings-footer">${t.cookieSettings}</a></p>
             <div class="footer-social-buttons">
@@ -150,7 +149,7 @@ function createFooter() {
                 <a href="https://linkedin.com/in/mcagriaksoy" class="footer-social-btn" title="LinkedIn" aria-label="LinkedIn">
                     <i class="fab fa-linkedin-in"></i>
                 </a>
-                <a href="mailto:info@safepdf.de" class="footer-social-btn" title="Email" aria-label="Email">
+                <a href="/${langPrefix}contact.html" class="footer-social-btn" title="${t.contactForm}" aria-label="${t.contactForm}">
                     <i class="fas fa-envelope"></i>
                 </a>
             </div>
