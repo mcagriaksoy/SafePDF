@@ -100,6 +100,22 @@ class SafePDFController:
         if self.status_callback and message:
             self.status_callback(message)
 
+    IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp", ".bmp")
+
+    @classmethod
+    def is_operation_compatible(cls, operation: str, files) -> bool:
+        """Return True if `operation` supports all currently selected input `files`."""
+        if not operation:
+            return False
+        if not files:
+            return True
+        lowers = [str(f).lower() for f in files]
+        if all(p.endswith(cls.IMAGE_EXTENSIONS) for p in lowers):
+            return operation == "jpg_to_pdf"
+        if all(p.endswith(".pdf") for p in lowers):
+            return operation != "jpg_to_pdf"
+        return False
+
     def select_file(self, file_path):
         """Select and validate file(s) for the active operation"""
         if isinstance(file_path, list):
@@ -110,19 +126,31 @@ class SafePDFController:
         self.selected_file = self.selected_files[0] if self.selected_files else None
 
         # Validate all files
+        has_pdf = False
+        has_image = False
         for f in self.selected_files:
             if not os_path.exists(f):
                 return False, f"File does not exist: {f}"
             lower = f.lower()
+            is_img = lower.endswith(self.IMAGE_EXTENSIONS)
+            is_pdf = lower.endswith(".pdf")
+            if is_img:
+                has_image = True
+            if is_pdf:
+                has_pdf = True
+
             if self.selected_operation == "jpg_to_pdf":
-                if not lower.endswith((".jpg", ".jpeg")):
-                    return False, f"Please select JPG files only. Invalid: {os_path.basename(f)}"
+                if not is_img:
+                    return False, f"Please select image files (JPG/PNG) only. Invalid: {os_path.basename(f)}"
             elif self.selected_operation is not None:
-                if not lower.endswith(".pdf"):
+                if not is_pdf:
                     return False, f"Please select PDF files only. Invalid: {os_path.basename(f)}"
             else:
-                if not lower.endswith((".pdf", ".jpg", ".jpeg")):
-                    return False, f"Please select PDF or JPG files only. Invalid: {os_path.basename(f)}"
+                if not (is_pdf or is_img):
+                    return False, f"Please select PDF or image files (JPG/PNG) only. Invalid: {os_path.basename(f)}"
+
+        if has_pdf and has_image:
+            return False, "Please select either PDF files or image files, not both at once."
 
         filenames = [os_path.basename(f) for f in self.selected_files]
         return True, f"Selected: {', '.join(filenames)}"
@@ -180,6 +208,8 @@ class SafePDFController:
                 return False, "Please select an operation first!"
             if not self.selected_file:
                 return False, "Please select a file first!"
+            if not self.is_operation_compatible(self.selected_operation, self.selected_files):
+                return False, "The selected operation does not support this file type."
             if self.selected_operation == "merge" and len(self.selected_files) < 2:
                 return False, "Merge requires at least two files. Please select more files."
             if self.is_batch_restricted():

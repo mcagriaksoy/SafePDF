@@ -1284,7 +1284,7 @@ class SafePDFUI:
 
         self.drop_label = tk.Label(
             self.drop_canvas,
-            text=self.lang_manager.get("drop_pdf_file", "📄 Drop PDF File Here\n\nClick to browse") or "",
+            text=self.lang_manager.get("drop_pdf_file", "📄 Drop PDF or Image (JPG/PNG) Here\n\nClick to browse") or "",
             relief=tk.FLAT,
             bd=0,
             bg=CommonElements.TEXT_BG,
@@ -1446,7 +1446,9 @@ class SafePDFUI:
             max_w = max(w for _, _, w, _ in sized_targets)
             max_h = max(h for _, _, _, h in sized_targets)
 
-            is_image = Path(pdf_path).suffix.lower() in (".jpg", ".jpeg")
+            is_image = Path(pdf_path).suffix.lower() in getattr(
+                self.controller, "IMAGE_EXTENSIONS", (".jpg", ".jpeg", ".png", ".webp", ".bmp")
+            )
             rotate = getattr(self.controller, "selected_operation", None) == "rotate"
 
             if is_image:
@@ -1662,7 +1664,9 @@ class SafePDFUI:
         ).pack(side="left", fill="x", expand=True)
 
         state = {"page": 0, "total": 1, "zoom": 1.4, "pdf_doc": None}
-        is_image = Path(pdf_path).suffix.lower() in (".jpg", ".jpeg")
+        is_image = Path(pdf_path).suffix.lower() in getattr(
+            self.controller, "IMAGE_EXTENSIONS", (".jpg", ".jpeg", ".png", ".webp", ".bmp")
+        )
 
         if not is_image:
             import pypdfium2 as pdfium
@@ -1798,9 +1802,10 @@ class SafePDFUI:
 
         existing_files = list(getattr(self.controller, "selected_files", []) or [])
         op = self.controller.selected_operation
+        img_exts = getattr(self.controller, "IMAGE_EXTENSIONS", (".jpg", ".jpeg", ".png", ".webp", ".bmp"))
         if existing_files:
             if op == "jpg_to_pdf":
-                compatible = [f for f in existing_files if f.lower().endswith((".jpg", ".jpeg")) and os.path.exists(f)]
+                compatible = [f for f in existing_files if f.lower().endswith(img_exts) and os.path.exists(f)]
             else:
                 compatible = [f for f in existing_files if f.lower().endswith(".pdf") and os.path.exists(f)]
 
@@ -1808,6 +1813,7 @@ class SafePDFUI:
                 self.controller.selected_files = compatible
                 self.controller.selected_file = compatible[0]
                 self.update_file_display()
+                self._sync_operation_availability()
                 if self.notebook is not None:
                     can_settings = len(compatible) >= 2 if op == "merge" else True
                     self.notebook.tab(3, state="normal" if can_settings else "disabled")
@@ -1816,16 +1822,17 @@ class SafePDFUI:
             else:
                 self.controller.selected_files = []
                 self.controller.selected_file = None
+                self._sync_operation_availability()
 
         if op == "merge":
             self.drop_label.config(text=self.lang_manager.get("drop_pdf_files", "📄 Drop PDF Files Here!"))
         elif op == "jpg_to_pdf":
             self.drop_label.config(
-                text=self.lang_manager.get("drop_jpg_file", "🖼️ Drop JPG File Here\n\nClick to browse")
+                text=self.lang_manager.get("drop_jpg_file", "🖼️ Drop Image (JPG / PNG) Here\n\nClick to browse")
             )
         else:
             self.drop_label.config(
-                text=self.lang_manager.get("drop_pdf_file", "📄 Drop PDF File Here\n\nClick to browse")
+                text=self.lang_manager.get("drop_pdf_file", "📄 Drop PDF or Image (JPG/PNG) Here\n\nClick to browse")
             )
         self.update_navigation_buttons()
 
@@ -1846,8 +1853,8 @@ class SafePDFUI:
                 logger.debug("Error setting up drag and drop", exc_info=True)
                 pass
 
-    def _load_operation_image(self, img_path: str):
-        """Load operation images with lazy PIL loading"""
+    def _load_operation_image(self, img_path: str, grayscale: bool = False, bg_hex: str = None):
+        """Load operation images with lazy PIL loading and optional soft-blurred grayscale variant."""
         if not self._pil_loaded:
             Image, ImageTk = _get_pil()
             if not Image or not ImageTk:
@@ -1859,12 +1866,27 @@ class SafePDFUI:
         abs_img_path = resource_path(img_path)
         try:
             if abs_img_path.exists():
-                # Optimize image loading
-                img = Image.open(str(abs_img_path))
-                # Compact icon size so all operation rows fit comfortably on screen
+                with Image.open(str(abs_img_path)) as raw:
+                    img = raw.convert("RGBA")
                 max_size = 34
                 img.thumbnail((max_size, max_size), Image.LANCZOS)
-                return ImageTk.PhotoImage(img)
+                if grayscale:
+                    from PIL import ImageFilter, ImageOps
+
+                    r, g, b, a = img.split()
+                    gray = ImageOps.grayscale(Image.merge("RGB", (r, g, b)))
+                    dim_a = a.point(lambda p: int(p * 0.35))
+                    soft = Image.merge("RGBA", (gray, gray, gray, dim_a)).filter(ImageFilter.GaussianBlur(radius=0.8))
+                    if bg_hex and bg_hex.startswith("#") and len(bg_hex) == 7:
+                        bg_rgb = tuple(int(bg_hex[k : k + 2], 16) for k in (1, 3, 5))
+                        backdrop = Image.new("RGBA", soft.size, bg_rgb + (255,))
+                        soft = Image.alpha_composite(backdrop, soft)
+                        backdrop.close()
+                    img.close()
+                    img = soft
+                photo = ImageTk.PhotoImage(img)
+                img.close()
+                return photo
         except Exception:
             logger.debug(f"Error loading operation image: {img_path}", exc_info=True)
             pass
@@ -1925,6 +1947,7 @@ class SafePDFUI:
 
         operations = [
             (
+                "compress",
                 self.lang_manager.get("op_compress", "PDF Compress"),
                 self.lang_manager.get("op_compress_desc", "Reduce file size"),
                 self.select_compress,
@@ -1932,6 +1955,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "split",
                 self.lang_manager.get("op_split", "PDF Split"),
                 self.lang_manager.get("op_split_desc", "Separate pages"),
                 self.select_split,
@@ -1939,6 +1963,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "merge",
                 self.lang_manager.get("op_merge", "PDF Merge"),
                 self.lang_manager.get("op_merge_desc", "Combine files"),
                 self.select_merge,
@@ -1946,13 +1971,15 @@ class SafePDFUI:
                 True,
             ),
             (
-                self.lang_manager.get("op_jpg_to_pdf", "JPG to PDF"),
-                self.lang_manager.get("op_jpg_to_pdf_desc", "Convert image to PDF"),
+                "jpg_to_pdf",
+                self.lang_manager.get("op_jpg_to_pdf", "Image to PDF"),
+                self.lang_manager.get("op_jpg_to_pdf_desc", "Convert JPG/PNG to PDF"),
                 self.select_jpg_to_pdf,
                 "assets/jpg2pdf.png",
                 True,
             ),
             (
+                "to_jpg",
                 self.lang_manager.get("op_to_jpg", "PDF to JPG"),
                 self.lang_manager.get("op_to_jpg_desc", "Convert to images"),
                 self.select_to_jpg,
@@ -1960,6 +1987,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "rotate",
                 self.lang_manager.get("op_rotate", "PDF Rotate"),
                 self.lang_manager.get("op_rotate_desc", "Rotate pages"),
                 self.select_rotate,
@@ -1967,6 +1995,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "repair",
                 self.lang_manager.get("op_repair", "PDF Repair"),
                 self.lang_manager.get("op_repair_desc", "Fix corrupted files"),
                 self.select_repair,
@@ -1974,6 +2003,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "to_word",
                 self.lang_manager.get("op_to_word", "Convert to DOCX"),
                 self.lang_manager.get("op_to_word_desc", "Editable document"),
                 self.select_to_word,
@@ -1981,6 +2011,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "to_txt",
                 self.lang_manager.get("op_to_txt", "Extract Text"),
                 self.lang_manager.get("op_to_txt_desc", "For selectable text"),
                 self.select_to_txt,
@@ -1988,6 +2019,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "extract_info",
                 self.lang_manager.get("op_extract", "Extract Info"),
                 self.lang_manager.get("op_extract_desc", "Hidden PDF data"),
                 self.select_extract_info,
@@ -1995,6 +2027,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "sanitize",
                 self.lang_manager.get("op_sanitize", "Metadata Wipe"),
                 self.lang_manager.get("op_sanitize_desc", "Strip hidden metadata"),
                 self.select_sanitize,
@@ -2002,6 +2035,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "decrypt",
                 self.lang_manager.get("op_decrypt", "Unlock PDF"),
                 self.lang_manager.get("op_decrypt_desc", "Remove PDF password"),
                 self.select_decrypt,
@@ -2009,6 +2043,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "organize",
                 self.lang_manager.get("op_organize", "Organize Pages"),
                 self.lang_manager.get("op_organize_desc", "Reorder, rotate, delete"),
                 self.select_organize,
@@ -2016,6 +2051,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "sign",
                 self.lang_manager.get("op_sign", "PNG Signature"),
                 self.lang_manager.get("op_sign_desc", "Stamp signature image"),
                 self.select_sign,
@@ -2023,6 +2059,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "page_numbers",
                 self.lang_manager.get("op_page_numbers", "Page Numbers"),
                 self.lang_manager.get("op_page_numbers_desc", "Add page numbers"),
                 self.select_page_numbers,
@@ -2030,6 +2067,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "flatten",
                 self.lang_manager.get("op_flatten", "Flatten PDF"),
                 self.lang_manager.get("op_flatten_desc", "Lock forms & notes"),
                 self.select_flatten,
@@ -2037,6 +2075,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "crop",
                 self.lang_manager.get("op_crop", "Crop Margins"),
                 self.lang_manager.get("op_crop_desc", "Trim whitespace"),
                 self.select_crop,
@@ -2044,6 +2083,7 @@ class SafePDFUI:
                 True,
             ),
             (
+                "pdfa",
                 self.lang_manager.get("op_pdfa", "PDF/A Archive"),
                 self.lang_manager.get("op_pdfa_desc", "Archival PDF/A-2b"),
                 self.select_pdfa,
@@ -2057,6 +2097,7 @@ class SafePDFUI:
         )
         pro_operations = [
             (
+                "to_ocr",
                 self.lang_manager.get("op_to_ocr", "OCR Scan"),
                 self.lang_manager.get("op_to_ocr_desc", "Unlimited OCR scan"),
                 self.select_to_ocr,
@@ -2064,6 +2105,7 @@ class SafePDFUI:
                 pro_enabled,
             ),
             (
+                "encrypt",
                 self.lang_manager.get("op_encrypt", "AES-256 Encrypt"),
                 self.lang_manager.get("op_encrypt_desc", "Password protect PDF"),
                 self.select_encrypt,
@@ -2071,6 +2113,7 @@ class SafePDFUI:
                 pro_enabled,
             ),
             (
+                "watermark",
                 self.lang_manager.get("op_watermark", "Watermark"),
                 self.lang_manager.get("op_watermark_desc", "Stamp text on pages"),
                 self.select_watermark,
@@ -2078,6 +2121,7 @@ class SafePDFUI:
                 pro_enabled,
             ),
             (
+                "watch_folder",
                 self.lang_manager.get("op_watch_folder", "Watch Folder"),
                 self.lang_manager.get("op_watch_folder_desc", "Auto-process folders"),
                 self.select_watch_folder,
@@ -2085,6 +2129,7 @@ class SafePDFUI:
                 bool(self.controller.is_pro_activated),
             ),
             (
+                "redact",
                 self.lang_manager.get("op_redact", "Redact PDF"),
                 self.lang_manager.get("op_redact_desc", "Erase sensitive text"),
                 self.select_redact,
@@ -2095,17 +2140,22 @@ class SafePDFUI:
 
         self.operation_buttons = []
         self.operation_cards = []
+        self.operation_card_meta = []
         self.operation_images = []
         columns = 6
 
         for col in range(columns):
             group_frame.grid_columnconfigure(col, weight=1, uniform="ops")
 
-        def _place_op_card(idx, row_idx, col_idx, text, description, command, img_path, is_enabled):
+        def _place_op_card(idx, row_idx, col_idx, op_id, text, description, command, img_path, pro_unlocked):
             group_frame.grid_rowconfigure(row_idx, weight=1, uniform="ops_row", minsize=82)
 
             tk_img = self._load_operation_image(img_path)
-            self.operation_images.append(tk_img)
+            tk_img_gray = self._load_operation_image(img_path, grayscale=True, bg_hex=pal["highlight"])
+            self.operation_images.extend([tk_img, tk_img_gray])
+
+            file_ok = self.controller.is_operation_compatible(op_id, getattr(self.controller, "selected_files", None))
+            is_active_click = file_ok and pro_unlocked
 
             card = tk.Frame(
                 group_frame,
@@ -2113,7 +2163,7 @@ class SafePDFUI:
                 bd=0,
                 highlightbackground=pal["border"],
                 highlightthickness=1,
-                cursor="hand2" if is_enabled else "arrow",
+                cursor="hand2" if file_ok else "arrow",
             )
             card.grid(row=row_idx, column=col_idx, padx=4, pady=4, sticky="nsew")
 
@@ -2121,9 +2171,16 @@ class SafePDFUI:
             inner.pack(expand=True, fill="both", padx=6, pady=4)
 
             widgets = [card, inner]
+            img_label = None
 
             if tk_img:
-                img_label = tk.Label(inner, image=tk_img, bg=pal["bg_card"], bd=0)
+                img_label = tk.Label(
+                    inner,
+                    image=tk_img if file_ok else (tk_img_gray or tk_img),
+                    bg=pal["bg_card"],
+                    bd=0,
+                )
+                img_label.is_icon = True
                 img_label.pack(pady=(0, 3))
                 widgets.append(img_label)
 
@@ -2152,7 +2209,8 @@ class SafePDFUI:
             desc_label.pack(pady=(1, 0))
             widgets.append(desc_label)
 
-            if not is_enabled:
+            badge = None
+            if not pro_unlocked:
                 badge = tk.Label(
                     card,
                     text=self.lang_manager.get("pro_badge_pro", "PRO"),
@@ -2167,14 +2225,34 @@ class SafePDFUI:
                 badge.place(relx=1.0, y=5, x=-5, anchor="ne")
                 widgets.append(badge)
 
-            self._bind_operation_card_events(card, widgets, command, idx, is_enabled)
+            meta = {
+                "index": idx,
+                "op_id": op_id,
+                "card": card,
+                "widgets": widgets,
+                "img_label": img_label,
+                "tk_img_color": tk_img,
+                "tk_img_gray": tk_img_gray,
+                "badge": badge,
+                "pro_unlocked": pro_unlocked,
+                "file_compatible": file_ok,
+                "command": command,
+            }
+            self._bind_operation_card_events(meta)
             self.operation_cards.append((card, widgets))
+            self.operation_card_meta.append(meta)
             self.operation_buttons.append(card)
-            self._set_operation_card_state(card, widgets, is_selected=False, is_disabled=not is_enabled)
+            self._set_operation_card_state(
+                card,
+                widgets,
+                is_selected=(self.selected_operation_index == idx and file_ok and is_active_click),
+                is_disabled=not pro_unlocked,
+                is_incompatible=not file_ok,
+            )
 
         # Free operations (rows 0..2)
-        for i, (text, description, command, img_path, is_enabled) in enumerate(operations):
-            _place_op_card(i, i // columns, i % columns, text, description, command, img_path, is_enabled)
+        for i, (op_id, text, description, command, img_path, pro_unlocked) in enumerate(operations):
+            _place_op_card(i, i // columns, i % columns, op_id, text, description, command, img_path, pro_unlocked)
 
         # Dedicated PRO / B2B section divider + bottom row
         free_rows = (len(operations) + columns - 1) // columns
@@ -2191,30 +2269,37 @@ class SafePDFUI:
         ttk.Separator(pro_divider, orient="horizontal").pack(side="left", fill="x", expand=True)
 
         pro_start_idx = len(operations)
-        for j, (text, description, command, img_path, is_enabled) in enumerate(pro_operations):
+        for j, (op_id, text, description, command, img_path, pro_unlocked) in enumerate(pro_operations):
             _place_op_card(
                 pro_start_idx + j,
                 divider_row + 1 + (j // columns),
                 j % columns,
+                op_id,
                 text,
                 description,
                 command,
                 img_path,
-                is_enabled,
+                pro_unlocked,
             )
 
-    def _bind_operation_card_events(self, card_frame, widgets, command, index, is_enabled=True):
-        """Attach click/hover behavior to operation cards and child widgets."""
+    def _bind_operation_card_events(self, meta):
+        """Attach click/hover behavior respecting both file-type compatibility and Pro status."""
+        card_frame = meta["card"]
+        widgets = meta["widgets"]
+        index = meta["index"]
+        command = meta["command"]
 
         def on_click(_event=None):
-            if not is_enabled:
+            if not meta.get("file_compatible", True):
+                return
+            if not meta.get("pro_unlocked", True):
                 self.update_manager.show_pro_dialog(self, retry_command=command)
                 return
             command()
             self.highlight_selected_operation(index)
 
         def on_enter(_event=None):
-            if not is_enabled:
+            if not meta.get("file_compatible", True) or not meta.get("pro_unlocked", True):
                 return
             selected = index == getattr(self, "selected_operation_index", None)
             if selected:
@@ -2223,8 +2308,17 @@ class SafePDFUI:
                 self._set_operation_card_state(card_frame, widgets, is_selected=False, is_hover=True)
 
         def on_leave(_event=None):
-            if not is_enabled:
-                self._set_operation_card_state(card_frame, widgets, is_selected=False, is_hover=False, is_disabled=True)
+            file_ok = meta.get("file_compatible", True)
+            pro_ok = meta.get("pro_unlocked", True)
+            if not file_ok or not pro_ok:
+                self._set_operation_card_state(
+                    card_frame,
+                    widgets,
+                    is_selected=False,
+                    is_hover=False,
+                    is_disabled=not pro_ok,
+                    is_incompatible=not file_ok,
+                )
                 return
             selected = index == getattr(self, "selected_operation_index", None)
             self._set_operation_card_state(card_frame, widgets, is_selected=selected)
@@ -2234,49 +2328,106 @@ class SafePDFUI:
             target.bind("<Enter>", on_enter)
             target.bind("<Leave>", on_leave)
 
-    def _set_operation_card_state(self, card_frame, widgets, is_selected=False, is_hover=False, is_disabled=False):
-        """Update operation card visuals for default/hover/selected states."""
+    def _set_operation_card_state(
+        self, card_frame, widgets, is_selected=False, is_hover=False, is_disabled=False, is_incompatible=False
+    ):
+        """Update operation card visuals for default/hover/selected/disabled/incompatible states."""
         pal = self._resolve_theme_palette()
-        if is_disabled:
+        is_dark = pal.get("theme") == "dark"
+        badge_bg = pal["accent"]
+        if is_incompatible:
+            card_bg = "#161920" if is_dark else pal["highlight"]
+            border = pal["border"]
+            border_width = 1
+            text_color = "#4b5563" if is_dark else "#9ca3af"
+            desc_color = "#374151" if is_dark else "#b0b7c3"
+            badge_bg = "#374151" if is_dark else "#cbd5e1"
+        elif is_disabled:
             card_bg = pal["highlight"]
             border = pal["border"]
             border_width = 1
             text_color = pal["fg_text"]
+            desc_color = pal["muted_text"]
         elif is_selected:
             card_bg = pal["notebook_active"]
             border = pal["accent"]
             border_width = 2
             text_color = pal["fg_text"]
+            desc_color = pal["muted_text"]
         elif is_hover:
             card_bg = pal["highlight"]
             border = pal["accent"]
             border_width = 1
             text_color = pal["fg_text"]
+            desc_color = pal["muted_text"]
         else:
             card_bg = pal["bg_card"]
             border = pal["border"]
             border_width = 1
             text_color = pal["fg_text"]
+            desc_color = pal["muted_text"]
 
         try:
-            card_frame.config(bg=card_bg, highlightbackground=border, highlightthickness=border_width)
+            card_frame.config(
+                bg=card_bg,
+                highlightbackground=border,
+                highlightthickness=border_width,
+                cursor="arrow" if is_incompatible else "hand2",
+            )
         except Exception:
             pass
 
         for widget in widgets:
             if getattr(widget, "is_badge", False):
+                try:
+                    widget.config(bg=badge_bg)
+                except Exception:
+                    pass
                 continue
             try:
                 widget.config(bg=card_bg)
             except Exception:
                 pass
+            if getattr(widget, "is_icon", False):
+                continue
             try:
-                if getattr(widget, "is_desc", False):
-                    widget.config(fg=pal["muted_text"])
-                else:
-                    widget.config(fg=text_color)
+                widget.config(fg=desc_color if getattr(widget, "is_desc", False) else text_color)
             except Exception:
                 pass
+
+    def _sync_operation_availability(self):
+        """Dim and disable operations incompatible with the currently loaded file type."""
+        files = getattr(self.controller, "selected_files", None) or []
+        cur_op = getattr(self.controller, "selected_operation", None)
+        if files and cur_op and not self.controller.is_operation_compatible(cur_op, files):
+            self.controller.selected_operation = None
+            self.selected_operation_index = None
+            if self.notebook is not None:
+                try:
+                    self.notebook.tab(3, state="disabled")
+                except Exception:
+                    pass
+
+        for meta in getattr(self, "operation_card_meta", []):
+            file_ok = self.controller.is_operation_compatible(meta["op_id"], files)
+            meta["file_compatible"] = file_ok
+            img_label = meta.get("img_label")
+            if img_label is not None:
+                target_img = meta["tk_img_color"] if file_ok else (meta["tk_img_gray"] or meta["tk_img_color"])
+                if target_img is not None:
+                    try:
+                        img_label.config(image=target_img)
+                    except Exception:
+                        pass
+            pro_ok = meta.get("pro_unlocked", True)
+            is_sel = (meta["index"] == getattr(self, "selected_operation_index", None)) and file_ok and pro_ok
+            self._set_operation_card_state(
+                meta["card"],
+                meta["widgets"],
+                is_selected=is_sel,
+                is_disabled=not pro_ok,
+                is_incompatible=not file_ok,
+            )
 
     def create_settings_tab(self):
         """Create the settings adjustment tab with modern design and PDF preview"""
@@ -3174,7 +3325,9 @@ class SafePDFUI:
             previous_tab = self._previous_tab
             self._previous_tab = new_tab
             self.controller.current_tab = new_tab
-            if new_tab == 3:
+            if new_tab == 2:
+                self._sync_operation_availability()
+            elif new_tab == 3:
                 self.update_settings_for_operation()
                 self.show_pdf_preview(self.controller.selected_file)
             self.update_navigation_buttons()
@@ -3221,6 +3374,7 @@ class SafePDFUI:
 
                 if success:
                     self.update_file_display()
+                    self._sync_operation_availability()
                     # Enable Operation tab (and Settings tab if operation already chosen)
                     self.notebook.tab(2, state="normal")
                     if self.controller.selected_operation:
@@ -3249,8 +3403,8 @@ class SafePDFUI:
         """Browse for PDF or JPG file(s) — works before or after choosing an operation."""
         if self.controller.selected_operation == "jpg_to_pdf":
             file_paths = filedialog.askopenfilenames(
-                title=self.lang_manager.get("select_jpg", "Select JPG File"),
-                filetypes=[("JPG files", "*.jpg;*.jpeg"), ("All files", "*.*")],
+                title=self.lang_manager.get("select_jpg", "Select Image File (JPG / PNG)"),
+                filetypes=[("Image files (JPG / PNG)", "*.jpg;*.jpeg;*.png;*.webp;*.bmp"), ("All files", "*.*")],
             )
         elif self.controller.selected_operation == "merge":
             file_paths = filedialog.askopenfilenames(
@@ -3262,11 +3416,11 @@ class SafePDFUI:
             )
         else:
             file_paths = filedialog.askopenfilenames(
-                title=self.lang_manager.get("select_pdf", "Select PDF or JPG File(s)"),
+                title=self.lang_manager.get("select_pdf", "Select PDF or Image File(s)"),
                 filetypes=[
-                    ("PDF & JPG files", "*.pdf;*.jpg;*.jpeg"),
+                    ("PDF & Image files", "*.pdf;*.jpg;*.jpeg;*.png;*.webp;*.bmp"),
                     ("PDF files", "*.pdf"),
-                    ("JPG files", "*.jpg;*.jpeg"),
+                    ("Image files (JPG / PNG)", "*.jpg;*.jpeg;*.png;*.webp;*.bmp"),
                     ("All files", "*.*"),
                 ],
             )
@@ -3287,6 +3441,7 @@ class SafePDFUI:
         success, message = self.controller.select_file(list(file_paths))
         if success:
             self.update_file_display()
+            self._sync_operation_availability()
             if self.notebook is not None:
                 self.notebook.tab(2, state="normal")
                 if self.controller.selected_operation:
@@ -3405,8 +3560,21 @@ class SafePDFUI:
         self._activate_selected_operation("repair", 6)
 
     def highlight_selected_operation(self, selected_index):
-        """Highlight the selected operation button"""
+        """Highlight the selected operation button while preserving file/Pro disabled states."""
         self.selected_operation_index = selected_index
+        if getattr(self, "operation_card_meta", None):
+            for meta in self.operation_card_meta:
+                file_ok = meta.get("file_compatible", True)
+                pro_ok = meta.get("pro_unlocked", True)
+                self._set_operation_card_state(
+                    meta["card"],
+                    meta["widgets"],
+                    is_selected=(meta["index"] == selected_index and file_ok and pro_ok),
+                    is_hover=False,
+                    is_disabled=not pro_ok,
+                    is_incompatible=not file_ok,
+                )
+            return
         for i, card in enumerate(self.operation_cards):
             frame, widgets = card
             self._set_operation_card_state(
@@ -4663,8 +4831,9 @@ class SafePDFUI:
                             bd=2,
                         )
 
-                # Show PDF info for PDF-based operations
-                if self.controller.selected_operation != "jpg_to_pdf":
+                # Show PDF metadata info only for PDF files
+                first_file = str(self.controller.selected_files[0]).lower()
+                if first_file.endswith(".pdf"):
                     self.show_pdf_info()
 
                 # Update preview for the first file
