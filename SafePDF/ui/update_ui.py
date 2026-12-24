@@ -179,12 +179,16 @@ class UpdateUI:
                 except Exception:
                     pass
 
-            # Refresh operation cards so [PRO] locks/badges reflect new state
-            if hasattr(ui, "operation_frame") and ui.operation_frame is not None:
+            # Refresh operation cards so [PRO] locks/badges reflect new state (only if already built)
+            if (
+                getattr(ui, "_operation_tab_built", False)
+                and hasattr(ui, "operation_frame")
+                and ui.operation_frame is not None
+            ):
                 try:
                     for w in ui.operation_frame.winfo_children():
                         w.destroy()
-                    ui.create_operation_tab()
+                    ui.create_operation_tab(async_build=False)
                 except Exception:
                     pass
 

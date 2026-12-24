@@ -101,6 +101,7 @@ class SafePDFController:
             self.status_callback(message)
 
     IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp", ".bmp")
+    WORD_EXTENSIONS = (".docx", ".doc")
 
     @classmethod
     def is_operation_compatible(cls, operation: str, files) -> bool:
@@ -112,46 +113,57 @@ class SafePDFController:
         lowers = [str(f).lower() for f in files]
         if all(p.endswith(cls.IMAGE_EXTENSIONS) for p in lowers):
             return operation == "jpg_to_pdf"
+        if all(p.endswith(cls.WORD_EXTENSIONS) for p in lowers):
+            return operation == "word_to_pdf"
         if all(p.endswith(".pdf") for p in lowers):
-            return operation != "jpg_to_pdf"
+            return operation not in ("jpg_to_pdf", "word_to_pdf")
         return False
 
-    def select_file(self, file_path):
-        """Select and validate file(s) for the active operation"""
-        if isinstance(file_path, list):
-            self.selected_files = file_path
-        else:
-            self.selected_files = [file_path]
+    def select_file(self, file_path, allow_type_switch: bool = False):
+        """Select and validate file(s) without overwriting existing selection on error."""
+        candidate_files = list(file_path) if isinstance(file_path, list) else [file_path]
+        candidate_files = [f for f in candidate_files if f]
+        if not candidate_files:
+            return False, "No file selected."
 
-        self.selected_file = self.selected_files[0] if self.selected_files else None
-
-        # Validate all files
+        # Validate all files first before mutating self.selected_files / self.selected_file
         has_pdf = False
         has_image = False
-        for f in self.selected_files:
+        has_word = False
+        for f in candidate_files:
             if not os_path.exists(f):
                 return False, f"File does not exist: {f}"
-            lower = f.lower()
+            lower = str(f).lower()
             is_img = lower.endswith(self.IMAGE_EXTENSIONS)
             is_pdf = lower.endswith(".pdf")
+            is_word = lower.endswith(self.WORD_EXTENSIONS)
             if is_img:
                 has_image = True
             if is_pdf:
                 has_pdf = True
+            if is_word:
+                has_word = True
 
-            if self.selected_operation == "jpg_to_pdf":
-                if not is_img:
-                    return False, f"Please select image files (JPG/PNG) only. Invalid: {os_path.basename(f)}"
-            elif self.selected_operation is not None:
-                if not is_pdf:
-                    return False, f"Please select PDF files only. Invalid: {os_path.basename(f)}"
+            if not (is_pdf or is_img or is_word):
+                return False, f"Please select PDF, image, or Word (.doc/.docx) files only. Invalid: {os_path.basename(f)}"
+
+        if sum([has_pdf, has_image, has_word]) > 1:
+            return False, "Please select files of one type (PDF, images, or Word), not mixed types."
+
+        if self.selected_operation is not None and not self.is_operation_compatible(
+            self.selected_operation, candidate_files
+        ):
+            if allow_type_switch:
+                self.selected_operation = None
             else:
-                if not (is_pdf or is_img):
-                    return False, f"Please select PDF or image files (JPG/PNG) only. Invalid: {os_path.basename(f)}"
+                if self.selected_operation == "jpg_to_pdf":
+                    return False, f"Please select image files (JPG/PNG) only. Invalid: {os_path.basename(candidate_files[0])}"
+                if self.selected_operation == "word_to_pdf":
+                    return False, f"Please select Word (.doc / .docx) files only. Invalid: {os_path.basename(candidate_files[0])}"
+                return False, f"Please select PDF files only. Invalid: {os_path.basename(candidate_files[0])}"
 
-        if has_pdf and has_image:
-            return False, "Please select either PDF files or image files, not both at once."
-
+        self.selected_files = candidate_files
+        self.selected_file = candidate_files[0]
         filenames = [os_path.basename(f) for f in self.selected_files]
         return True, f"Selected: {', '.join(filenames)}"
 
@@ -173,6 +185,9 @@ class SafePDFController:
             "rotate",
             "repair",
             "to_word",
+            "to_excel",
+            "to_powerpoint",
+            "word_to_pdf",
             "to_txt",
             "to_ocr",
             "extract_info",
@@ -250,6 +265,9 @@ class SafePDFController:
             "rotate",
             "repair",
             "to_word",
+            "to_excel",
+            "to_powerpoint",
+            "word_to_pdf",
             "to_txt",
             "to_ocr",
             "extract_info",
@@ -270,6 +288,12 @@ class SafePDFController:
             base_name = os_path.join(base_dir, file_stem)
             if self.selected_operation == "to_word":
                 return f"{base_name}.docx", None
+            elif self.selected_operation == "to_excel":
+                return f"{base_name}.xlsx", None
+            elif self.selected_operation == "to_powerpoint":
+                return f"{base_name}.pptx", None
+            elif self.selected_operation == "word_to_pdf":
+                return f"{base_name}.pdf", None
             elif self.selected_operation == "to_txt":
                 return f"{base_name}.txt", None
             elif self.selected_operation == "to_ocr":
@@ -367,6 +391,31 @@ class SafePDFController:
                 else "Converting PDF text to DOCX..."
             )
             return self.pdf_ops.pdf_to_word(input_file, output_path)
+
+        if op == "to_excel":
+            self._emit_status(
+                self.language_manager.get("status_to_excel_running", "Extracting PDF tables to XLSX...")
+                if self.language_manager
+                else "Extracting PDF tables to XLSX..."
+            )
+            return self.pdf_ops.pdf_to_excel(input_file, output_path)
+
+        if op == "to_powerpoint":
+            self._emit_status(
+                self.language_manager.get("status_to_pptx_running", "Converting PDF pages to PPTX slides...")
+                if self.language_manager
+                else "Converting PDF pages to PPTX slides..."
+            )
+            dpi = int(self.operation_settings.get("dpi", 150))
+            return self.pdf_ops.pdf_to_powerpoint(input_file, output_path, dpi=dpi)
+
+        if op == "word_to_pdf":
+            self._emit_status(
+                self.language_manager.get("status_word_to_pdf_running", "Converting Word (.docx) to PDF...")
+                if self.language_manager
+                else "Converting Word (.docx) to PDF..."
+            )
+            return self.pdf_ops.word_to_pdf(input_file, output_path)
 
         if op == "to_txt":
             self._emit_status(

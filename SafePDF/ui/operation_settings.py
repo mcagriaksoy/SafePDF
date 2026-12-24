@@ -482,6 +482,94 @@ class OperationSettingsUI:
             foreground=CommonElements.FG_SECONDARY,
         ).pack(anchor="w")
 
+    def create_to_excel_settings(self):
+        """Create settings for PDF to Excel (.xlsx) conversion."""
+        ttk.Label(
+            self.settings_container,
+            text=self.lang_manager.get(
+                "settings_to_excel_intro",
+                "Extract detected PDF tables and structured text rows into an Excel (.xlsx) workbook offline.",
+            ),
+        ).pack(anchor="w", pady=5)
+
+        info_frame = ttk.Frame(self.settings_container)
+        info_frame.pack(anchor="w", pady=5, fill="x")
+
+        for key, fallback in (
+            ("settings_to_excel_bullet_tables", "• Detects bordered and aligned tables automatically"),
+            ("settings_to_excel_bullet_sheets", "• Exports each page or table to its own worksheet tab"),
+            ("settings_to_excel_bullet_offline", "• Processed 100% locally via PyMuPDF + openpyxl"),
+        ):
+            ttk.Label(
+                info_frame,
+                text=self.lang_manager.get(key, fallback),
+                foreground=CommonElements.FG_SECONDARY,
+            ).pack(anchor="w")
+
+    def create_to_powerpoint_settings(self, img_quality_var):
+        """Create settings for PDF to PowerPoint (.pptx) conversion."""
+        ttk.Label(
+            self.settings_container,
+            text=self.lang_manager.get(
+                "settings_to_pptx_intro",
+                "Convert PDF pages into PowerPoint (.pptx) slides with speaker notes offline.",
+            ),
+        ).pack(anchor="w", pady=5)
+
+        quality_frame = ttk.Frame(self.settings_container)
+        quality_frame.pack(anchor="w", pady=6, fill="x")
+        ttk.Label(
+            quality_frame,
+            text=self.lang_manager.get("settings_to_pptx_quality", "Slide Render Quality:"),
+        ).pack(anchor="w")
+
+        for label_text, val in (
+            (self.lang_manager.get("settings_to_pptx_low", "Compact (100 DPI)"), "low"),
+            (self.lang_manager.get("settings_to_pptx_med", "Balanced (150 DPI - Recommended)"), "medium"),
+            (self.lang_manager.get("settings_to_pptx_high", "High Detail (220 DPI)"), "high"),
+        ):
+            ttk.Radiobutton(
+                quality_frame,
+                text=label_text,
+                variable=img_quality_var,
+                value=val,
+            ).pack(anchor="w", pady=2)
+
+        info_frame = ttk.Frame(self.settings_container)
+        info_frame.pack(anchor="w", pady=4, fill="x")
+        ttk.Label(
+            info_frame,
+            text=self.lang_manager.get(
+                "settings_to_pptx_bullet_notes",
+                "• Copies selectable page text into PowerPoint Speaker Notes",
+            ),
+            foreground=CommonElements.FG_SECONDARY,
+        ).pack(anchor="w")
+
+    def create_word_to_pdf_settings(self):
+        """Create settings for Word (.docx) to PDF conversion."""
+        ttk.Label(
+            self.settings_container,
+            text=self.lang_manager.get(
+                "settings_word_to_pdf_intro",
+                "Convert Word (.docx) documents into paginated A4 PDF files completely offline.",
+            ),
+        ).pack(anchor="w", pady=5)
+
+        info_frame = ttk.Frame(self.settings_container)
+        info_frame.pack(anchor="w", pady=5, fill="x")
+
+        for key, fallback in (
+            ("settings_word_to_pdf_bullet_layout", "• Preserves headings, bold/italic styles, lists, and tables"),
+            ("settings_word_to_pdf_bullet_images", "• Embeds inline DOCX images locally"),
+            ("settings_word_to_pdf_bullet_offline", "• Zero external office suite required (100% local)"),
+        ):
+            ttk.Label(
+                info_frame,
+                text=self.lang_manager.get(key, fallback),
+                foreground=CommonElements.FG_SECONDARY,
+            ).pack(anchor="w")
+
     def create_to_txt_settings(self):
         """Create settings for PDF to TXT conversion"""
         ttk.Label(

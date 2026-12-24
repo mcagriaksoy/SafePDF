@@ -397,6 +397,237 @@ class TestAllSafePDFOperations(unittest.TestCase):
         with pymupdf.open(out_pdf) as doc:
             self.assertEqual(len(doc), 2)
 
+    def test_26_headless_cli_compress_and_error_handling(self):
+        import subprocess
+
+        out_pdf = str(Path(self.work_dir) / "cli_compressed.pdf")
+        env = os.environ.copy()
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "SafePDF.safe_pdf_app",
+                "--cli",
+                "--file",
+                str(SAMPLE_PDF),
+                "--operation",
+                "compress",
+                "--quality",
+                "low",
+                "--output",
+                out_pdf,
+            ],
+            cwd=repo_root,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, msg=f"stderr={proc.stderr} stdout={proc.stdout}")
+        self.assertIn("[OK]", proc.stdout)
+        self.assertTrue(os.path.isfile(out_pdf))
+        with pymupdf.open(out_pdf) as doc:
+            self.assertEqual(len(doc), 3)
+
+        bad_proc = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "SafePDF.safe_pdf_app",
+                "--cli",
+                "--file",
+                str(SAMPLE_PDF),
+            ],
+            cwd=repo_root,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(bad_proc.returncode, 0)
+        self.assertIn("[ERROR]", bad_proc.stderr)
+
+    def test_27_pdf_operations_lazy_loads_heavy_dependencies(self):
+        import subprocess
+
+        check_code = (
+            "import sys; "
+            "from SafePDF.ops.pdf_operations import PDFOperations; "
+            "ops = PDFOperations(); "
+            "heavy = [m for m in ('PyPDF2', 'PIL', 'fitz', 'docx', 'openpyxl', 'pptx', 'pypdfium2', 'tkinter') if m in sys.modules]; "
+            "assert not heavy, f'Eagerly loaded heavy modules: {heavy}'; "
+            "assert ops._compressor is None and ops._word_converter is None "
+            "and ops._excel_converter is None and ops._pptx_converter is None and ops._word2pdf_converter is None"
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", check_code],
+            cwd=repo_root,
+            env=os.environ.copy(),
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, msg=f"stderr={proc.stderr} stdout={proc.stdout}")
+
+    def test_28_pdf_to_excel_extracts_tables_and_text(self):
+        import openpyxl
+
+        # Create a small PDF with an explicit bordered grid table to verify table extraction
+        table_pdf = str(Path(self.work_dir) / "table_sample.pdf")
+        doc = pymupdf.open()
+        page = doc.new_page(width=500, height=400)
+        shape = page.new_shape()
+        cols = [50, 180, 310, 440]
+        rows = [50, 80, 110, 140]
+        for x in cols:
+            shape.draw_line((x, rows[0]), (x, rows[-1]))
+        for y in rows:
+            shape.draw_line((cols[0], y), (cols[-1], y))
+        shape.finish(width=1)
+        shape.commit()
+        grid = [
+            ["Item", "Qty", "Status"],
+            ["Alpha", "10", "OK"],
+            ["Beta", "25", "Done"],
+        ]
+        for r_idx, row in enumerate(grid):
+            for c_idx, val in enumerate(row):
+                page.insert_text((cols[c_idx] + 8, rows[r_idx] + 20), val)
+        doc.save(table_pdf)
+        doc.close()
+
+        out_xlsx = self._run_op("to_excel", table_pdf)
+        self.assertTrue(out_xlsx.endswith(".xlsx"))
+        self.assertTrue(os.path.isfile(out_xlsx))
+
+        wb = openpyxl.load_workbook(out_xlsx)
+        self.assertGreaterEqual(len(wb.sheetnames), 1)
+        ws = wb[wb.sheetnames[0]]
+        values = [[ws.cell(row=r, column=c).value for c in range(1, ws.max_column + 1)] for r in range(1, ws.max_row + 1)]
+        flat_text = " ".join(str(cell) for row in values for cell in row if cell)
+        self.assertIn("Alpha", flat_text)
+        self.assertIn("Beta", flat_text)
+
+    def test_29_pdf_to_powerpoint_creates_slides_with_notes(self):
+        from pptx import Presentation
+
+        out_pptx = self._run_op("to_powerpoint", SAMPLE_PDF, settings={"dpi": 120})
+        self.assertTrue(out_pptx.endswith(".pptx"))
+        self.assertTrue(os.path.isfile(out_pptx))
+
+        prs = Presentation(out_pptx)
+        self.assertEqual(len(prs.slides), 3)
+        notes = "\n".join(slide.notes_slide.notes_text_frame.text for slide in prs.slides)
+        self.assertIn("SafePDF", notes)
+
+    def test_30_word_to_pdf_and_docx_compatibility(self):
+        src_docx = str(Path(self.work_dir) / "sample_brief.docx")
+        docx_file = Document()
+        docx_file.add_heading("SafePDF Offline Report", level=1)
+        p = docx_file.add_paragraph("Generated locally with ")
+        r = p.add_run("zero cloud uploads")
+        r.bold = True
+        tbl = docx_file.add_table(rows=2, cols=2)
+        tbl.cell(0, 0).text = "Metric"
+        tbl.cell(0, 1).text = "Value"
+        tbl.cell(1, 0).text = "Privacy"
+        tbl.cell(1, 1).text = "100% Local"
+        docx_file.save(src_docx)
+
+        # Compatibility matrix for .docx files
+        self.assertTrue(self.ctrl.is_operation_compatible("word_to_pdf", [src_docx]))
+        self.assertTrue(self.ctrl.is_operation_compatible("watch_folder", [src_docx]))
+        self.assertFalse(self.ctrl.is_operation_compatible("compress", [src_docx]))
+        self.assertFalse(self.ctrl.is_operation_compatible("word_to_pdf", [str(SAMPLE_PDF)]))
+
+        out_pdf = self._run_op("word_to_pdf", src_docx)
+        self.assertTrue(out_pdf.endswith(".pdf"))
+        self.assertTrue(os.path.isfile(out_pdf))
+
+        with pymupdf.open(out_pdf) as doc:
+            self.assertGreaterEqual(len(doc), 1)
+            import unicodedata
+
+            extracted = unicodedata.normalize("NFKC", "\n".join(page.get_text() for page in doc))
+            self.assertIn("SafePDF Offline Report", extracted)
+            self.assertIn("zero cloud uploads", extracted)
+            self.assertIn("100% Local", extracted)
+
+    def test_31_file_type_switch_and_legacy_doc_error(self):
+        # Start with PDF + PDF-only operation
+        ok, _ = self.ctrl.select_file(str(SAMPLE_PDF))
+        self.assertTrue(ok)
+        self.assertTrue(self.ctrl.select_operation("compress"))
+
+        # Unknown extension still rejected cleanly while preserving prior valid selection
+        bad_file = Path(self.work_dir) / "notes.xyz"
+        bad_file.write_text("unsupported", encoding="utf-8")
+        ok_bad, bad_msg = self.ctrl.select_file(str(bad_file), allow_type_switch=True)
+        self.assertFalse(ok_bad)
+        self.assertIn("notes.xyz", bad_msg)
+        self.assertEqual(self.ctrl.selected_file, str(SAMPLE_PDF))
+
+        # Switching to an image with allow_type_switch clears stale PDF operation
+        ok_img, _ = self.ctrl.select_file(str(SAMPLE_JPG), allow_type_switch=True)
+        self.assertTrue(ok_img)
+        self.assertIsNone(self.ctrl.selected_operation)
+        self.assertEqual(self.ctrl.selected_file, str(SAMPLE_JPG))
+
+    def test_32_legacy_doc_conversion_pure_python_and_type_switch(self):
+        import shutil
+        import subprocess
+
+        # Part A: RTF-formatted .doc works offline everywhere with zero external binaries
+        rtf_doc = Path(self.work_dir) / "legacy_rtf.doc"
+        rtf_doc.write_text(r"{\rtf1\ansi SafePDF Legacy RTF DOC\par Zero cloud uploads.\par}", encoding="cp1252")
+
+        ok_pdf, _ = self.ctrl.select_file(str(SAMPLE_PDF))
+        self.assertTrue(ok_pdf)
+        self.assertTrue(self.ctrl.select_operation("compress"))
+
+        ok_rtf, rtf_msg = self.ctrl.select_file(str(rtf_doc), allow_type_switch=True)
+        self.assertTrue(ok_rtf, rtf_msg)
+        self.assertIsNone(self.ctrl.selected_operation)
+        self.assertTrue(self.ctrl.is_operation_compatible("word_to_pdf", [str(rtf_doc)]))
+
+        out_rtf_pdf = self._run_op("word_to_pdf", rtf_doc)
+        self.assertTrue(os.path.isfile(out_rtf_pdf))
+        with pymupdf.open(out_rtf_pdf) as pdf_doc:
+            self.assertIn("SafePDF Legacy RTF DOC", "\n".join(p.get_text() for p in pdf_doc))
+
+        # Part B: Genuine Word 97-2003 OLE2 binary .doc via pure-Python piece-table extractor
+        libreoffice_bin = shutil.which("libreoffice") or shutil.which("soffice")
+        if not libreoffice_bin:
+            return
+
+        src_docx = Path(self.work_dir) / "fixture.docx"
+        d = Document()
+        d.add_heading("Legacy Binary DOC Title", level=1)
+        d.add_paragraph("Offline binary DOC conversion with SafePDF.")
+        tbl = d.add_table(rows=2, cols=2)
+        tbl.cell(0, 0).text = "Key"
+        tbl.cell(0, 1).text = "Value"
+        tbl.cell(1, 0).text = "Engine"
+        tbl.cell(1, 1).text = "LocalOLE2"
+        d.save(str(src_docx))
+
+        subprocess.run(
+            [libreoffice_bin, "--headless", "--convert-to", "doc", str(src_docx), "--outdir", self.work_dir],
+            check=True,
+            capture_output=True,
+        )
+        legacy_doc = Path(self.work_dir) / "fixture.doc"
+        self.assertTrue(legacy_doc.is_file())
+
+        ok_doc, doc_msg = self.ctrl.select_file(str(legacy_doc), allow_type_switch=True)
+        self.assertTrue(ok_doc, doc_msg)
+
+        # Force pure-Python OLE2 CFBF fallback path (even when LibreOffice is absent)
+        with patch.object(self.ctrl.pdf_ops.word2pdf_converter, "_find_soffice", return_value=None):
+            out_pdf = self._run_op("word_to_pdf", legacy_doc)
+        self.assertTrue(os.path.isfile(out_pdf))
+        with pymupdf.open(out_pdf) as pdf_doc:
+            extracted = "\n".join(page.get_text() for page in pdf_doc)
+            self.assertIn("Legacy Binary DOC Title", extracted)
+            self.assertIn("LocalOLE2", extracted)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
