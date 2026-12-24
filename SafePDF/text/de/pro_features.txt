@@ -1,10 +1,8 @@
-• Ultrahochwertige Komprimierung (300 DPI, 95 % JPEG-Qualität)
-
-• Verlustfreie Komprimierung für maximale Qualitätserhaltung
-• OCR-Scan und Textextraktion fur bildbasierte PDFs
-• Priorisierter Kundensupport und schnellere Reaktionszeiten
-• Regelmäßige Updates mit neuen Funktionen und Verbesserungen
-• Automatische Update-Prüfung mit signierter Verifizierung
-• GPG-signierte Aktivierungsschlüssel für maximale Sicherheit
-• Stapelverarbeitung mehrerer Dateien gleichzeitig
-• Premium-Benutzererfahrung mit erweiterten Optionen
+Ultra-hohe & verlustfreie Komprimierung (300 DPI)
+Stapelverarbeitung für mehrere PDFs gleichzeitig (2+)
+Lokales OCR (Durchsuchbares PDF, PDF/A-2b, DOCX & TXT)
+AES-256-Verschlüsselung mit sicherem Passwortschutz
+Dauerhafte Schwärzung (Redaction) sensibler Inhalte
+Individuelle Wasserzeichen mit Transparenz & Drehung
+Automatische Ordnerüberwachung (Watch Folder)
+100 % Offline-Ed25519-Lizenzprüfung (ohne Telemetrie)

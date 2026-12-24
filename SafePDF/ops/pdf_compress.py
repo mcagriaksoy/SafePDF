@@ -108,15 +108,30 @@ class PDFCompressor:
                             "op_cancelled", "Operation cancelled by user"
                         ) if self.language_manager else "Operation cancelled by user"
 
-                    page = pdf[i]
-                    pil_image = page.render(scale=scale).to_pil()
-                    if pil_image.mode != "RGB":
-                        pil_image = pil_image.convert("RGB")
+                    page = None
+                    pil_image = None
+                    try:
+                        page = pdf[i]
+                        pil_image = page.render(scale=scale).to_pil()
+                        if pil_image.mode != "RGB":
+                            converted = pil_image.convert("RGB")
+                            pil_image.close()
+                            pil_image = converted
 
-                    page_path = os_path.join(temp_dir, f"page_{i:04d}.jpg")
-                    pil_image.save(page_path, "JPEG", quality=jpeg_quality, optimize=True)
-                    pil_image.close()
-                    image_paths.append(page_path)
+                        page_path = os_path.join(temp_dir, f"page_{i:04d}.jpg")
+                        pil_image.save(page_path, "JPEG", quality=jpeg_quality)
+                        image_paths.append(page_path)
+                    finally:
+                        if pil_image is not None:
+                            try:
+                                pil_image.close()
+                            except Exception:
+                                pass
+                        if page is not None:
+                            try:
+                                page.close()
+                            except Exception:
+                                pass
                     self.update_progress(35 + (55 * (i + 1) // max(1, total_pages)))
             finally:
                 pdf.close()
@@ -131,7 +146,9 @@ class PDFCompressor:
                 for image_path in image_paths:
                     image = Image.open(image_path)
                     if image.mode != "RGB":
-                        image = image.convert("RGB")
+                        converted = image.convert("RGB")
+                        image.close()
+                        image = converted
                     images.append(image)
 
                 first_image, remaining_images = images[0], images[1:]
@@ -317,17 +334,15 @@ class PDFCompressor:
             gif_path = module_dir / "assets" / "compression_err.gif"
             if gif_path.exists():
                 try:
-                    # Load the GIF and handle animation
-                    gif_image = Image.open(str(gif_path))
+                    # Load the GIF and handle animation cleanly without leaving handle open
                     frames = []
-
-                    try:
-                        # Extract all frames from the GIF
-                        while True:
-                            frames.append(ImageTk.PhotoImage(gif_image.copy()))
-                            gif_image.seek(gif_image.tell() + 1)
-                    except EOFError:
-                        pass  # End of frames
+                    with Image.open(str(gif_path)) as gif_image:
+                        try:
+                            while True:
+                                frames.append(ImageTk.PhotoImage(gif_image.copy()))
+                                gif_image.seek(gif_image.tell() + 1)
+                        except EOFError:
+                            pass  # End of frames
 
                     # Display animated GIF
                     img_label = Label(popup)

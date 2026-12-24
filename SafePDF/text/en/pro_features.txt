@@ -1,9 +1,8 @@
-• Ultra High Quality Compression (300 DPI 95% JPEG quality)
-• Lossless compression for maximum quality preservation
-• OCR scan and text extraction for image-only PDFs
-• Priority customer support and faster response times
-• Regular updates with new features and improvements
-• Automatic update checking with signed verification
-• GPG-signed activation keys for security
-• Batch processing for multiple files at once
-• Premium user experience with advanced options
+Ultra High Quality & Lossless Compression (300 DPI)
+Multi-File Batch Processing Queue (2+ PDFs at once)
+Local OCR Scan (Searchable PDF, PDF/A-2b, DOCX & TXT)
+AES-256 Password Encryption for sensitive PDFs
+Permanent Redaction (scrub confidential text & areas)
+Custom Text Watermarking with opacity and angle controls
+Background Watch Folder automation for incoming PDFs
+100% Offline Ed25519 License Verification (zero telemetry)

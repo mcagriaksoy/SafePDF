@@ -6,40 +6,30 @@ Implements various PDF manipulation operations using PyPDF2/pypdf and Pillow
 import os
 from os import path as os_path
 from tempfile import mkstemp as tmp_mkstemp
-from typing import List, Tuple
+from typing import List, Tuple, Union
 
 from SafePDF.logger.logging_config import get_logger
-from SafePDF.ops.pdf2docx import PDFToWordConverter
-from SafePDF.ops.pdf2jpeg import PDFToJPEGConverter
-from SafePDF.ops.pdf_compress import PDFCompressor
-from SafePDF.ops.pdf_merge import PDFMerger
-from SafePDF.ops.pdf_rotate import PDFRotator
-from SafePDF.ops.pdf_split import PDFSplitter
 
-try:
-    import tkinter as tk
-    from tkinter import Button, Label, Toplevel, messagebox
-except ImportError:
-    messagebox = Toplevel = Label = Button = tk = None
 
-try:
-    from PyPDF2 import PdfReader, PdfWriter
-    from PyPDF2.errors import PdfReadError
-except ImportError:
-    print("Warning: PyPDF2 not installed. PDF operations will not work.")
-    PdfReader = PdfWriter = None
+def _get_pypdf2():
+    """Lazily import PyPDF2 classes only when a PyPDF2-backed method runs."""
+    try:
+        from PyPDF2 import PdfReader, PdfWriter
+        from PyPDF2.errors import PdfReadError
 
-try:
-    from PIL import Image, ImageTk
-except ImportError:
-    print("Warning: PIL/Pillow not installed. Some operations may not work.")
-    Image = ImageTk = None
+        return PdfReader, PdfWriter, PdfReadError
+    except ImportError:
+        return None, None, Exception
 
-try:
-    import pypdfium2 as pdfium
-except ImportError:
-    print("Warning: pypdfium2 not installed. PDF to image conversion will not work.")
-    pdfium = None
+
+def _get_pil_image():
+    """Lazily import PIL.Image only when image conversion runs."""
+    try:
+        from PIL import Image
+
+        return Image
+    except ImportError:
+        return None
 
 
 class PDFOperations:
@@ -54,7 +44,7 @@ class PDFOperations:
             language_manager: Language manager for localization
         """
         self.progress_callback = progress_callback
-        self.language_manager = language_manager
+        self._language_manager = language_manager
         self.status_callback = status_callback
         # Cancellation flag that can be set by controller/UI
         self._cancel_requested = False
@@ -62,48 +52,147 @@ class PDFOperations:
         # Module logger
         self.logger = get_logger("SafePDF.PDFOps")
 
-        # Initialize PDF compressor with shared dependencies
-        self.compressor = PDFCompressor(
-            progress_callback=self.update_progress,
-            language_manager=self.language_manager,
-            atomic_write_file=self._atomic_write_file,
-            validate_pdf=self.validate_pdf,
-        )
-
-        # Initialize PDF to JPEG converter
-        self.jpeg_converter = PDFToJPEGConverter(
-            progress_callback=self.update_progress, language_manager=self.language_manager
-        )
-
-        # Initialize PDF to Word converter
-        self.word_converter = PDFToWordConverter(
-            progress_callback=self.update_progress,
-            language_manager=self.language_manager,
-            atomic_write_via_path=self._atomic_write_via_path,
-        )
-
+        # Converters are instantiated lazily on first operation call to keep app startup fast.
+        self._compressor = None
+        self._jpeg_converter = None
+        self._word_converter = None
+        self._excel_converter = None
+        self._pptx_converter = None
+        self._word2pdf_converter = None
         self.ocr_converter = None
+        self._splitter = None
+        self._merger = None
+        self._rotator = None
 
-        # Initialize PDF splitter
-        self.splitter = PDFSplitter(
-            progress_callback=self.update_progress,
-            language_manager=self.language_manager,
-            atomic_write_file=self._atomic_write_file,
-        )
+    @property
+    def language_manager(self):
+        return self._language_manager
 
-        # Initialize PDF merger
-        self.merger = PDFMerger(
-            progress_callback=self.update_progress,
-            language_manager=self.language_manager,
-            atomic_write_file=self._atomic_write_file,
-        )
+    @language_manager.setter
+    def language_manager(self, value):
+        self._language_manager = value
+        for converter in (
+            self._compressor,
+            self._jpeg_converter,
+            self._word_converter,
+            self._excel_converter,
+            self._pptx_converter,
+            self._word2pdf_converter,
+            self.ocr_converter,
+            self._splitter,
+            self._merger,
+            self._rotator,
+        ):
+            if converter is not None:
+                converter.language_manager = value
 
-        # Initialize PDF rotator
-        self.rotator = PDFRotator(
-            progress_callback=self.update_progress,
-            language_manager=self.language_manager,
-            atomic_write_file=self._atomic_write_file,
-        )
+    @property
+    def compressor(self):
+        if self._compressor is None:
+            from SafePDF.ops.pdf_compress import PDFCompressor
+
+            self._compressor = PDFCompressor(
+                progress_callback=self.update_progress,
+                language_manager=self.language_manager,
+                atomic_write_file=self._atomic_write_file,
+                validate_pdf=self.validate_pdf,
+            )
+        return self._compressor
+
+    @property
+    def jpeg_converter(self):
+        if self._jpeg_converter is None:
+            from SafePDF.ops.pdf2jpeg import PDFToJPEGConverter
+
+            self._jpeg_converter = PDFToJPEGConverter(
+                progress_callback=self.update_progress,
+                language_manager=self.language_manager,
+            )
+        return self._jpeg_converter
+
+    @property
+    def word_converter(self):
+        if self._word_converter is None:
+            from SafePDF.ops.pdf2docx import PDFToWordConverter
+
+            self._word_converter = PDFToWordConverter(
+                progress_callback=self.update_progress,
+                language_manager=self.language_manager,
+                atomic_write_via_path=self._atomic_write_via_path,
+            )
+        return self._word_converter
+
+    @property
+    def splitter(self):
+        if self._splitter is None:
+            from SafePDF.ops.pdf_split import PDFSplitter
+
+            self._splitter = PDFSplitter(
+                progress_callback=self.update_progress,
+                language_manager=self.language_manager,
+                atomic_write_file=self._atomic_write_file,
+            )
+        return self._splitter
+
+    @property
+    def merger(self):
+        if self._merger is None:
+            from SafePDF.ops.pdf_merge import PDFMerger
+
+            self._merger = PDFMerger(
+                progress_callback=self.update_progress,
+                language_manager=self.language_manager,
+                atomic_write_file=self._atomic_write_file,
+            )
+        return self._merger
+
+    @property
+    def rotator(self):
+        if self._rotator is None:
+            from SafePDF.ops.pdf_rotate import PDFRotator
+
+            self._rotator = PDFRotator(
+                progress_callback=self.update_progress,
+                language_manager=self.language_manager,
+                atomic_write_file=self._atomic_write_file,
+            )
+        return self._rotator
+
+    @property
+    def excel_converter(self):
+        if self._excel_converter is None:
+            from SafePDF.ops.pdf2excel import PDFToExcelConverter
+
+            self._excel_converter = PDFToExcelConverter(
+                progress_callback=self.update_progress,
+                language_manager=self.language_manager,
+                atomic_write_via_path=self._atomic_write_via_path,
+            )
+        return self._excel_converter
+
+    @property
+    def pptx_converter(self):
+        if self._pptx_converter is None:
+            from SafePDF.ops.pdf2pptx import PDFToPowerPointConverter
+
+            self._pptx_converter = PDFToPowerPointConverter(
+                progress_callback=self.update_progress,
+                language_manager=self.language_manager,
+                atomic_write_via_path=self._atomic_write_via_path,
+            )
+        return self._pptx_converter
+
+    @property
+    def word2pdf_converter(self):
+        if self._word2pdf_converter is None:
+            from SafePDF.ops.word2pdf import WordToPDFConverter
+
+            self._word2pdf_converter = WordToPDFConverter(
+                progress_callback=self.update_progress,
+                language_manager=self.language_manager,
+                atomic_write_via_path=self._atomic_write_via_path,
+            )
+        return self._word2pdf_converter
 
     def _ensure_parent_dir(self, file_path: str):
         """
@@ -236,15 +325,18 @@ class PDFOperations:
     def request_cancel(self):
         """Request cancellation of a running operation."""
         self._cancel_requested = True
-        try:
-            self.word_converter.request_cancel()
-        except Exception:
-            pass
-        try:
-            if self.ocr_converter is not None:
-                self.ocr_converter.request_cancel()
-        except Exception:
-            pass
+        for conv in (
+            self._word_converter,
+            self._excel_converter,
+            self._pptx_converter,
+            self._word2pdf_converter,
+            self.ocr_converter,
+        ):
+            if conv is not None:
+                try:
+                    conv.request_cancel()
+                except Exception:
+                    pass
 
     def validate_pdf(self, file_path: str) -> bool:
         """
@@ -256,6 +348,7 @@ class PDFOperations:
         Returns:
             True if valid PDF, False otherwise
         """
+        PdfReader, _, PdfReadError = _get_pypdf2()
         try:
             if not PdfReader:
                 return False
@@ -334,56 +427,81 @@ class PDFOperations:
         self.jpeg_converter._cancel_requested = self._cancel_requested
         return self.jpeg_converter.pdf_to_jpg(input_path, output_dir, dpi)
 
-    def jpg_to_pdf(self, input_path: str, output_path: str) -> Tuple[bool, str]:
+    def jpg_to_pdf(self, input_path: Union[str, List[str]], output_path: str) -> Tuple[bool, str]:
         """
-        Convert a JPG/JPEG image to a single-page PDF.
+        Convert one or multiple images (JPG/JPEG/PNG/WEBP/BMP) into a single PDF.
 
         Args:
-            input_path: Input image file path
+            input_path: Single input image path or ordered list of image paths
             output_path: Output PDF file path
 
         Returns:
             Tuple of (success, message)
         """
+        pdf_images = []
         try:
+            Image = _get_pil_image()
             if not Image:
                 return False, self.language_manager.get(
                     "op_pil_unavailable", "PIL/Pillow not available"
                 ) if self.language_manager else "PIL/Pillow not available"
 
-            if not os_path.exists(input_path):
+            paths = [input_path] if isinstance(input_path, (str, os.PathLike)) else list(input_path or [])
+            paths = [str(p) for p in paths if p]
+            if not paths:
                 return False, self.language_manager.get(
                     "op_input_file_not_exist", "Input file does not exist"
                 ) if self.language_manager else "Input file does not exist"
 
-            self.update_progress(20)
+            for img_p in paths:
+                if not os_path.exists(img_p):
+                    return False, self.language_manager.get(
+                        "op_input_file_not_exist", "Input file does not exist"
+                    ) if self.language_manager else "Input file does not exist"
+
+            self.update_progress(15)
             self._ensure_parent_dir(output_path)
 
-            with Image.open(input_path) as source_image:
-                # PDF export requires an RGB-compatible image; flatten alpha if needed.
-                if source_image.mode in ("RGBA", "LA") or (
-                    source_image.mode == "P" and "transparency" in source_image.info
-                ):
-                    rgba_image = source_image.convert("RGBA")
-                    flattened = Image.new("RGB", source_image.size, (255, 255, 255))
-                    flattened.paste(rgba_image, mask=rgba_image.getchannel("A"))
-                    pdf_image = flattened
+            total = len(paths)
+            for idx, img_p in enumerate(paths):
+                with Image.open(img_p) as source_image:
+                    # PDF export requires RGB images; flatten any alpha/palette transparency onto white.
+                    if source_image.mode in ("RGBA", "LA") or (
+                        source_image.mode == "P" and "transparency" in source_image.info
+                    ):
+                        rgba_image = source_image.convert("RGBA")
+                        flattened = Image.new("RGB", source_image.size, (255, 255, 255))
+                        flattened.paste(rgba_image, mask=rgba_image.getchannel("A"))
+                        rgba_image.close()
+                        pdf_images.append(flattened)
+                    else:
+                        pdf_images.append(source_image.convert("RGB"))
+                self.update_progress(15 + int(55 * (idx + 1) / total))
+
+            def _write_pdf(tmpf):
+                first_image = pdf_images[0]
+                if len(pdf_images) > 1:
+                    first_image.save(
+                        tmpf,
+                        "PDF",
+                        save_all=True,
+                        append_images=pdf_images[1:],
+                        resolution=100.0,
+                    )
                 else:
-                    pdf_image = source_image.convert("RGB")
+                    first_image.save(tmpf, "PDF", resolution=100.0)
 
-                self.update_progress(70)
-
-                def _write_pdf(tmpf):
-                    pdf_image.save(tmpf, "PDF", resolution=100.0)
-
-                self._atomic_write_file(output_path, _write_pdf)
-
+            self._atomic_write_file(output_path, _write_pdf)
             self.update_progress(100)
-            success_msg = (
-                self.language_manager.get("op_jpg_to_pdf_success", "Image converted to PDF successfully")
-                if self.language_manager
-                else "Image converted to PDF successfully"
-            )
+
+            if len(paths) > 1:
+                success_msg = f"Combined {len(paths)} images into PDF successfully"
+            else:
+                success_msg = (
+                    self.language_manager.get("op_jpg_to_pdf_success", "Image converted to PDF successfully")
+                    if self.language_manager
+                    else "Image converted to PDF successfully"
+                )
             return True, success_msg
         except Exception as e:
             error_msg = (
@@ -392,6 +510,12 @@ class PDFOperations:
                 else "JPG to PDF conversion failed: {error}"
             )
             return False, error_msg.format(error=str(e))
+        finally:
+            for im in pdf_images:
+                try:
+                    im.close()
+                except Exception:
+                    pass
 
     def rotate_pdf(self, input_path: str, output_path: str, angle: int = 90) -> Tuple[bool, str]:
         """
@@ -421,6 +545,7 @@ class PDFOperations:
             Tuple of (success, message)
         """
         try:
+            PdfReader, PdfWriter, _ = _get_pypdf2()
             if not PdfReader or not PdfWriter:
                 return False, self.language_manager.get(
                     "op_pypdf_unavailable", "PyPDF2/pypdf not available"
@@ -494,6 +619,7 @@ class PDFOperations:
             Dictionary with PDF information
         """
         try:
+            PdfReader, _, _ = _get_pypdf2()
             if not PdfReader:
                 return {"error": "PyPDF2/pypdf not available"}
 
@@ -533,6 +659,7 @@ class PDFOperations:
             Tuple of (success: bool, message: str)
         """
         try:
+            PdfReader, _, _ = _get_pypdf2()
             if not PdfReader:
                 return False, self.language_manager.get(
                     "op_pypdf_unavailable", "PyPDF2/pypdf not available"
@@ -595,6 +722,7 @@ class PDFOperations:
             Tuple of (success: bool, message: str)
         """
         try:
+            PdfReader, _, _ = _get_pypdf2()
             if not PdfReader:
                 return False, self.language_manager.get(
                     "op_pypdf_unavailable", "PyPDF2/pypdf not available"
@@ -663,6 +791,21 @@ class PDFOperations:
         # Sync cancellation flag
         self.word_converter._cancel_requested = self._cancel_requested
         return self.word_converter.pdf_to_word(input_path, output_path)
+
+    def pdf_to_excel(self, input_path: str, output_path: str) -> Tuple[bool, str]:
+        """Convert PDF tables/text to Excel (.xlsx) offline."""
+        self.excel_converter._cancel_requested = self._cancel_requested
+        return self.excel_converter.pdf_to_excel(input_path, output_path)
+
+    def pdf_to_powerpoint(self, input_path: str, output_path: str, dpi: int = 150) -> Tuple[bool, str]:
+        """Convert PDF pages to PowerPoint (.pptx) offline."""
+        self.pptx_converter._cancel_requested = self._cancel_requested
+        return self.pptx_converter.pdf_to_powerpoint(input_path, output_path, dpi=dpi)
+
+    def word_to_pdf(self, input_path: str, output_path: str) -> Tuple[bool, str]:
+        """Convert a Word (.docx) document to PDF offline."""
+        self.word2pdf_converter._cancel_requested = self._cancel_requested
+        return self.word2pdf_converter.word_to_pdf(input_path, output_path)
 
     def encrypt_pdf(self, input_path: str, output_path: str, password: str) -> Tuple[bool, str]:
         """Encrypt a PDF file with AES-256 password protection (Pro/B2B)."""
@@ -918,20 +1061,29 @@ class PDFOperations:
             from PIL import Image
 
             self.update_progress(10)
-            img = Image.open(image_path).convert("RGBA")
-            img_w, img_h = img.size
-            if img_w <= 0 or img_h <= 0:
-                return False, "Selected image has invalid dimensions."
+            with Image.open(image_path) as raw_img:
+                img = raw_img.convert("RGBA")
+            try:
+                img_w, img_h = img.size
+                if img_w <= 0 or img_h <= 0:
+                    return False, "Selected image has invalid dimensions."
 
-            clamped_opacity = max(0.15, min(1.0, float(opacity)))
-            if clamped_opacity < 0.99:
-                r, g, b, a = img.split()
-                a = a.point(lambda p: int(p * clamped_opacity))
-                img = Image.merge("RGBA", (r, g, b, a))
+                clamped_opacity = max(0.15, min(1.0, float(opacity)))
+                if clamped_opacity < 0.99:
+                    r, g, b, a = img.split()
+                    a = a.point(lambda p: int(p * clamped_opacity))
+                    merged = Image.merge("RGBA", (r, g, b, a))
+                    img.close()
+                    img = merged
 
-            buf = io.BytesIO()
-            img.save(buf, format="PNG")
-            png_bytes = buf.getvalue()
+                with io.BytesIO() as buf:
+                    img.save(buf, format="PNG")
+                    png_bytes = buf.getvalue()
+            finally:
+                try:
+                    img.close()
+                except Exception:
+                    pass
 
             doc = fitz.open(input_path)
             try:
