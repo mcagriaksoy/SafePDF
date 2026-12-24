@@ -49,7 +49,14 @@
     <section>
       <h2>Contact</h2>
       <p>
-        Email: <span id="imprint-email">[Enable JavaScript to view email]</span><br />
+        Email:
+        <span id="imprint-email">
+          <button type="button" class="btn" id="reveal-email-btn"
+            style="margin-left:4px;padding:4px 10px;font-size:0.86rem;">
+            Show Email / E-Mail anzeigen
+          </button>
+        </span><br />
+        Contact Form: <a href="contact.html">https://safepdf.de/contact.html</a><br />
         Website: <a href="https://safepdf.de">https://safepdf.de</a><br />
         Source Repository: <a href="https://github.com/mcagriaksoy/SafePDF" target="_blank"
           rel="noopener">github.com/mcagriaksoy/SafePDF</a>
@@ -61,22 +68,27 @@
         var revealBtn = document.getElementById("reveal-address-btn");
         if (revealBtn) {
           revealBtn.addEventListener("click", function () {
-            var b64 = ["TmFhYnN0ci4gMTA=", "OTMwNTksIFJlZ2Vuc2J1cmcsIEdlcm1hbnk="];
+            var b64 = ["UGFhcnN0ci4gNTA=", "OTMwNTksIFJlZ2Vuc2J1cmcsIEdlcm1hbnk="];
             var addrEl = document.getElementById("imprint-address");
             if (addrEl) {
               addrEl.innerHTML = b64.map(function (s) { return atob(s); }).join("<br />");
             }
           });
         }
-        var u = "info";
-        var d = "safepdf.de";
-        var emailEl = document.getElementById("imprint-email");
-        if (emailEl) {
-          var a = document.createElement("a");
-          a.href = "mailto:" + u + "@" + d;
-          a.textContent = u + "@" + d;
-          emailEl.textContent = "";
-          emailEl.appendChild(a);
+        var revealEmailBtn = document.getElementById("reveal-email-btn");
+        if (revealEmailBtn) {
+          revealEmailBtn.addEventListener("click", function () {
+            var emailB64 = "aW5mb0BzYWZlcGRmLmRl";
+            var decoded = atob(emailB64);
+            var emailEl = document.getElementById("imprint-email");
+            if (emailEl) {
+              var a = document.createElement("a");
+              a.href = "mailto:" + decoded;
+              a.textContent = decoded;
+              emailEl.textContent = "";
+              emailEl.appendChild(a);
+            }
+          });
         }
       })();
     </script>
@@ -84,8 +96,8 @@
     <section>
       <h2>Commercial Licenses &amp; Merchant of Record</h2>
       <p>Individual Pro licenses (Pro Annual, Pro Lifetime) are sold and invoiced via <strong>Gumroad, Inc.</strong>
-        acting as Merchant of Record. B2B team licenses and direct invoices can be requested via <a
-          href="mailto:info@safepdf.de">info@safepdf.de</a>.</p>
+        acting as Merchant of Record. B2B team licenses and direct invoices can be requested via our <a
+          href="contact.html">Contact Form</a> or the direct email address above.</p>
     </section>
 
     <section>
