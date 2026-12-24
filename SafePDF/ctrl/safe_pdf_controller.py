@@ -46,6 +46,10 @@ class SafePDFController:
         self.is_lifetime_license = False
         self.is_b2b_license = False
         self.license_data = None
+        # Single-use local Pro trial state (allows trying 1 Pro/Batch operation free)
+        self.pro_trial_active = False
+        self.pro_trial_used = False
+        self.pro_trial_just_consumed = False
 
         # Module logger (needed for _load_pro_status)
         self.logger = get_logger("SafePDF.Controller")
@@ -152,6 +156,10 @@ class SafePDFController:
             "redact",
             "organize",
             "sign",
+            "page_numbers",
+            "flatten",
+            "crop",
+            "pdfa",
         ]
         if operation in valid_operations:
             self.selected_operation = operation
@@ -181,7 +189,7 @@ class SafePDFController:
 
     def is_batch_restricted(self) -> bool:
         """Return True if current file selection is a batch operation blocked in Free mode."""
-        if self.is_pro_activated:
+        if self.is_pro_activated or self.pro_trial_active:
             return False
         count = len(self.selected_files)
         if self.selected_operation == "merge":
@@ -226,6 +234,10 @@ class SafePDFController:
             "redact",
             "organize",
             "sign",
+            "page_numbers",
+            "flatten",
+            "crop",
+            "pdfa",
         ]:
             base_name = os_path.join(base_dir, file_stem)
             if self.selected_operation == "to_word":
@@ -234,7 +246,10 @@ class SafePDFController:
                 return f"{base_name}.txt", None
             elif self.selected_operation == "to_ocr":
                 ocr_format = self.operation_settings.get("ocr_output_format", "txt")
-                extension = ".docx" if ocr_format == "docx" else ".txt"
+                if ocr_format == "pdfa":
+                    return f"{base_name}_ocr_pdfa.pdf", None
+                ext_map = {"docx": ".docx", "pdf": ".pdf"}
+                extension = ext_map.get(ocr_format, ".txt")
                 return f"{base_name}_ocr{extension}", None
             elif self.selected_operation == "extract_info":
                 return f"{base_name}_info.txt", None
@@ -256,6 +271,14 @@ class SafePDFController:
                 return f"{base_name}_organized.pdf", None
             elif self.selected_operation == "sign":
                 return f"{base_name}_signed.pdf", None
+            elif self.selected_operation == "page_numbers":
+                return f"{base_name}_numbered.pdf", None
+            elif self.selected_operation == "flatten":
+                return f"{base_name}_flattened.pdf", None
+            elif self.selected_operation == "crop":
+                return f"{base_name}_cropped.pdf", None
+            elif self.selected_operation == "pdfa":
+                return f"{base_name}_pdfa.pdf", None
             else:
                 return f"{base_name}_{self.selected_operation}.pdf", None
         else:
@@ -362,7 +385,11 @@ class SafePDFController:
                     else "Preparing OCR engine..."
                 )
                 ocr_format = self.operation_settings.get("ocr_output_format", "txt")
-                if ocr_format == "docx":
+                if ocr_format == "pdfa":
+                    success, message = self.pdf_ops.pdf_ocr_to_pdf(self.selected_file, output_path, as_pdfa=True)
+                elif ocr_format == "pdf":
+                    success, message = self.pdf_ops.pdf_ocr_to_pdf(self.selected_file, output_path)
+                elif ocr_format == "docx":
                     success, message = self.pdf_ops.pdf_ocr_to_docx(self.selected_file, output_path)
                 else:
                     success, message = self.pdf_ops.pdf_ocr_to_txt(self.selected_file, output_path)
@@ -429,8 +456,50 @@ class SafePDFController:
                     opacity=opacity,
                 )
 
+            elif self.selected_operation == "page_numbers":
+                success, message = self.pdf_ops.add_page_numbers(
+                    self.selected_file,
+                    output_path,
+                    position=self.operation_settings.get("page_num_position", "bottom_center"),
+                    format_style=self.operation_settings.get("page_num_format", "1_of_n"),
+                    start_num=int(self.operation_settings.get("page_num_start", 1) or 1),
+                    font_size=float(self.operation_settings.get("page_num_size", 10.0) or 10.0),
+                    page_spec=self.operation_settings.get("page_num_spec", "all"),
+                )
+
+            elif self.selected_operation == "flatten":
+                success, message = self.pdf_ops.flatten_pdf(
+                    self.selected_file,
+                    output_path,
+                    flatten_annots=bool(self.operation_settings.get("flatten_annots", True)),
+                    flatten_widgets=bool(self.operation_settings.get("flatten_widgets", True)),
+                )
+
+            elif self.selected_operation == "crop":
+                success, message = self.pdf_ops.crop_pdf(
+                    self.selected_file,
+                    output_path,
+                    left_mm=float(self.operation_settings.get("crop_left_mm", 10.0) or 0.0),
+                    top_mm=float(self.operation_settings.get("crop_top_mm", 10.0) or 0.0),
+                    right_mm=float(self.operation_settings.get("crop_right_mm", 10.0) or 0.0),
+                    bottom_mm=float(self.operation_settings.get("crop_bottom_mm", 10.0) or 0.0),
+                    page_spec=self.operation_settings.get("crop_page_spec", "all"),
+                )
+
+            elif self.selected_operation == "pdfa":
+                success, message = self.pdf_ops.convert_to_pdfa(
+                    self.selected_file,
+                    output_path,
+                    title=str(self.operation_settings.get("pdfa_title", "") or ""),
+                )
+
             # Store current output location
             self.current_output = output_path or output_dir if success else None
+
+            if success and self.pro_trial_active and not self.is_pro_activated:
+                used_on_batch = len(self.selected_files) >= (3 if self.selected_operation == "merge" else 2)
+                if used_on_batch or self.selected_operation in ("to_ocr", "encrypt", "watermark", "redact"):
+                    self.consume_pro_trial()
 
             # Notify completion
             if self.completion_callback:
@@ -550,13 +619,29 @@ class SafePDFController:
         self._reset_license_state()
         self.logger.info("Pro features deactivated")
 
+    def grant_pro_trial(self) -> bool:
+        """Enable a single-run Pro trial if not yet consumed."""
+        if self.is_pro_activated or self.pro_trial_used:
+            return False
+        self.pro_trial_active = True
+        self.pro_trial_just_consumed = False
+        return True
+
+    def consume_pro_trial(self) -> None:
+        """Mark the single-run Pro trial as consumed."""
+        self.pro_trial_active = False
+        self.pro_trial_used = True
+        self.pro_trial_just_consumed = True
+
     def is_pro_feature_enabled(self, feature_name=None):
         """Check if Pro/B2B features are enabled, optionally for a specific feature."""
-        if not self.is_pro_activated:
-            return False
-        if feature_name == "b2b_deployment":
-            return self.is_b2b_license
-        return True
+        if self.is_pro_activated:
+            if feature_name == "b2b_deployment":
+                return self.is_b2b_license
+            return True
+        if self.pro_trial_active and feature_name != "b2b_deployment":
+            return True
+        return False
 
     def start_watch_folder(self, folder_path: str, quality: str = "medium"):
         """Start background Watch Folder service (Pro/B2B only)."""
@@ -605,6 +690,8 @@ class SafePDFController:
         """Apply application settings (merges into existing app_settings)."""
         if isinstance(settings_dict, dict):
             self.app_settings.update(settings_dict)
+            if "pro_trial_used" in settings_dict:
+                self.pro_trial_used = bool(settings_dict["pro_trial_used"])
         self.logger.debug(f"Applied settings: {settings_dict}")
 
     def set_app_settings(self, settings_dict):

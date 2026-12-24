@@ -64,6 +64,13 @@ Watch the walkthrough on YouTube: [SafePDF: An Offline PDF Toolkit](https://www.
 
 [![SafePDF: An Offline PDF Toolkit](https://img.youtube.com/vi/ANb1FlL0qdk/hqdefault.jpg)](https://www.youtube.com/watch?v=ANb1FlL0qdk)
 
+## What's New in v1.2.5
+
+- **Searchable OCR PDF & Archival PDF/A-2b:** Embed an invisible Unicode selectable text layer directly onto scanned PDF pages (`Windows.Media.Ocr` or local `Tesseract`) and convert PDFs locally into archival **PDF/A-2b** (`sRGB OutputIntent` + XMP metadata + embedded fonts).
+- **Page Numbers, Flatten PDF & Crop Margins:** Stamp formatted page numbers, permanently bake annotations & AcroForm fields into page graphics, and trim whitespace/scanner borders in millimetres.
+- **macOS & Linux Release Packages:** Automated native macOS `.dmg` (`.app`) and Linux `.deb` / `.tar.gz` bundles built alongside Windows releases.
+- **1-Run Pro Free Trial & Updated Plans:** Try any Pro tool once locally before upgrading, with Monthly, Annual, Lifetime (no subscription), and B2B Team plans.
+
 ## What's New in v1.2.4
 
 - **Visual Page Organizer:** Thumbnail grid editor to reorder pages, rotate individual sheets, and delete unwanted pages losslessly offline.
@@ -88,12 +95,13 @@ Watch the walkthrough on YouTube: [SafePDF: An Offline PDF Toolkit](https://www.
 - **Convert to Images / JPG to PDF** - Export PDF pages as JPG or create PDFs from images
 - **Rotate** - Rotate pages (90°, 180°, 270°)
 - **Repair** - Fix corrupted PDF files
-- **Convert to Word / Extract Text / Extract Info** - Export DOCX, plain text, or PDF metadata
+- **Visual Page Organizer, PNG Signature, Page Numbers, Flatten, Crop & PDF/A-2b** - Complete local page editing and archival preparation
+- **Convert to Word / Extract Text / Extract Info / Metadata Wipe** - Export DOCX, plain text, PDF metadata, or scrub hidden XMP data
 
 **Pro & B2B:**
 - **Batch Processing** - Process multiple PDFs at once
-- **Ultra Compression & Unlimited OCR** - Maximum quality compression and local Tesseract OCR
-- **AES-256 Encryption & Watermark** - Password-protect or stamp PDFs locally
+- **Ultra Compression, Searchable OCR PDF & PDF/A-2b** - Maximum quality compression and local Windows OCR / Tesseract OCR
+- **AES-256 Encryption, Permanent Redaction & Watermark** - Password-protect, permanently erase sensitive text, or stamp PDFs locally
 - **Watch Folder** - Auto-compress newly dropped PDFs in a monitored directory
 
 **Interface Features:**
@@ -103,13 +111,16 @@ Watch the walkthrough on YouTube: [SafePDF: An Offline PDF Toolkit](https://www.
 - Light and dark themes
 - Native window frame with a compact, modern layout
 
-## Pro & B2B Licensing (100% Offline)
+## Pro & B2B Licensing (100% Offline, No Forced Subscription)
 
-Core single-file PDF tools are free and open source under GPL-3.0. Optional Pro & B2B licenses unlock batch processing, AES-256 encryption, watermarking, unlimited local OCR, and Watch Folder automation — verified completely offline using **Ed25519** cryptographic signatures:
+Core single-file PDF tools are free and open source under GPL-3.0. Optional Pro & B2B licenses unlock batch processing, AES-256 encryption, permanent redaction, watermarking, unlimited searchable OCR PDF/A, and Watch Folder automation — verified completely offline using **Ed25519** cryptographic signatures:
 
-- **Pro Annual (€7 / year):** [Get Pro Annual on Gumroad](https://safepdf.gumroad.com/l/annual)
-- **Pro Lifetime (€14 — one-time, never expires):** [Get Pro Lifetime on Gumroad](https://safepdf.gumroad.com/l/lifetime)
-- **B2B Office & Team (€29+):** Multi-seat packs, organization badge, silent IT deployment (`C:\ProgramData\SafePDF\license.key` or `/etc/safepdf/license.key`), CLI activation (`safepdf --activate-key "SPDF-..."`), and Inno Setup `/LICENSEKEY=` support — [Request via Contact](https://safepdf.de/contact.html).
+> **Year-End Launch (35% OFF all plans with code `M5MFG8Y`, auto-applied via the links below):**
+
+- **Pro Monthly (€1.94 / mo, was €2.99):** [Get Pro Monthly (-35%) on Gumroad](https://safepdf.gumroad.com/l/month/M5MFG8Y)
+- **Pro Annual (€19.49 / yr, was €29.99):** [Get Pro Annual (-35%) on Gumroad](https://safepdf.gumroad.com/l/annual/M5MFG8Y)
+- **Pro Lifetime (€51.99 — was €79.99, no subscription, never expires):** [Get Pro Lifetime (-35%) on Gumroad](https://safepdf.gumroad.com/l/lifetime/M5MFG8Y)
+- **B2B Office & Team (From €64.35 with `M5MFG8Y`, was €99+):** Multi-seat packs, organization badge, silent IT deployment (`C:\ProgramData\SafePDF\license.key` or `/etc/safepdf/license.key`), CLI activation (`safepdf --activate-key "SPDF-..."`), VAT invoices, and Inno Setup `/LICENSEKEY=` support — [Request via Contact](https://safepdf.de/contact.html).
 
 ## Quick Start
 

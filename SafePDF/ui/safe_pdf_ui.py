@@ -207,6 +207,19 @@ class SafePDFUI:
         self.sign_position_var = tk.StringVar(value="bottom_right")
         self.sign_width_pct_var = tk.DoubleVar(value=25.0)
         self.sign_opacity_var = tk.DoubleVar(value=1.0)
+        self.page_num_position_var = tk.StringVar(value="bottom_center")
+        self.page_num_format_var = tk.StringVar(value="1_of_n")
+        self.page_num_start_var = tk.IntVar(value=1)
+        self.page_num_size_var = tk.IntVar(value=10)
+        self.page_num_spec_var = tk.StringVar(value="all")
+        self.flatten_annots_var = tk.BooleanVar(value=True)
+        self.flatten_widgets_var = tk.BooleanVar(value=True)
+        self.crop_left_mm_var = tk.DoubleVar(value=10.0)
+        self.crop_top_mm_var = tk.DoubleVar(value=10.0)
+        self.crop_right_mm_var = tk.DoubleVar(value=10.0)
+        self.crop_bottom_mm_var = tk.DoubleVar(value=10.0)
+        self.crop_page_spec_var = tk.StringVar(value="all")
+        self.pdfa_title_var = tk.StringVar()
         # Merge-specific UI state: second file path and order (end/beginning)
         self.merge_second_file_var = tk.StringVar(value="")
         self.merge_order_var = tk.StringVar(value="end")  # 'end' or 'beginning'
@@ -234,6 +247,7 @@ class SafePDFUI:
                     "zero_trace_exit": self.zero_trace_exit_var.get(),
                     "reduce_motion": self.reduce_motion_var.get(),
                     "default_output_dir": self.default_output_dir_var.get().strip(),
+                    "pro_trial_used": bool(_initial_cfg.get("pro_trial_used", False)),
                 }
             )
         # Update the global language setting with loaded preference
@@ -1883,29 +1897,60 @@ class SafePDFUI:
                 "assets/extract.png",
                 True,
             ),
+            (
+                self.lang_manager.get("op_page_numbers", "Page Numbers"),
+                self.lang_manager.get("op_page_numbers_desc", "Add page numbers"),
+                self.select_page_numbers,
+                "assets/extract.png",
+                True,
+            ),
+            (
+                self.lang_manager.get("op_flatten", "Flatten PDF"),
+                self.lang_manager.get("op_flatten_desc", "Lock forms & notes"),
+                self.select_flatten,
+                "assets/repair.png",
+                True,
+            ),
+            (
+                self.lang_manager.get("op_crop", "Crop Margins"),
+                self.lang_manager.get("op_crop_desc", "Trim whitespace"),
+                self.select_crop,
+                "assets/split.png",
+                True,
+            ),
+            (
+                self.lang_manager.get("op_pdfa", "PDF/A Archive"),
+                self.lang_manager.get("op_pdfa_desc", "Archival PDF/A-2b"),
+                self.select_pdfa,
+                "assets/compress.png",
+                True,
+            ),
         ]
 
+        pro_enabled = bool(
+            self.controller.is_pro_activated or getattr(self.controller, "pro_trial_active", False)
+        )
         pro_operations = [
             (
                 self.lang_manager.get("op_to_ocr", "OCR Scan"),
                 self.lang_manager.get("op_to_ocr_desc", "Unlimited OCR scan"),
                 self.select_to_ocr,
                 "assets/pdf2ocr.png",
-                bool(self.controller.is_pro_activated),
+                pro_enabled,
             ),
             (
                 self.lang_manager.get("op_encrypt", "AES-256 Encrypt"),
                 self.lang_manager.get("op_encrypt_desc", "Password protect PDF"),
                 self.select_encrypt,
                 "assets/repair.png",
-                bool(self.controller.is_pro_activated),
+                pro_enabled,
             ),
             (
                 self.lang_manager.get("op_watermark", "Watermark"),
                 self.lang_manager.get("op_watermark_desc", "Stamp text on pages"),
                 self.select_watermark,
                 "assets/extract.png",
-                bool(self.controller.is_pro_activated),
+                pro_enabled,
             ),
             (
                 self.lang_manager.get("op_watch_folder", "Watch Folder"),
@@ -1919,20 +1964,20 @@ class SafePDFUI:
                 self.lang_manager.get("op_redact_desc", "Erase sensitive text"),
                 self.select_redact,
                 "assets/split.png",
-                bool(self.controller.is_pro_activated),
+                pro_enabled,
             ),
         ]
 
         self.operation_buttons = []
         self.operation_cards = []
         self.operation_images = []
-        columns = 5
+        columns = 6
 
         for col in range(columns):
             group_frame.grid_columnconfigure(col, weight=1, uniform="ops")
 
         def _place_op_card(idx, row_idx, col_idx, text, description, command, img_path, is_enabled):
-            group_frame.grid_rowconfigure(row_idx, weight=1, uniform="ops_row", minsize=86)
+            group_frame.grid_rowconfigure(row_idx, weight=1, uniform="ops_row", minsize=82)
 
             tk_img = self._load_operation_image(img_path)
             self.operation_images.append(tk_img)
@@ -1963,7 +2008,7 @@ class SafePDFUI:
                 font=(CommonElements.FONT, 10, "bold"),
                 bg=pal["bg_card"],
                 fg=pal["fg_text"],
-                wraplength=150,
+                wraplength=130,
                 justify="center",
             )
             title_label.pack()
@@ -1975,7 +2020,7 @@ class SafePDFUI:
                 font=(CommonElements.FONT, 8),
                 bg=pal["bg_card"],
                 fg=pal["muted_text"],
-                wraplength=150,
+                wraplength=130,
                 justify="center",
             )
             desc_label.is_desc = True
@@ -2038,7 +2083,7 @@ class SafePDFUI:
 
         def on_click(_event=None):
             if not is_enabled:
-                self.update_manager.show_pro_dialog(self)
+                self.update_manager.show_pro_dialog(self, retry_command=command)
                 return
             command()
             self.highlight_selected_operation(index)
@@ -2615,11 +2660,15 @@ class SafePDFUI:
                         "decrypt": 11,
                         "organize": 12,
                         "sign": 13,
-                        "to_ocr": 14,
-                        "encrypt": 15,
-                        "watermark": 16,
-                        "watch_folder": 17,
-                        "redact": 18,
+                        "page_numbers": 14,
+                        "flatten": 15,
+                        "crop": 16,
+                        "pdfa": 17,
+                        "to_ocr": 18,
+                        "encrypt": 19,
+                        "watermark": 20,
+                        "watch_folder": 21,
+                        "redact": 22,
                     }
                     idx = op_to_index.get(getattr(self.controller, "selected_operation", None))
                     if idx is not None:
@@ -3163,7 +3212,10 @@ class SafePDFUI:
 
     def _activate_selected_operation(self, op_name: str, card_index: int, requires_pro: bool = False):
         """Select an operation and navigate to Settings (Tab 3) if compatible files are loaded, else File (Tab 1)."""
-        if requires_pro and not self.controller.is_pro_activated:
+        has_pro_access = bool(
+            self.controller.is_pro_activated or getattr(self.controller, "pro_trial_active", False)
+        )
+        if requires_pro and not has_pro_access:
             self.update_manager.show_pro_dialog(self)
             return
 
@@ -3364,6 +3416,38 @@ class SafePDFUI:
             ops_ui.create_output_path_selection(
                 False, self.use_default_output, self.output_path_var, self._on_browse_output
             )
+        elif self.controller.selected_operation == "page_numbers":
+            ops_ui.create_page_numbers_settings(
+                self.page_num_position_var,
+                self.page_num_format_var,
+                self.page_num_start_var,
+                self.page_num_size_var,
+                self.page_num_spec_var,
+            )
+            ops_ui.create_output_path_selection(
+                False, self.use_default_output, self.output_path_var, self._on_browse_output
+            )
+        elif self.controller.selected_operation == "flatten":
+            ops_ui.create_flatten_settings(self.flatten_annots_var, self.flatten_widgets_var)
+            ops_ui.create_output_path_selection(
+                False, self.use_default_output, self.output_path_var, self._on_browse_output
+            )
+        elif self.controller.selected_operation == "crop":
+            ops_ui.create_crop_settings(
+                self.crop_left_mm_var,
+                self.crop_top_mm_var,
+                self.crop_right_mm_var,
+                self.crop_bottom_mm_var,
+                self.crop_page_spec_var,
+            )
+            ops_ui.create_output_path_selection(
+                False, self.use_default_output, self.output_path_var, self._on_browse_output
+            )
+        elif self.controller.selected_operation == "pdfa":
+            ops_ui.create_pdfa_settings(self.pdfa_title_var)
+            ops_ui.create_output_path_selection(
+                False, self.use_default_output, self.output_path_var, self._on_browse_output
+            )
 
         operation_name = self.controller.selected_operation.replace("_", " ").title()
         self.settings_label.config(text=f"Settings for {operation_name}")
@@ -3449,7 +3533,11 @@ class SafePDFUI:
         if operation == "jpg_to_pdf":
             return f"{base_name}.pdf"
         if operation == "to_ocr":
-            extension = ".docx" if self.ocr_output_format_var.get() == "docx" else ".txt"
+            fmt = self.ocr_output_format_var.get()
+            if fmt == "pdfa":
+                return f"{base_name}_ocr_pdfa.pdf"
+            ext_map = {"docx": ".docx", "pdf": ".pdf"}
+            extension = ext_map.get(fmt, ".txt")
             return f"{base_name}_ocr{extension}"
         if operation == "extract_info":
             return f"{base_name}_info.txt"
@@ -3467,6 +3555,14 @@ class SafePDFUI:
             return f"{base_name}_organized.pdf"
         if operation == "sign":
             return f"{base_name}_signed.pdf"
+        if operation == "page_numbers":
+            return f"{base_name}_numbered.pdf"
+        if operation == "flatten":
+            return f"{base_name}_flattened.pdf"
+        if operation == "crop":
+            return f"{base_name}_cropped.pdf"
+        if operation == "pdfa":
+            return f"{base_name}_pdfa.pdf"
         return f"{base_name}_{operation}.pdf"
 
     def _get_output_filetypes(self):
@@ -3477,8 +3573,11 @@ class SafePDFUI:
         if operation == "to_txt":
             return [("Text files", "*.txt"), ("All files", "*.*")]
         if operation == "to_ocr":
-            if self.ocr_output_format_var.get() == "docx":
+            fmt = self.ocr_output_format_var.get()
+            if fmt == "docx":
                 return [("DOCX files", "*.docx"), ("All files", "*.*")]
+            if fmt in ("pdf", "pdfa"):
+                return [("PDF files", "*.pdf"), ("All files", "*.*")]
             return [("Text files", "*.txt"), ("All files", "*.*")]
         if operation == "extract_info":
             return [("Text files", "*.txt"), ("All files", "*.*")]
@@ -3837,6 +3936,23 @@ class SafePDFUI:
             settings["sign_position"] = self.sign_position_var.get().strip() or "bottom_right"
             settings["sign_width_pct"] = float(self.sign_width_pct_var.get() or 25.0)
             settings["sign_opacity"] = float(self.sign_opacity_var.get() or 1.0)
+        elif self.controller.selected_operation == "page_numbers":
+            settings["page_num_position"] = self.page_num_position_var.get().strip() or "bottom_center"
+            settings["page_num_format"] = self.page_num_format_var.get().strip() or "1_of_n"
+            settings["page_num_start"] = int(self.page_num_start_var.get() or 1)
+            settings["page_num_size"] = float(self.page_num_size_var.get() or 10.0)
+            settings["page_num_spec"] = self.page_num_spec_var.get().strip() or "all"
+        elif self.controller.selected_operation == "flatten":
+            settings["flatten_annots"] = bool(self.flatten_annots_var.get())
+            settings["flatten_widgets"] = bool(self.flatten_widgets_var.get())
+        elif self.controller.selected_operation == "crop":
+            settings["crop_left_mm"] = float(self.crop_left_mm_var.get() or 0.0)
+            settings["crop_top_mm"] = float(self.crop_top_mm_var.get() or 0.0)
+            settings["crop_right_mm"] = float(self.crop_right_mm_var.get() or 0.0)
+            settings["crop_bottom_mm"] = float(self.crop_bottom_mm_var.get() or 0.0)
+            settings["crop_page_spec"] = self.crop_page_spec_var.get().strip() or "all"
+        elif self.controller.selected_operation == "pdfa":
+            settings["pdfa_title"] = self.pdfa_title_var.get().strip()
 
         self.controller.set_operation_settings(settings)
 
@@ -3898,6 +4014,18 @@ class SafePDFUI:
         self.update_navigation_buttons()
 
         if success:
+            if getattr(self.controller, "pro_trial_just_consumed", False):
+                self.controller.pro_trial_just_consumed = False
+                try:
+                    cfg = self._load_app_config()
+                    cfg["pro_trial_used"] = True
+                    self._save_app_config(cfg)
+                except Exception:
+                    pass
+                try:
+                    self.update_manager.update_pro_ui(self)
+                except Exception:
+                    pass
             op_name = (self.controller.selected_operation or "operation").replace("_", " ").title()
             self.add_notification(f"{op_name} Completed", message, level="success")
             messagebox.showinfo(
@@ -4239,13 +4367,13 @@ class SafePDFUI:
         self._activate_selected_operation("to_txt", 8)
 
     def select_to_ocr(self):
-        self._activate_selected_operation("to_ocr", 14, requires_pro=True)
+        self._activate_selected_operation("to_ocr", 18, requires_pro=True)
 
     def select_encrypt(self):
-        self._activate_selected_operation("encrypt", 15, requires_pro=True)
+        self._activate_selected_operation("encrypt", 19, requires_pro=True)
 
     def select_watermark(self):
-        self._activate_selected_operation("watermark", 16, requires_pro=True)
+        self._activate_selected_operation("watermark", 20, requires_pro=True)
 
     def select_watch_folder(self):
         if not self.controller.is_pro_activated:
@@ -4281,13 +4409,25 @@ class SafePDFUI:
         self._activate_selected_operation("decrypt", 11)
 
     def select_redact(self):
-        self._activate_selected_operation("redact", 18, requires_pro=True)
+        self._activate_selected_operation("redact", 22, requires_pro=True)
 
     def select_organize(self):
         self._activate_selected_operation("organize", 12)
 
     def select_sign(self):
         self._activate_selected_operation("sign", 13)
+
+    def select_page_numbers(self):
+        self._activate_selected_operation("page_numbers", 14)
+
+    def select_flatten(self):
+        self._activate_selected_operation("flatten", 15)
+
+    def select_crop(self):
+        self._activate_selected_operation("crop", 16)
+
+    def select_pdfa(self):
+        self._activate_selected_operation("pdfa", 17)
 
     def load_initial_files(self, file_paths, initial_operation=None):
         """Pre-load file(s) passed via CLI / Windows Explorer right-click menu."""
@@ -4327,6 +4467,10 @@ class SafePDFUI:
                     "redact": self.select_redact,
                     "organize": self.select_organize,
                     "sign": self.select_sign,
+                    "page_numbers": self.select_page_numbers,
+                    "flatten": self.select_flatten,
+                    "crop": self.select_crop,
+                    "pdfa": self.select_pdfa,
                 }
                 handler = op_handlers.get(op_key)
                 if callable(handler):

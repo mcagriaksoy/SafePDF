@@ -315,6 +315,25 @@ class TestOfflineLicensing(unittest.TestCase):
         self.assertEqual(args.positional_files, ["b.pdf"])
         self.assertEqual(args.operation, "organize")
 
+    def test_single_use_pro_trial_unlocks_once_then_re_locks(self):
+        from SafePDF.ctrl.safe_pdf_controller import SafePDFController
+
+        ctrl = SafePDFController()
+        self.assertFalse(ctrl.is_pro_feature_enabled("watermark"))
+        ctrl.select_operation("compress")
+        ctrl.selected_files = ["a.pdf", "b.pdf"]
+        self.assertTrue(ctrl.is_batch_restricted())
+
+        self.assertTrue(ctrl.grant_pro_trial())
+        self.assertTrue(ctrl.is_pro_feature_enabled("watermark"))
+        self.assertFalse(ctrl.is_pro_feature_enabled("b2b_deployment"))
+        self.assertFalse(ctrl.is_batch_restricted())
+
+        ctrl.consume_pro_trial()
+        self.assertFalse(ctrl.is_pro_feature_enabled("watermark"))
+        self.assertTrue(ctrl.is_batch_restricted())
+        self.assertFalse(ctrl.grant_pro_trial())
+
 
 if __name__ == "__main__":
     unittest.main()

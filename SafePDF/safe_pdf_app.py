@@ -147,7 +147,7 @@ def parse_args(argv=None):
         "--operation",
         dest="operation",
         metavar="OP",
-        help="Optional initial operation to pre-select (e.g. compress, encrypt, organize, sign).",
+        help="Optional initial operation to pre-select (e.g. compress, encrypt, organize, sign, page_numbers, flatten, crop, pdfa).",
     )
     parser.add_argument(
         "positional_files",

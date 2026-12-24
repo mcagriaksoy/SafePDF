@@ -579,6 +579,10 @@ class PDFOperations:
         """Extract text from image-based PDFs using OCR and save as DOCX."""
         return self._get_ocr_converter().pdf_ocr_to_docx(input_path, output_path)
 
+    def pdf_ocr_to_pdf(self, input_path: str, output_path: str, as_pdfa: bool = False) -> Tuple[bool, str]:
+        """Run OCR on image-based PDFs and embed an invisible searchable text layer."""
+        return self._get_ocr_converter().pdf_ocr_to_pdf(input_path, output_path, as_pdfa=as_pdfa)
+
     def extract_hidden_info(self, input_path: str, output_path: str) -> Tuple[bool, str]:
         """
         Extract hidden information and metadata from PDF
@@ -863,6 +867,37 @@ class PDFOperations:
         except Exception as e:
             return False, f"Page organization failed: {e}"
 
+    @staticmethod
+    def _parse_page_indices(page_spec: str, num_pages: int, default_spec: str = "all") -> List[int]:
+        """Parse a page selector string ('all', 'first', 'last', or '1,3-5') into 0-based indices."""
+        if num_pages <= 0:
+            return []
+        spec = str(page_spec or default_spec).strip().lower()
+        if spec == "last":
+            return [num_pages - 1]
+        if spec == "first":
+            return [0]
+        if spec == "all":
+            return list(range(num_pages))
+        indices: List[int] = []
+        for part in spec.split(","):
+            part = part.strip()
+            if "-" in part:
+                a_s, b_s = part.split("-", 1)
+                if a_s.strip().isdigit() and b_s.strip().isdigit():
+                    lo = max(1, int(a_s.strip()))
+                    hi = min(num_pages, int(b_s.strip()))
+                    if lo <= hi:
+                        indices.extend(range(lo - 1, hi))
+            elif part.isdigit():
+                p = int(part)
+                if 1 <= p <= num_pages:
+                    indices.append(p - 1)
+        unique = sorted(set(indices))
+        if unique:
+            return unique
+        return [num_pages - 1] if default_spec == "last" else list(range(num_pages))
+
     def sign_pdf(
         self,
         input_path: str,
@@ -904,29 +939,7 @@ class PDFOperations:
                 if num_pages == 0:
                     return False, "PDF has no pages."
 
-                spec = str(page_spec or "last").strip().lower()
-                if spec == "last":
-                    target_indices = [num_pages - 1]
-                elif spec == "first":
-                    target_indices = [0]
-                elif spec == "all":
-                    target_indices = list(range(num_pages))
-                else:
-                    target_indices = []
-                    for part in spec.split(","):
-                        part = part.strip()
-                        if "-" in part:
-                            a_s, b_s = part.split("-", 1)
-                            lo = max(1, int(a_s))
-                            hi = min(num_pages, int(b_s))
-                            target_indices.extend(range(lo - 1, hi))
-                        elif part.isdigit():
-                            p = int(part)
-                            if 1 <= p <= num_pages:
-                                target_indices.append(p - 1)
-                    target_indices = sorted(set(target_indices))
-                    if not target_indices:
-                        target_indices = [num_pages - 1]
+                target_indices = self._parse_page_indices(page_spec, num_pages, default_spec="last")
 
                 pct = max(8.0, min(65.0, float(width_pct))) / 100.0
                 margin = 36.0
@@ -967,3 +980,237 @@ class PDFOperations:
             return True, f"Signature/stamp applied to {len(target_indices)} page(s): {output_path}"
         except Exception as e:
             return False, f"PNG signature/stamp failed: {e}"
+
+    def add_page_numbers(
+        self,
+        input_path: str,
+        output_path: str,
+        position: str = "bottom_center",
+        format_style: str = "1_of_n",
+        start_num: int = 1,
+        font_size: float = 10.0,
+        page_spec: str = "all",
+    ) -> Tuple[bool, str]:
+        """Stamp formatted page numbers locally onto selected PDF pages."""
+        try:
+            import pymupdf
+
+            from SafePDF.ops.pdfa import find_unicode_font_path
+
+            self.update_progress(10)
+            doc = pymupdf.open(input_path)
+            try:
+                num_pages = len(doc)
+                if num_pages == 0:
+                    return False, "PDF has no pages."
+
+                target_indices = self._parse_page_indices(page_spec, num_pages, default_spec="all")
+                pos = str(position or "bottom_center").strip().lower()
+                style = str(format_style or "1_of_n").strip().lower()
+                try:
+                    start_offset = max(1, int(start_num))
+                except (TypeError, ValueError):
+                    start_offset = 1
+                try:
+                    fsize = max(6.0, min(28.0, float(font_size)))
+                except (TypeError, ValueError):
+                    fsize = 10.0
+
+                margin = 28.0
+                font_path = find_unicode_font_path()
+                total_display = start_offset + num_pages - 1
+                total = max(1, len(target_indices))
+
+                for i, p_idx in enumerate(target_indices):
+                    page = doc[p_idx]
+                    pw, ph = page.rect.width, page.rect.height
+                    display_num = start_offset + p_idx
+
+                    if style == "numeric":
+                        label = str(display_num)
+                    elif style == "1_slash_n":
+                        label = f"{display_num} / {total_display}"
+                    else:
+                        label = f"Page {display_num} of {total_display}"
+
+                    if font_path:
+                        page.insert_font(fontname="safepdf_pnum", fontfile=font_path)
+                        fname = "safepdf_pnum"
+                        # get_text_length on builtin helv is an accurate width estimate for positioning
+                        text_w = pymupdf.get_text_length(label, fontname="helv", fontsize=fsize)
+                    else:
+                        fname = "helv"
+                        text_w = pymupdf.get_text_length(label, fontname="helv", fontsize=fsize)
+
+                    if pos.endswith("_left"):
+                        px = margin
+                    elif pos.endswith("_right"):
+                        px = max(margin, pw - margin - text_w)
+                    else:
+                        px = max(margin, (pw - text_w) / 2.0)
+
+                    if pos.startswith("top_"):
+                        py = margin + fsize
+                    else:
+                        py = max(fsize + 8.0, ph - margin)
+
+                    page.insert_text(
+                        pymupdf.Point(px, py),
+                        label,
+                        fontname=fname,
+                        fontsize=fsize,
+                        color=(0.15, 0.15, 0.15),
+                        overlay=True,
+                    )
+                    self.update_progress(15 + int(75 * (i + 1) / total))
+
+                def _write_numbered(tmp_path):
+                    doc.save(tmp_path, garbage=4, deflate=True)
+
+                self._atomic_write_via_path(output_path, _write_numbered)
+            finally:
+                doc.close()
+
+            self.update_progress(100)
+            return True, f"Added page numbers to {len(target_indices)} page(s): {output_path}"
+        except Exception as e:
+            return False, f"Page numbering failed: {e}"
+
+    def flatten_pdf(
+        self,
+        input_path: str,
+        output_path: str,
+        flatten_annots: bool = True,
+        flatten_widgets: bool = True,
+    ) -> Tuple[bool, str]:
+        """Flatten annotations, comments, signatures, and form fields into permanent page content."""
+        if not flatten_annots and not flatten_widgets:
+            return False, "Select annotations and/or form fields to flatten."
+        try:
+            import pymupdf
+
+            self.update_progress(15)
+            doc = pymupdf.open(input_path)
+            try:
+                if doc.is_encrypted:
+                    return False, "Cannot flatten an encrypted PDF. Unlock the PDF first."
+                num_pages = len(doc)
+                if num_pages == 0:
+                    return False, "PDF has no pages."
+
+                self.update_progress(45)
+                doc.bake(annots=bool(flatten_annots), widgets=bool(flatten_widgets))
+                self.update_progress(80)
+
+                def _write_flattened(tmp_path):
+                    doc.save(tmp_path, garbage=4, deflate=True)
+
+                self._atomic_write_via_path(output_path, _write_flattened)
+            finally:
+                doc.close()
+
+            self.update_progress(100)
+            return True, f"Flattened {num_pages} page(s) permanently: {output_path}"
+        except Exception as e:
+            return False, f"PDF flatten failed: {e}"
+
+    def crop_pdf(
+        self,
+        input_path: str,
+        output_path: str,
+        left_mm: float = 10.0,
+        top_mm: float = 10.0,
+        right_mm: float = 10.0,
+        bottom_mm: float = 10.0,
+        page_spec: str = "all",
+    ) -> Tuple[bool, str]:
+        """Trim outer margins (in millimetres) from selected PDF pages locally."""
+        try:
+            import pymupdf
+
+            mm_to_pt = 72.0 / 25.4
+            l_pt = max(0.0, float(left_mm or 0.0)) * mm_to_pt
+            t_pt = max(0.0, float(top_mm or 0.0)) * mm_to_pt
+            r_pt = max(0.0, float(right_mm or 0.0)) * mm_to_pt
+            b_pt = max(0.0, float(bottom_mm or 0.0)) * mm_to_pt
+        except (TypeError, ValueError):
+            return False, "Invalid crop margin values."
+
+        if l_pt == 0.0 and t_pt == 0.0 and r_pt == 0.0 and b_pt == 0.0:
+            return False, "Please set at least one non-zero crop margin."
+
+        try:
+            self.update_progress(10)
+            doc = pymupdf.open(input_path)
+            try:
+                num_pages = len(doc)
+                if num_pages == 0:
+                    return False, "PDF has no pages."
+
+                target_indices = self._parse_page_indices(page_spec, num_pages, default_spec="all")
+                total = max(1, len(target_indices))
+
+                for i, p_idx in enumerate(target_indices):
+                    page = doc[p_idx]
+                    vis = page.rect
+                    new_w = (vis.x1 - r_pt) - (vis.x0 + l_pt)
+                    new_h = (vis.y1 - b_pt) - (vis.y0 + t_pt)
+                    if new_w < 36.0 or new_h < 36.0:
+                        return (
+                            False,
+                            f"Crop margins are too large for page {p_idx + 1} "
+                            "(remaining page area would be smaller than 12.7 mm).",
+                        )
+                    vis_cropped = pymupdf.Rect(vis.x0 + l_pt, vis.y0 + t_pt, vis.x1 - r_pt, vis.y1 - b_pt)
+                    unrot_cropped = vis_cropped * page.derotation_matrix
+                    unrot_cropped.intersect(page.mediabox)
+                    page.set_cropbox(unrot_cropped)
+                    self.update_progress(15 + int(75 * (i + 1) / total))
+
+                def _write_cropped(tmp_path):
+                    doc.save(tmp_path, garbage=4, deflate=True)
+
+                self._atomic_write_via_path(output_path, _write_cropped)
+            finally:
+                doc.close()
+
+            self.update_progress(100)
+            return True, f"Cropped margins on {len(target_indices)} page(s): {output_path}"
+        except Exception as e:
+            return False, f"PDF crop failed: {e}"
+
+    def convert_to_pdfa(
+        self,
+        input_path: str,
+        output_path: str,
+        title: str = "",
+    ) -> Tuple[bool, str]:
+        """Convert a PDF to archival PDF/A-2b format locally."""
+        try:
+            import pymupdf
+
+            from SafePDF.ops.pdfa import apply_pdfa_2b
+
+            self.update_progress(15)
+            doc = pymupdf.open(input_path)
+            try:
+                num_pages = len(doc)
+                if num_pages == 0:
+                    return False, "PDF has no pages."
+                self.update_progress(45)
+                apply_pdfa_2b(doc, title=title or None, source_path=input_path)
+                self.update_progress(80)
+
+                def _write_pdfa(tmp_path):
+                    doc.save(tmp_path, garbage=3, deflate=True)
+
+                self._atomic_write_via_path(output_path, _write_pdfa)
+            finally:
+                doc.close()
+
+            self.update_progress(100)
+            return True, f"Saved archival PDF/A-2b ({num_pages} page(s)): {output_path}"
+        except ValueError as e:
+            return False, str(e)
+        except Exception as e:
+            return False, f"PDF/A conversion failed: {e}"

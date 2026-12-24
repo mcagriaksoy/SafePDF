@@ -117,13 +117,14 @@ function createFooter() {
                 <li><a href="/${langPrefix}pdf-to-jpg.html">${t.pdfToJpg}</a></li>
                 <li><a href="/${langPrefix}word-to-pdf.html">${t.wordToPdf}</a></li>
                 <li><a href="/${langPrefix}jpg-to-pdf.html">${t.jpgToPdf}</a></li>
+                <li><a href="/${langPrefix}pdf-to-pdfa.html">PDF/A &amp; OCR</a></li>
             </ul>
         </div>
 
         <div class="footer-col">
             <h3>${t.resources}</h3>
             <ul class="footer-links">
-                <li><a href="/downloads.html">${t.downloads}</a></li>
+                <li><a href="/${langPrefix}downloads.html">${t.downloads}</a></li>
                 <li><a href="/guides.html">${t.guides}</a></li>
                 <li><a href="/about.html">${t.about}</a></li>
                 <li><a href="/offline-pdf-tools.html">${t.offlineGuide}</a></li>
@@ -140,7 +141,7 @@ function createFooter() {
         <div class="footer-col">
             <h3>${t.contact}</h3>
             <p class="small"><a href="mailto:info@safepdf.de">info@safepdf.de</a></p>
-            <p class="small"><a href="/contact.html">${t.contactForm}</a></p>
+            <p class="small"><a href="/${langPrefix}contact.html">${t.contactForm}</a></p>
             <p class="small"><a href="/cookie-policy.html" id="cookie-settings-footer">${t.cookieSettings}</a></p>
             <div class="footer-social-buttons">
                 <a href="https://github.com/mcagriaksoy/SafePDF" class="footer-social-btn" title="GitHub" aria-label="GitHub">

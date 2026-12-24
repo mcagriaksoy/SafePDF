@@ -3234,14 +3234,70 @@ a.proof-item:hover {
 
 .plan-card .price {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 6px;
+}
+
+.launch-promo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  margin: 0 0 18px;
+  background: #101419;
+  color: #f8fafc;
+  border: 1px solid #2b3442;
+  border-radius: 8px;
+  font-size: 0.92rem;
+}
+
+.launch-promo-bar strong {
+  color: #ffffff;
+}
+
+.launch-promo-code {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 5px;
+  background: #e11d48;
+  color: #ffffff;
 }
 
 .plan-card .period {
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--text-muted);
+}
+
+.free-tier-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 22px;
+  margin: 0 0 20px;
+  background: var(--card, #ffffff);
+  border: 1px solid var(--card-border, #e2e8f0);
+  border-radius: 10px;
+}
+
+.free-tier-banner .free-tier-copy h3 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  color: var(--text, #171a1f);
+}
+
+.free-tier-banner .free-tier-copy p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted, #4f5b6c);
 }
 
 @media (max-width: 1024px) {

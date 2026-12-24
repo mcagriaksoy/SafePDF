@@ -186,9 +186,26 @@ class UpdateUI:
         except Exception:
             logger.debug("Error updating pro UI", exc_info=True)
 
-    def show_pro_dialog(self, ui):
+    def show_pro_dialog(self, ui, retry_command=None):
         """Show pro activation/features dialog. `ui` is the SafePDFUI instance."""
         try:
+            pal = (
+                ui._resolve_theme_palette()
+                if hasattr(ui, "_resolve_theme_palette")
+                else {
+                    "bg_main": "#ffffff",
+                    "bg_card": "#f8fafc",
+                    "fg_text": "#0f172a",
+                    "muted_text": "#475569",
+                    "border": "#cbd5e1",
+                    "accent": "#b62020",
+                }
+            )
+            bg_main = pal["bg_main"]
+            fg_text = pal["fg_text"]
+            muted_text = pal["muted_text"]
+            accent_color = pal.get("accent", "#b62020")
+
             dlg = tk.Toplevel(self.root)
             dlg.title(
                 self.language_manager.get("pro_dialog_title", "SafePDF Pro") if self.language_manager else "SafePDF Pro"
@@ -198,11 +215,13 @@ class UpdateUI:
             dlg.resizable(False, False)
             self._apply_window_icon(dlg)
 
-            dlg.geometry("720x580")
-            x = self.root.winfo_x() + max(0, (self.root.winfo_width() // 2) - 360)
-            y = self.root.winfo_y() + max(0, (self.root.winfo_height() // 2) - 290)
+            dlg_w = 720 if self.controller.is_pro_activated else 880
+            dlg_h = 580 if self.controller.is_pro_activated else 655
+            dlg.geometry(f"{dlg_w}x{dlg_h}")
+            x = self.root.winfo_x() + max(0, (self.root.winfo_width() // 2) - (dlg_w // 2))
+            y = self.root.winfo_y() + max(0, (self.root.winfo_height() // 2) - (dlg_h // 2))
             dlg.geometry(f"+{x}+{y}")
-            dlg.configure(bg="#ffffff")
+            dlg.configure(bg=bg_main)
 
             if self.controller.is_pro_activated:
                 tier_label = (getattr(self.controller, "license_tier", None) or "pro").replace("_", " ").upper()
@@ -457,11 +476,11 @@ class UpdateUI:
             activate_btn.pack(side="left", padx=(10, 0))
 
             if not self.controller.is_pro_activated:
-                def open_website():
+                def open_checkout(url):
                     try:
                         import webbrowser
 
-                        webbrowser.open("https://safepdf.de/")
+                        webbrowser.open(url)
                     except Exception:
                         messagebox.showerror(
                             "Error",
@@ -470,86 +489,137 @@ class UpdateUI:
                             else "Could not open website.",
                         )
 
-                plans_frame = tk.Frame(dlg, bg="#ffffff")
-                plans_frame.pack(fill="both", expand=True, padx=20, pady=(4, 16))
-                for col in range(3):
+                promo_bar = tk.Frame(dlg, bg="#101419", padx=12, pady=6)
+                promo_bar.pack(fill="x", padx=20, pady=(0, 8))
+                tk.Label(
+                    promo_bar,
+                    text=(
+                        self.language_manager.get(
+                            "pro_promo_banner",
+                            "Year-End Launch — 35% OFF all plans (Code: M5MFG8Y auto-applied at checkout)",
+                        )
+                        if self.language_manager
+                        else "Year-End Launch — 35% OFF all plans (Code: M5MFG8Y auto-applied at checkout)"
+                    ),
+                    font=(CommonElements.FONT, 9, "bold"),
+                    bg="#101419",
+                    fg="#ffffff",
+                ).pack(side="left")
+                tk.Label(
+                    promo_bar,
+                    text="M5MFG8Y",
+                    font=(CommonElements.FONT, 8, "bold"),
+                    bg=accent_color,
+                    fg="#ffffff",
+                    padx=8,
+                    pady=2,
+                ).pack(side="right")
+
+                plans_frame = tk.Frame(dlg, bg=bg_main)
+                plans_frame.pack(fill="both", expand=True, padx=20, pady=(4, 8))
+                for col in range(4):
                     plans_frame.grid_columnconfigure(col, weight=1, uniform="plans")
 
+                is_dark = bg_main.lower() not in ("#ffffff", "#f8fafc", "#f4f5f7")
+                card_default_bg = pal["bg_card"]
+                card_rec_bg = "#2b161b" if is_dark else "#fff8f8"
+
                 plans = [
+                    {
+                        "title": self.language_manager.get("plan_monthly_title", "Pro Monthly")
+                        if self.language_manager
+                        else "Pro Monthly",
+                        "price": self.language_manager.get("plan_monthly_price", "€1.94 / mo (was €2.99)")
+                        if self.language_manager
+                        else "€1.94 / mo (was €2.99)",
+                        "badge": None,
+                        "desc": self.language_manager.get(
+                            "plan_monthly_desc",
+                            "• Batch Processing (2+ files)\n• OCR PDF & PDF/A-2b\n• Redact, AES-256 & Watermark\n• Watch Folder Automation",
+                        )
+                        if self.language_manager
+                        else "• Batch Processing (2+ files)\n• OCR PDF & PDF/A-2b\n• Redact, AES-256 & Watermark\n• Watch Folder Automation",
+                        "highlight": False,
+                        "btn_bg": "#334155",
+                        "url": "https://safepdf.gumroad.com/l/month/M5MFG8Y",
+                    },
                     {
                         "title": self.language_manager.get("plan_annual_title", "Pro Annual")
                         if self.language_manager
                         else "Pro Annual",
-                        "price": self.language_manager.get("plan_annual_price", "€7 / year")
+                        "price": self.language_manager.get("plan_annual_price", "€19.49 / yr (was €29.99)")
                         if self.language_manager
-                        else "€7 / year",
+                        else "€19.49 / yr (was €29.99)",
                         "badge": None,
                         "desc": self.language_manager.get(
                             "plan_annual_desc",
-                            "• Batch Processing (2+ files)\n• Unlimited OCR & Ultra Compression\n• AES-256 Encryption & Watermark\n• Watch Folder Automation",
+                            "• Save ~16% vs. monthly\n• All Pro tools unlocked\n• Offline Ed25519 License Key\n• Zero telemetry",
                         )
                         if self.language_manager
-                        else "• Batch Processing (2+ files)\n• Unlimited OCR & Ultra Compression\n• AES-256 Encryption & Watermark\n• Watch Folder Automation",
+                        else "• Save ~16% vs. monthly\n• All Pro tools unlocked\n• Offline Ed25519 License Key\n• Zero telemetry",
                         "highlight": False,
                         "btn_bg": "#334155",
+                        "url": "https://safepdf.gumroad.com/l/annual/M5MFG8Y",
                     },
                     {
                         "title": self.language_manager.get("plan_lifetime_title", "Pro Lifetime")
                         if self.language_manager
                         else "Pro Lifetime",
-                        "price": self.language_manager.get("plan_lifetime_price", "€14 - One-Time")
+                        "price": self.language_manager.get("plan_lifetime_price", "€51.99 (was €79.99)")
                         if self.language_manager
-                        else "€14 - One-Time",
+                        else "€51.99 (was €79.99)",
                         "badge": self.language_manager.get("plan_popular_badge", "MOST POPULAR")
                         if self.language_manager
                         else "MOST POPULAR",
                         "desc": self.language_manager.get(
                             "plan_lifetime_desc",
-                            "• One-time payment, use forever\n• All Pro features included\n• 100% Offline Ed25519 License\n• Free version updates",
+                            "• No subscription — pay once, use forever\n• All Pro tools included\n• 100% Offline Ed25519 Key\n• Free future updates",
                         )
                         if self.language_manager
-                        else "• One-time payment, use forever\n• All Pro features included\n• 100% Offline Ed25519 License\n• Free version updates",
+                        else "• No subscription — pay once, use forever\n• All Pro tools included\n• 100% Offline Ed25519 Key\n• Free future updates",
                         "highlight": True,
                         "btn_bg": "#b62020",
+                        "url": "https://safepdf.gumroad.com/l/lifetime/M5MFG8Y",
                     },
                     {
-                        "title": self.language_manager.get("plan_b2b_title", "B2B Office & Team")
+                        "title": self.language_manager.get("plan_b2b_title", "B2B Office")
                         if self.language_manager
-                        else "B2B Office & Team",
-                        "price": self.language_manager.get("plan_b2b_price", "From €29")
+                        else "B2B Office",
+                        "price": self.language_manager.get("plan_b2b_price", "From €64.35 (-35%)")
                         if self.language_manager
-                        else "From €29",
+                        else "From €64.35 (-35%)",
                         "badge": "B2B TEAM",
                         "desc": self.language_manager.get(
                             "plan_b2b_desc",
-                            "• Multi-seat packs (5+ / Unlimited)\n• Organization badge in app\n• IT Silent Deployment\n• CLI (--activate-key) support",
+                            "• Multi-seat (5+ / Unlimited)\n• Organization badge in app\n• IT Silent Deployment\n• CLI & VAT Invoice",
                         )
                         if self.language_manager
-                        else "• Multi-seat packs (5+ / Unlimited)\n• Organization badge in app\n• IT Silent Deployment\n• CLI (--activate-key) support",
+                        else "• Multi-seat (5+ / Unlimited)\n• Organization badge in app\n• IT Silent Deployment\n• CLI & VAT Invoice",
                         "highlight": False,
                         "btn_bg": "#1e293b",
+                        "url": "https://safepdf.de/contact.html",
                     },
                 ]
 
                 for idx, plan in enumerate(plans):
-                    border_color = "#b62020" if plan["highlight"] else "#cbd5e1"
-                    card_bg = "#fff8f8" if plan["highlight"] else "#f8fafc"
+                    border_color = accent_color if plan["highlight"] else pal["border"]
+                    card_bg = card_rec_bg if plan["highlight"] else card_default_bg
                     card = tk.Frame(
                         plans_frame,
                         bg=card_bg,
                         highlightbackground=border_color,
                         highlightthickness=2 if plan["highlight"] else 1,
-                        padx=12,
-                        pady=12,
+                        padx=10,
+                        pady=10,
                     )
-                    card.grid(row=0, column=idx, sticky="nsew", padx=6, pady=4)
+                    card.grid(row=0, column=idx, sticky="nsew", padx=5, pady=4)
 
                     if plan["badge"]:
                         tk.Label(
                             card,
                             text=plan["badge"],
                             font=(CommonElements.FONT, 8, "bold"),
-                            bg="#b62020" if plan["highlight"] else "#1e293b",
+                            bg=accent_color if plan["highlight"] else "#1e293b",
                             fg="#ffffff",
                             padx=8,
                             pady=2,
@@ -562,7 +632,7 @@ class UpdateUI:
                         text=plan["title"],
                         font=(CommonElements.FONT, 11, "bold"),
                         bg=card_bg,
-                        fg="#0f172a",
+                        fg=fg_text,
                     ).pack(pady=(2, 4))
 
                     tk.Label(
@@ -570,7 +640,7 @@ class UpdateUI:
                         text=plan["price"],
                         font=(CommonElements.FONT, 12, "bold"),
                         bg=card_bg,
-                        fg="#b62020" if plan["highlight"] else "#0f172a",
+                        fg="#fb7185" if (plan["highlight"] and is_dark) else (accent_color if plan["highlight"] else fg_text),
                     ).pack(pady=(0, 8))
 
                     tk.Label(
@@ -578,25 +648,73 @@ class UpdateUI:
                         text=plan["desc"],
                         font=(CommonElements.FONT, 9),
                         bg=card_bg,
-                        fg="#475569",
+                        fg=muted_text,
                         justify="left",
+                        wraplength=175,
                     ).pack(fill="both", expand=True, pady=(0, 10))
 
+                    btn_text = (
+                        self.language_manager.get("pro_request_b2b", "Contact / Quote")
+                        if plan["url"].endswith("contact.html") and self.language_manager
+                        else (
+                            self.language_manager.get("pro_get_now", "Select Plan")
+                            if self.language_manager
+                            else "Select Plan"
+                        )
+                    )
                     tk.Button(
                         card,
-                        text=self.language_manager.get("pro_get_now", "Planı Seç")
-                        if self.language_manager
-                        else "Planı Seç",
-                        command=open_website,
+                        text=btn_text,
+                        command=lambda target_url=plan["url"]: open_checkout(target_url),
                         font=(CommonElements.FONT, 9, "bold"),
                         fg="#ffffff",
                         bg=plan["btn_bg"],
                         bd=0,
-                        padx=12,
+                        padx=10,
                         pady=6,
                         cursor="hand2",
                         relief=tk.FLAT,
                     ).pack(fill="x")
+
+                footer_bar = tk.Frame(dlg, bg=bg_main)
+                footer_bar.pack(fill="x", padx=20, pady=(2, 14))
+                tk.Label(
+                    footer_bar,
+                    text=(
+                        self.language_manager.get(
+                            "pro_trust_note",
+                            "No subscription on Lifetime • Instant Ed25519 key • 14-day refund",
+                        )
+                        if self.language_manager
+                        else "No subscription on Lifetime • Instant Ed25519 key • 14-day refund"
+                    ),
+                    font=(CommonElements.FONT, 8),
+                    bg=bg_main,
+                    fg=muted_text,
+                ).pack(side="left")
+
+                can_try = (
+                    hasattr(self.controller, "grant_pro_trial")
+                    and not getattr(self.controller, "pro_trial_used", False)
+                    and not getattr(self.controller, "pro_trial_active", False)
+                )
+                if can_try:
+                    def activate_single_trial():
+                        if self.controller.grant_pro_trial():
+                            dlg.destroy()
+                            self.update_pro_ui(ui)
+                            if callable(retry_command):
+                                retry_command()
+
+                    ttk.Button(
+                        footer_bar,
+                        text=(
+                            self.language_manager.get("btn_try_pro_free", "Try 1 Pro Tool Free (1 left)")
+                            if self.language_manager
+                            else "Try 1 Pro Tool Free (1 left)"
+                        ),
+                        command=activate_single_trial,
+                    ).pack(side="right")
 
         except Exception as e:
             logger.error(f"Error showing pro dialog: {e}", exc_info=True)

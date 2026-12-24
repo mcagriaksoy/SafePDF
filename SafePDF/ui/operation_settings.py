@@ -570,7 +570,7 @@ class OperationSettingsUI:
             info_frame,
             text=self.lang_manager.get(
                 "settings_to_ocr_bullet_future_pdf",
-                "• Searchable OCR PDF can be added later as a separate export option",
+                "• Searchable PDF keeps the original pages with an invisible, selectable text layer",
             ),
             foreground=CommonElements.FG_SECONDARY,
         ).pack(anchor="w")
@@ -600,6 +600,18 @@ class OperationSettingsUI:
             text=self.lang_manager.get("settings_ocr_output_docx", "DOCX"),
             variable=self.ocr_output_format_var,
             value="docx",
+        ).pack(anchor="w")
+        ttk.Radiobutton(
+            format_frame,
+            text=self.lang_manager.get("settings_ocr_output_pdf", "Searchable PDF"),
+            variable=self.ocr_output_format_var,
+            value="pdf",
+        ).pack(anchor="w")
+        ttk.Radiobutton(
+            format_frame,
+            text=self.lang_manager.get("settings_ocr_output_pdfa", "Searchable PDF/A (Archival)"),
+            variable=self.ocr_output_format_var,
+            value="pdfa",
         ).pack(anchor="w")
 
     def _inspect_pdf_summary(self, pdf_path: str, include_stats: bool = False) -> list[str]:
@@ -1202,3 +1214,161 @@ class OperationSettingsUI:
         ttk.Scale(op_row, from_=0.25, to=1.0, variable=opacity_var, orient="horizontal").pack(
             side="left", fill="x", expand=True
         )
+
+    def create_page_numbers_settings(self, position_var, format_var, start_num_var, font_size_var, page_spec_var):
+        """Create settings UI for stamping page numbers onto PDF pages."""
+        frame = ttk.LabelFrame(
+            self.settings_container,
+            text=self.lang_manager.get("settings_page_numbers_title", "Page Numbering Options"),
+            padding="10",
+        )
+        frame.pack(anchor="w", pady=5, fill="x")
+
+        grid_f = ttk.Frame(frame)
+        grid_f.pack(fill="x", pady=(0, 6))
+
+        ttk.Label(grid_f, text=self.lang_manager.get("settings_sign_position", "Position:")).grid(
+            row=0, column=0, sticky="w", padx=(0, 8), pady=3
+        )
+        ttk.Combobox(
+            grid_f,
+            textvariable=position_var,
+            values=("bottom_center", "bottom_right", "bottom_left", "top_center", "top_right", "top_left"),
+            state="readonly",
+            width=16,
+        ).grid(row=0, column=1, sticky="w", pady=3)
+
+        ttk.Label(grid_f, text=self.lang_manager.get("settings_page_numbers_format", "Format:")).grid(
+            row=1, column=0, sticky="w", padx=(0, 8), pady=3
+        )
+        ttk.Combobox(
+            grid_f,
+            textvariable=format_var,
+            values=("1_of_n", "1_slash_n", "numeric"),
+            state="readonly",
+            width=16,
+        ).grid(row=1, column=1, sticky="w", pady=3)
+
+        ttk.Label(grid_f, text=self.lang_manager.get("settings_page_numbers_start", "Start number:")).grid(
+            row=2, column=0, sticky="w", padx=(0, 8), pady=3
+        )
+        ttk.Spinbox(grid_f, from_=1, to=9999, textvariable=start_num_var, width=8).grid(
+            row=2, column=1, sticky="w", pady=3
+        )
+
+        ttk.Label(grid_f, text=self.lang_manager.get("settings_page_numbers_size", "Font size (pt):")).grid(
+            row=3, column=0, sticky="w", padx=(0, 8), pady=3
+        )
+        ttk.Spinbox(grid_f, from_=6, to=28, textvariable=font_size_var, width=8).grid(
+            row=3, column=1, sticky="w", pady=3
+        )
+
+        ttk.Label(
+            grid_f, text=self.lang_manager.get("settings_pages_spec", "Target pages (all, first, last, or 1-5):")
+        ).grid(row=4, column=0, sticky="w", padx=(0, 8), pady=3)
+        ttk.Combobox(
+            grid_f,
+            textvariable=page_spec_var,
+            values=("all", "first", "last", "2-999"),
+            width=16,
+        ).grid(row=4, column=1, sticky="w", pady=3)
+
+    def create_flatten_settings(self, flatten_annots_var, flatten_widgets_var):
+        """Create settings UI for flattening annotations and form fields."""
+        frame = ttk.LabelFrame(
+            self.settings_container,
+            text=self.lang_manager.get("settings_flatten_title", "Flatten PDF Content"),
+            padding="10",
+        )
+        frame.pack(anchor="w", pady=5, fill="x")
+
+        ttk.Label(
+            frame,
+            text=self.lang_manager.get(
+                "settings_flatten_desc",
+                "Convert comments, markup, and interactive form fields into permanent non-editable page graphics.",
+            ),
+            wraplength=520,
+            justify="left",
+        ).pack(anchor="w", pady=(0, 8))
+
+        ttk.Checkbutton(
+            frame,
+            text=self.lang_manager.get("settings_flatten_annots", "Flatten annotations, stamps & comments"),
+            variable=flatten_annots_var,
+        ).pack(anchor="w", pady=2)
+        ttk.Checkbutton(
+            frame,
+            text=self.lang_manager.get("settings_flatten_widgets", "Flatten fillable form fields (AcroForms)"),
+            variable=flatten_widgets_var,
+        ).pack(anchor="w", pady=2)
+
+    def create_crop_settings(self, left_mm_var, top_mm_var, right_mm_var, bottom_mm_var, page_spec_var):
+        """Create settings UI for trimming outer margins in millimetres."""
+        frame = ttk.LabelFrame(
+            self.settings_container,
+            text=self.lang_manager.get("settings_crop_title", "Crop Margins (mm)"),
+            padding="10",
+        )
+        frame.pack(anchor="w", pady=5, fill="x")
+
+        ttk.Label(
+            frame,
+            text=self.lang_manager.get(
+                "settings_crop_desc",
+                "Trim whitespace or scanner borders from selected pages. Values are in millimetres.",
+            ),
+            wraplength=520,
+            justify="left",
+        ).pack(anchor="w", pady=(0, 8))
+
+        grid_f = ttk.Frame(frame)
+        grid_f.pack(fill="x")
+
+        labels = [
+            (self.lang_manager.get("settings_crop_left", "Left (mm):"), left_mm_var, 0, 0),
+            (self.lang_manager.get("settings_crop_top", "Top (mm):"), top_mm_var, 0, 2),
+            (self.lang_manager.get("settings_crop_right", "Right (mm):"), right_mm_var, 1, 0),
+            (self.lang_manager.get("settings_crop_bottom", "Bottom (mm):"), bottom_mm_var, 1, 2),
+        ]
+        for lbl, var, r_idx, c_idx in labels:
+            ttk.Label(grid_f, text=lbl).grid(row=r_idx, column=c_idx, sticky="w", padx=(0, 6), pady=3)
+            ttk.Spinbox(grid_f, from_=0, to=150, increment=1, textvariable=var, width=8).grid(
+                row=r_idx, column=c_idx + 1, sticky="w", padx=(0, 16), pady=3
+            )
+
+        ttk.Label(
+            grid_f, text=self.lang_manager.get("settings_pages_spec", "Target pages (all, first, last, or 1-5):")
+        ).grid(row=2, column=0, columnspan=2, sticky="w", padx=(0, 8), pady=(6, 2))
+        ttk.Combobox(
+            grid_f,
+            textvariable=page_spec_var,
+            values=("all", "first", "last", "1"),
+            width=14,
+        ).grid(row=2, column=2, columnspan=2, sticky="w", pady=(6, 2))
+
+    def create_pdfa_settings(self, title_var):
+        """Create settings UI for PDF/A-2b archival conversion."""
+        frame = ttk.LabelFrame(
+            self.settings_container,
+            text=self.lang_manager.get("settings_pdfa_title", "PDF/A-2b Archival Export"),
+            padding="10",
+        )
+        frame.pack(anchor="w", pady=5, fill="x")
+
+        ttk.Label(
+            frame,
+            text=self.lang_manager.get(
+                "settings_pdfa_desc",
+                "Flattens annotations/forms, subsets fonts, embeds an sRGB OutputIntent, and writes PDF/A-2b XMP metadata locally.",
+            ),
+            wraplength=520,
+            justify="left",
+        ).pack(anchor="w", pady=(0, 8))
+
+        row = ttk.Frame(frame)
+        row.pack(fill="x")
+        ttk.Label(row, text=self.lang_manager.get("settings_pdfa_doc_title", "Document title (optional):")).pack(
+            side="left", padx=(0, 8)
+        )
+        ttk.Entry(row, textvariable=title_var, width=30).pack(side="left", fill="x", expand=True)

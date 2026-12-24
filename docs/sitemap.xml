@@ -40,9 +40,68 @@
 
   <url>
     <loc>https://safepdf.de/downloads.html</loc>
-    <lastmod>2026-10-18T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-24T00:00:00+00:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://safepdf.de/downloads.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://safepdf.de/de/downloads.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/downloads.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://safepdf.de/downloads.html" />
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/de/downloads.html</loc>
+    <lastmod>2026-12-24T00:00:00+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://safepdf.de/downloads.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://safepdf.de/de/downloads.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/downloads.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://safepdf.de/downloads.html" />
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/tr/downloads.html</loc>
+    <lastmod>2026-12-24T00:00:00+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://safepdf.de/downloads.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://safepdf.de/de/downloads.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/downloads.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://safepdf.de/downloads.html" />
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/contact.html</loc>
+    <lastmod>2026-12-24T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://safepdf.de/contact.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://safepdf.de/de/contact.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/contact.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://safepdf.de/contact.html" />
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/de/contact.html</loc>
+    <lastmod>2026-12-24T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://safepdf.de/contact.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://safepdf.de/de/contact.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/contact.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://safepdf.de/contact.html" />
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/tr/contact.html</loc>
+    <lastmod>2026-12-24T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://safepdf.de/contact.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://safepdf.de/de/contact.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/contact.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://safepdf.de/contact.html" />
   </url>
 
   <url>
@@ -542,5 +601,38 @@
     <lastmod>2026-12-22T00:00:00+00:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/pdf-to-pdfa.html</loc>
+    <lastmod>2026-12-24T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://safepdf.de/pdf-to-pdfa.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://safepdf.de/de/pdf-to-pdfa.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/pdf-to-pdfa.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://safepdf.de/pdf-to-pdfa.html" />
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/de/pdf-to-pdfa.html</loc>
+    <lastmod>2026-12-24T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://safepdf.de/pdf-to-pdfa.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://safepdf.de/de/pdf-to-pdfa.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/pdf-to-pdfa.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://safepdf.de/pdf-to-pdfa.html" />
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/tr/pdf-to-pdfa.html</loc>
+    <lastmod>2026-12-24T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://safepdf.de/pdf-to-pdfa.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://safepdf.de/de/pdf-to-pdfa.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/pdf-to-pdfa.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://safepdf.de/pdf-to-pdfa.html" />
   </url>
 </urlset>

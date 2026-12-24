@@ -26,8 +26,12 @@
         content="Download SafePDF for Windows, macOS, and Linux for private local PDF processing.">
     <meta name="twitter:image" content="https://safepdf.de/assets/SafePDF_Ad.avif">
     <link rel="canonical" href="https://safepdf.de/downloads.html">
+    <link rel="alternate" hreflang="en" href="https://safepdf.de/downloads.html">
+    <link rel="alternate" hreflang="de" href="https://safepdf.de/de/downloads.html">
+    <link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/downloads.html">
+    <link rel="alternate" hreflang="x-default" href="https://safepdf.de/downloads.html">
     <link rel="icon" href="/favicon.ico">
-    <link rel="stylesheet" href="style.css?v=1.2.4-mobile">
+    <link rel="stylesheet" href="style.css?v=1.2.5-mobile">
     <style>
         /* Scoped monochrome workstation treatment for downloads.html */
         body.mono-downloads {
@@ -351,9 +355,9 @@
     <script>
         // Fetch latest version and live stats via Cloudflare Edge-cached endpoint (with GitHub API fallback)
         const cachedStatsEndpoint = 'stats.json';
-        let latestVersion = 'v1.2.4';
-        let installerDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_iwin64.exe';
-        let portableDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_portable_win64.exe';
+        let latestVersion = 'v1.2.5';
+        let installerDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe';
+        let portableDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe';
 
         function fmtDownloads(n) {
             return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k+' : n + '+';
@@ -392,7 +396,7 @@
             }
         }
 
-        function applyReleaseUI(tagName, instUrl, portUrl, totalDownloads, assets) {
+        function applyReleaseUI(tagName, instUrl, portUrl, totalDownloads, assets, extraUrls) {
             if (tagName) latestVersion = tagName;
             if (instUrl) installerDownloadUrl = instUrl;
             if (portUrl) portableDownloadUrl = portUrl;
@@ -414,6 +418,28 @@
                     link.href = portableDownloadUrl;
                 });
             }
+
+            const assetList = Array.isArray(assets) ? assets : [];
+            const findBySuffix = (suffix) => {
+                const match = assetList.find(a => a && typeof a.name === 'string' && a.name.toLowerCase().endsWith(suffix));
+                return match ? match.download_url || match.browser_download_url : null;
+            };
+            const macUrl = (extraUrls && extraUrls.macos_url) || findBySuffix('.dmg');
+            const debUrl = (extraUrls && extraUrls.linux_deb_url) || findBySuffix('.deb');
+            const tarUrl = (extraUrls && extraUrls.linux_tar_url) || findBySuffix('.tar.gz');
+
+            [
+                ['.macos-dmg-link', macUrl],
+                ['.linux-deb-link', debUrl],
+                ['.linux-tar-link', tarUrl],
+            ].forEach(([sel, url]) => {
+                if (!url) return;
+                document.querySelectorAll(sel).forEach(link => {
+                    link.href = url;
+                    link.hidden = false;
+                });
+            });
+
             renderChecksums(assets, latestVersion);
         }
 
@@ -428,7 +454,8 @@
                             cached.latest.installer_url,
                             cached.latest.portable_url,
                             cached.total_downloads,
-                            cached.latest.assets
+                            cached.latest.assets,
+                            cached.latest
                         );
                         return;
                     }
@@ -442,6 +469,7 @@
                 const data = await response.json();
                 let instUrl = null;
                 let portUrl = null;
+                const extraUrls = {};
 
                 if (data && Array.isArray(data.assets)) {
                     const installerAsset = data.assets.find(asset =>
@@ -452,16 +480,25 @@
                     );
 
                     const portableAsset = data.assets.find(asset =>
-                        asset.name.toLowerCase().includes('portable') ||
-                        asset.name.toLowerCase().includes('.7z') ||
-                        asset.name.toLowerCase().includes('.zip')
+                        !asset.name.toLowerCase().includes('linux') && (
+                            asset.name.toLowerCase().includes('portable') ||
+                            asset.name.toLowerCase().includes('.7z') ||
+                            asset.name.toLowerCase().includes('.zip')
+                        )
                     );
+
+                    const dmgAsset = data.assets.find(a => a.name.toLowerCase().endsWith('.dmg'));
+                    const debAsset = data.assets.find(a => a.name.toLowerCase().endsWith('.deb'));
+                    const tarAsset = data.assets.find(a => a.name.toLowerCase().includes('linux') && a.name.toLowerCase().endsWith('.tar.gz'));
 
                     if (installerAsset) instUrl = installerAsset.browser_download_url;
                     if (portableAsset) portUrl = portableAsset.browser_download_url;
+                    if (dmgAsset) extraUrls.macos_url = dmgAsset.browser_download_url;
+                    if (debAsset) extraUrls.linux_deb_url = debAsset.browser_download_url;
+                    if (tarAsset) extraUrls.linux_tar_url = tarAsset.browser_download_url;
                 }
 
-                applyReleaseUI(data && data.tag_name, instUrl, portUrl, null, data && data.assets);
+                applyReleaseUI(data && data.tag_name, instUrl, portUrl, null, data && data.assets, extraUrls);
             } catch (error) {
                 console.error('Failed to fetch latest release:', error);
             }
@@ -513,7 +550,7 @@
                 <div class="mono-meta-row">
                     <div class="mono-meta-item">
                         <span class="mono-meta-label">Latest release</span>
-                        <span class="mono-meta-val version-number">v1.2.4</span>
+                        <span class="mono-meta-val version-number">v1.2.5</span>
                     </div>
                     <div class="mono-meta-item">
                         <span class="mono-meta-label">GitHub downloads</span>
@@ -526,12 +563,12 @@
                 </div>
 
                 <div class="mono-actions">
-                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_iwin64.exe"
+                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe"
                         class="mono-btn-primary windows-installer-link">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         Download Windows Installer (.exe)
                     </a>
-                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_portable_win64.exe"
+                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe"
                         class="mono-btn-secondary windows-portable-link">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                         Portable (.exe)
@@ -540,8 +577,8 @@
             </div>
 
             <figure class="mono-shot">
-                <img src="assets/app-file-preview.webp?v=1.2.4" fetchpriority="high" width="1000" height="615"
-                    alt="SafePDF v1.2.4 file drop zone with live PDF preview and magnifier zoom" />
+                <img src="assets/app-dark-mode.webp?v=1.2.5" fetchpriority="high" width="1000" height="615"
+                    alt="SafePDF Dark Mode operation grid showing Compress, Merge, Organize Pages, OCR Scan, AES-256 Encrypt, and Redact PDF" />
             </figure>
         </div>
     </header>
@@ -566,22 +603,29 @@
                             <td><strong>Windows</strong></td>
                             <td class="mono-muted-cell">Windows 10 / 11 (x64)</td>
                             <td>
-                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_iwin64.exe" class="mono-inline-link windows-installer-link">Installer (.exe)</a>
+                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe" class="mono-inline-link windows-installer-link">Installer (.exe)</a>
                                 &nbsp;&nbsp;
-                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_portable_win64.exe" class="mono-inline-link windows-portable-link">Portable (.exe)</a>
+                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe" class="mono-inline-link windows-portable-link">Portable (.exe)</a>
                                 &nbsp;&nbsp;
                                 <code class="mono-cmd">winget install mcagriaksoy.SafePDF</code>
                             </td>
                         </tr>
                         <tr>
                             <td><strong>macOS</strong></td>
-                            <td class="mono-muted-cell">macOS 10.15+ · Python 3.9+</td>
-                            <td><code class="mono-cmd">pip install SafePDF</code></td>
+                            <td class="mono-muted-cell">macOS 12+ (Apple Silicon / Intel) · Python 3.9+</td>
+                            <td>
+                                <a href="https://github.com/mcagriaksoy/SafePDF/releases" class="mono-inline-link macos-dmg-link" style="margin-right: 10px;" hidden>Disk Image (.dmg)</a>
+                                <code class="mono-cmd">pip install SafePDF</code>
+                            </td>
                         </tr>
                         <tr>
                             <td><strong>Linux</strong></td>
-                            <td class="mono-muted-cell">Most distributions · Python 3.9+</td>
-                            <td><code class="mono-cmd">pip install SafePDF</code></td>
+                            <td class="mono-muted-cell">Debian / Ubuntu (.deb) · Tarball · Python 3.9+</td>
+                            <td>
+                                <a href="https://github.com/mcagriaksoy/SafePDF/releases" class="mono-inline-link linux-deb-link" style="margin-right: 10px;" hidden>Package (.deb)</a>
+                                <a href="https://github.com/mcagriaksoy/SafePDF/releases" class="mono-inline-link linux-tar-link" style="margin-right: 10px;" hidden>Portable (.tar.gz)</a>
+                                <code class="mono-cmd">pip install SafePDF</code>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -602,7 +646,7 @@
 
                 <div style="font-size: 0.88rem; color: #b4becb;">
                     Verify provenance with GitHub CLI:
-                    <code id="attestation-cmd" class="mono-cmd-block">gh attestation verify SafePdf_v1.2.4_iwin64.exe --repo mcagriaksoy/SafePDF</code>
+                    <code id="attestation-cmd" class="mono-cmd-block">gh attestation verify SafePdf_v1.2.5_iwin64.exe --repo mcagriaksoy/SafePDF</code>
                 </div>
             </div>
         </section>
@@ -611,13 +655,13 @@
         <section class="mono-section">
             <div class="mono-two-col">
                 <div>
-                    <h2>What's new in <span class="version-number">v1.2.4</span></h2>
+                    <h2>What's new in <span class="version-number">v1.2.5</span></h2>
                     <ul class="mono-list">
-                        <li><strong>Visual Page Organizer:</strong> Reorder pages, rotate individual sheets, and delete unwanted pages from a thumbnail grid locally.</li>
-                        <li><strong>Visual PNG Signature &amp; Stamp:</strong> Place transparent PNG signatures or company seals with page, position, size, and opacity controls.</li>
-                        <li><strong>Windows Explorer Integration:</strong> Right-click any PDF ("Open with SafePDF") or launch via <code class="mono-cmd">--file</code>.</li>
-                        <li><strong>Default Output Folder &amp; Privacy Preferences:</strong> Persistent output folder, Strict Offline / Air-Gapped Mode, Zero-Trace on Exit, Auto-Open, and Reduce Motion.</li>
-                        <li><strong>Privacy Suite &amp; UI Polish:</strong> Metadata Wipe, Unlock PDF, Permanent Redaction (PRO), hover loupe preview, and DPI-aware Dark Mode.</li>
+                        <li><strong>Searchable OCR PDF &amp; PDF/A-2b Archive:</strong> Embed invisible Unicode selectable text layers onto scanned PDFs and convert documents to archival PDF/A-2b locally.</li>
+                        <li><strong>Page Numbers, Flatten PDF &amp; Crop Margins:</strong> Add formatted page numbers, flatten form fields/annotations permanently, and trim margins in millimetres.</li>
+                        <li><strong>macOS &amp; Linux Release Packages:</strong> Native macOS <code class="mono-cmd">.dmg</code> bundles and Linux <code class="mono-cmd">.deb</code> / <code class="mono-cmd">.tar.gz</code> packages alongside Windows builds.</li>
+                        <li><strong>Organize Pages, PNG Signature &amp; Privacy Suite:</strong> Reorder/delete pages, stamp transparent signatures, wipe XMP metadata, unlock PDFs, and redact sensitive terms locally.</li>
+                        <li><strong>1-Run Pro Free Trial &amp; Year-End Launch (-35%):</strong> Try 1 Pro tool free locally or unlock Monthly, Annual, or Lifetime (no subscription) with code <code class="mono-cmd">M5MFG8Y</code>.</li>
                     </ul>
                     <p style="margin-top: 16px;">
                         <a href="https://github.com/mcagriaksoy/SafePDF/releases/" class="mono-inline-link">View full release notes on GitHub</a>

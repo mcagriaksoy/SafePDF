@@ -34,31 +34,41 @@ SafePDF's core single-file tools are free and open source (GPL-3.0). Upgrading t
 
 ---
 
-## 4. Gumroad Tiers / Variants
+## 4. Gumroad Tiers / Variants (Year-End Launch: 35% OFF with code `M5MFG8Y`)
 
-### Tier 1: Pro Annual — `€7 / year`
-- **Name:** `Pro Annual (1 Year)`
-- **Price:** `€7` (or recurring yearly)
+### Tier 1: Pro Monthly — `€1.94 / month` (was `€2.99`)
+- **URL:** `https://safepdf.gumroad.com/l/month/M5MFG8Y`
+- **Name:** `Pro Monthly (1 Month)`
+- **Price:** `€2.99 / month` (`€1.94` with code `M5MFG8Y`)
 - **Summary:**
-  - All Pro features unlocked for 12 months (1 device)
-  - Batch Processing, AES-256 Encryption, Watermark, Unlimited OCR & Watch Folder
+  - Batch Processing, Searchable OCR PDF & PDF/A-2b, Permanent Redaction, AES-256 Encryption, Watermark & Watch Folder
   - 100% Offline Ed25519 License Key
 
-### Tier 2: Pro Lifetime — `€14` (Recommended / Most Popular)
+### Tier 2: Pro Annual — `€19.49 / year` (was `€29.99`)
+- **URL:** `https://safepdf.gumroad.com/l/annual/M5MFG8Y`
+- **Name:** `Pro Annual (1 Year)`
+- **Price:** `€29.99 / year` (`€19.49` with code `M5MFG8Y`)
+- **Summary:**
+  - Save ~16% compared to monthly billing
+  - All Pro features unlocked for 12 months (1 device)
+  - 100% Offline Ed25519 License Key
+
+### Tier 3: Pro Lifetime — `€51.99` (was `€79.99`, Recommended / Most Popular)
+- **URL:** `https://safepdf.gumroad.com/l/lifetime/M5MFG8Y`
 - **Name:** `Pro Lifetime (One-Time)`
-- **Price:** `€14`
+- **Price:** `€79.99` (`€51.99` with code `M5MFG8Y`)
 - **Summary:**
   - Pay once, use forever — license never expires
-  - All Pro features unlocked + free version updates
+  - All Pro features unlocked + free future updates
   - 100% Offline Ed25519 License Key (`expires_at: null`)
 
-### Tier 3: B2B Office & Team — `€29+`
+### Tier 4: B2B Office & Team — `From €64.35` (was `€99`)
 - **Name:** `B2B Office Pack (5+ Seats)`
-- **Price:** `€29`
+- **Price:** `From €99` (`From €64.35` with code `M5MFG8Y`)
 - **Summary:**
   - Multi-seat organization license (`org_name` badge in app header)
   - Silent IT deployment (`C:\ProgramData\SafePDF\license.key` or `/etc/safepdf/license.key`)
-  - CLI (`--activate-key`) & Inno Setup `/LICENSEKEY=` support
+  - CLI (`--activate-key`) & Inno Setup `/LICENSEKEY=` support + VAT invoice
 
 ---
 

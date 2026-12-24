@@ -18,19 +18,19 @@ const navLabels = {
     en: {
         features: "Features", converters: "Converters", pricing: "Pricing", downloads: "Downloads", guides: "Guides",
         newsBadge: "NEW",
-        newsText: "SafePDF v1.2.4 — Visual Page Organizer, PNG Signature Stamp & Air-Gapped Offline Mode",
+        newsText: "SafePDF v1.2.5 — Searchable OCR PDF/A, Page Numbers, Flatten, Crop & macOS/Linux Releases",
         support: "Support"
     },
     de: {
         features: "Funktionen", converters: "Konverter", pricing: "Preise", downloads: "Downloads", guides: "Anleitungen",
         newsBadge: "NEU",
-        newsText: "SafePDF v1.2.4 — Visueller Seiten-Organizer, PNG-Signatur & Strikter Offline-Modus",
+        newsText: "SafePDF v1.2.5 — Durchsuchbares OCR-PDF/A, Seitenzahlen, Glätten, Zuschnitt & macOS/Linux",
         support: "Support"
     },
     tr: {
         features: "Özellikler", converters: "Dönüştürücüler", pricing: "Fiyatlar", downloads: "İndir", guides: "Rehberler",
         newsBadge: "YENİ",
-        newsText: "SafePDF v1.2.4 — Görsel Sayfa Düzenleyici, PNG İmza/Kaşe ve Tam Çevrimdışı Mod",
+        newsText: "SafePDF v1.2.5 — Aranabilir OCR PDF/A, Sayfa Numarası, Düzleştir, Kırp ve macOS/Linux",
         support: "Destek"
     }
 };
@@ -73,6 +73,7 @@ function getNormalizedSlug(pathname = window.location.pathname) {
 // switching language keeps the user on the same page; otherwise it falls back
 // to the localised homepage.
 const TRANSLATED_PAGES = new Set([
+    "downloads.html", "contact.html", "pdf-to-pdfa.html",
     "pdf-to-word.html", "pdf-to-excel.html", "pdf-to-powerpoint.html",
     "pdf-to-jpg.html", "pdf-to-png.html", "pdf-to-text.html",
     "word-to-pdf.html", "excel-to-pdf.html", "powerpoint-to-pdf.html",
@@ -179,25 +180,26 @@ function createNavigation() {
     const brandLink = inLangFolder ? 'index.html' : (lang === 'en' ? 'index.html' : '/' + lang + '/');
     const flags = inLangFolder ? flagMapLangFolder : flagMap;
 
+    const localizedRootLink = (slug) => (inLangFolder || lang === 'en') ? `${base}${slug}` : `/${lang}/${slug}`;
     const links = [
         { href: `${anchorPrefix}#features`, text: labels.features },
         { href: `${anchorPrefix}#converters`, text: labels.converters },
         { href: `${anchorPrefix}#buy-pro`, text: labels.pricing },
-        { href: `${base}downloads.html`, text: labels.downloads },
+        { href: localizedRootLink('downloads.html'), text: labels.downloads },
         { href: `${base}guides.html`, text: labels.guides }
     ];
 
     const navContent = `
     <div class="top-news-bar">
         <div class="container top-news-inner">
-            <a href="${base}downloads.html" class="top-news-link">
+            <a href="${localizedRootLink('downloads.html')}" class="top-news-link">
                 <span class="top-news-badge">${labels.newsBadge}</span>
                 <span>${labels.newsText}</span>
                 <span aria-hidden="true">›</span>
             </a>
             <div class="top-news-utils">
                 <a href="https://github.com/mcagriaksoy/SafePDF" target="_blank" rel="noopener">GitHub</a>
-                <a href="${base}contact.html">${labels.support}</a>
+                <a href="${localizedRootLink('contact.html')}">${labels.support}</a>
             </div>
         </div>
     </div>

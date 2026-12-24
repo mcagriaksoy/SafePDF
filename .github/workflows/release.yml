@@ -94,9 +94,86 @@ jobs:
           path: release-artifacts/*.exe
           if-no-files-found: error
 
+  macos:
+    name: macOS bundle (.dmg)
+    needs: verify
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+
+      - name: Build macOS .app and .dmg
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          mkdir -p release-artifacts
+          python scripts/build_macos.py --version "$VERSION" --dist-dir release-artifacts
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-bundle
+          path: release-artifacts/*.dmg
+          if-no-files-found: error
+
+  linux:
+    name: Linux packages (.deb + .tar.gz)
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install system Tkinter and packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk dpkg
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+
+      - name: Build Linux .deb and .tar.gz packages
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          mkdir -p release-artifacts
+          python scripts/build_linux.py --version "$VERSION" --dist-dir release-artifacts
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-bundle
+          path: |
+            release-artifacts/*.deb
+            release-artifacts/*.tar.gz
+          if-no-files-found: error
+
   release:
     name: Publish GitHub Release
-    needs: [verify, windows]
+    needs: [verify, windows, macos, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write       # create the release and upload assets
@@ -108,10 +185,22 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download artifacts
+      - name: Download Windows artifacts
         uses: actions/download-artifact@v4
         with:
           name: windows-installer
+          path: release-artifacts
+
+      - name: Download macOS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-bundle
+          path: release-artifacts
+
+      - name: Download Linux artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-bundle
           path: release-artifacts
 
       - name: Generate changelog
@@ -136,14 +225,18 @@ jobs:
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: release-artifacts/*.exe
+          subject-path: release-artifacts/*
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           name: SafePDF v${{ needs.verify.outputs.version }}
           body_path: release_notes.md
-          files: release-artifacts/*.exe
+          files: |
+            release-artifacts/*.exe
+            release-artifacts/*.dmg
+            release-artifacts/*.deb
+            release-artifacts/*.tar.gz
           fail_on_unmatched_files: true
 
   winget:

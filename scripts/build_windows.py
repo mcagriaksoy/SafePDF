@@ -12,97 +12,37 @@ from __future__ import annotations
 
 import argparse
 import os
-import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-SAFE_PDF_DIR = REPO_ROOT / "SafePDF"
-
-EXCLUDED_MODULES = (
-    "scipy",
-    "networkx",
-    "matplotlib",
-    "pandas",
-    "numpy",
-    "pytest",
-    "IPython",
-    "jupyter",
-    "notebook",
-    "tkinter.test",
-    "test",
+from build_common import (  # noqa: E402
+    EXCLUDED_MODULES,
+    REPO_ROOT,
+    SAFE_PDF_DIR,
+    build_pyinstaller_command,
+    get_version,
+    write_github_outputs,
 )
-
-
-def get_version() -> str:
-    """Read ``__version__`` from ``SafePDF/__init__.py``."""
-    content = (SAFE_PDF_DIR / "__init__.py").read_text(encoding="utf-8")
-    match = re.search(r'__version__\s*=\s*["\']([^"\']+)["\']', content)
-    if not match:
-        raise SystemExit("Could not determine version from SafePDF/__init__.py")
-    return match.group(1)
 
 
 def build_command(
     name: str, dist_dir: Path, build_dir: Path, version: str, mode: str = "onefile"
 ) -> list[str]:
     """Assemble the PyInstaller command line."""
-    # PyInstaller uses ``;`` as the add-data separator on Windows and ``:`` elsewhere.
-    sep = ";" if os.name == "nt" else ":"
-
-    def add_data(sub: str) -> str:
-        return f"{SAFE_PDF_DIR / sub}{sep}{sub}"
-
-    mode_flag = "--onedir" if mode == "onedir" else "--onefile"
-
-    cmd = [
-        sys.executable,
-        "-m",
-        "PyInstaller",
-        "--noconfirm",
-        "--clean",
-        "--windowed",
-        "--noupx",
-        mode_flag,
-        "--name",
-        name,
-        "--icon",
-        str(SAFE_PDF_DIR / "assets" / "icon.ico"),
-        "--add-data",
-        add_data("assets"),
-        "--add-data",
-        add_data("ui"),
-        "--add-data",
-        add_data("ops"),
-        "--add-data",
-        add_data("ctrl"),
-        "--add-data",
-        add_data("logger"),
-        "--add-data",
-        add_data("text"),
-        "--add-data",
-        add_data("keys"),
-    ]
-    for mod in EXCLUDED_MODULES:
-        cmd += ["--exclude-module", mod]
-    cmd += [
-        "--distpath",
-        str(dist_dir),
-        "--workpath",
-        str(build_dir),
-        "--specpath",
-        str(build_dir),
-    ]
-
+    extra_args: list[str] = []
     # The Windows version resource is only understood on Windows.
     version_file = SAFE_PDF_DIR / "version.txt"
     if os.name == "nt" and version_file.exists():
-        cmd += ["--version-file", str(version_file)]
-
-    cmd.append(str(SAFE_PDF_DIR / "safe_pdf_app.py"))
-    return cmd
+        extra_args += ["--version-file", str(version_file)]
+    return build_pyinstaller_command(
+        name,
+        dist_dir,
+        build_dir,
+        mode=mode,
+        icon_path=SAFE_PDF_DIR / "assets" / "icon.ico",
+        extra_args=extra_args,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

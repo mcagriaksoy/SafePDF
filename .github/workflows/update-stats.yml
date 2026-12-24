@@ -57,6 +57,9 @@ jobs:
 
           installer_url = None
           portable_url = None
+          macos_url = None
+          linux_deb_url = None
+          linux_tar_url = None
           assets_out = []
           tag_name = latest_rel.get("tag_name") if latest_rel else None
 
@@ -67,8 +70,14 @@ jobs:
                   url = a.get("browser_download_url")
                   if (any(k in lower for k in ("installer", "setup", "iwin64")) and (lower.endswith(".exe") or lower.endswith(".msi"))):
                       installer_url = url
-                  elif any(k in lower for k in ("portable", ".7z", ".zip")):
+                  elif any(k in lower for k in ("portable", ".7z", ".zip")) and "linux" not in lower:
                       portable_url = url
+                  elif lower.endswith(".dmg") or lower.endswith(".pkg"):
+                      macos_url = url
+                  elif lower.endswith(".deb"):
+                      linux_deb_url = url
+                  elif "linux" in lower and lower.endswith(".tar.gz"):
+                      linux_tar_url = url
                   assets_out.append({
                       "name": name,
                       "size": a.get("size"),
@@ -85,6 +94,9 @@ jobs:
                   "tag_name": tag_name,
                   "installer_url": installer_url,
                   "portable_url": portable_url,
+                  "macos_url": macos_url,
+                  "linux_deb_url": linux_deb_url,
+                  "linux_tar_url": linux_tar_url,
                   "assets": assets_out,
               },
           }
