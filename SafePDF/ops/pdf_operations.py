@@ -6,7 +6,7 @@ Implements various PDF manipulation operations using PyPDF2/pypdf and Pillow
 import os
 from os import path as os_path
 from tempfile import mkstemp as tmp_mkstemp
-from typing import List, Tuple
+from typing import List, Tuple, Union
 
 from SafePDF.logger.logging_config import get_logger
 from SafePDF.ops.pdf2docx import PDFToWordConverter
@@ -334,56 +334,80 @@ class PDFOperations:
         self.jpeg_converter._cancel_requested = self._cancel_requested
         return self.jpeg_converter.pdf_to_jpg(input_path, output_dir, dpi)
 
-    def jpg_to_pdf(self, input_path: str, output_path: str) -> Tuple[bool, str]:
+    def jpg_to_pdf(self, input_path: Union[str, List[str]], output_path: str) -> Tuple[bool, str]:
         """
-        Convert a JPG/JPEG image to a single-page PDF.
+        Convert one or multiple images (JPG/JPEG/PNG/WEBP/BMP) into a single PDF.
 
         Args:
-            input_path: Input image file path
+            input_path: Single input image path or ordered list of image paths
             output_path: Output PDF file path
 
         Returns:
             Tuple of (success, message)
         """
+        pdf_images = []
         try:
             if not Image:
                 return False, self.language_manager.get(
                     "op_pil_unavailable", "PIL/Pillow not available"
                 ) if self.language_manager else "PIL/Pillow not available"
 
-            if not os_path.exists(input_path):
+            paths = [input_path] if isinstance(input_path, (str, os.PathLike)) else list(input_path or [])
+            paths = [str(p) for p in paths if p]
+            if not paths:
                 return False, self.language_manager.get(
                     "op_input_file_not_exist", "Input file does not exist"
                 ) if self.language_manager else "Input file does not exist"
 
-            self.update_progress(20)
+            for img_p in paths:
+                if not os_path.exists(img_p):
+                    return False, self.language_manager.get(
+                        "op_input_file_not_exist", "Input file does not exist"
+                    ) if self.language_manager else "Input file does not exist"
+
+            self.update_progress(15)
             self._ensure_parent_dir(output_path)
 
-            with Image.open(input_path) as source_image:
-                # PDF export requires an RGB-compatible image; flatten alpha if needed.
-                if source_image.mode in ("RGBA", "LA") or (
-                    source_image.mode == "P" and "transparency" in source_image.info
-                ):
-                    rgba_image = source_image.convert("RGBA")
-                    flattened = Image.new("RGB", source_image.size, (255, 255, 255))
-                    flattened.paste(rgba_image, mask=rgba_image.getchannel("A"))
-                    pdf_image = flattened
+            total = len(paths)
+            for idx, img_p in enumerate(paths):
+                with Image.open(img_p) as source_image:
+                    # PDF export requires RGB images; flatten any alpha/palette transparency onto white.
+                    if source_image.mode in ("RGBA", "LA") or (
+                        source_image.mode == "P" and "transparency" in source_image.info
+                    ):
+                        rgba_image = source_image.convert("RGBA")
+                        flattened = Image.new("RGB", source_image.size, (255, 255, 255))
+                        flattened.paste(rgba_image, mask=rgba_image.getchannel("A"))
+                        rgba_image.close()
+                        pdf_images.append(flattened)
+                    else:
+                        pdf_images.append(source_image.convert("RGB"))
+                self.update_progress(15 + int(55 * (idx + 1) / total))
+
+            def _write_pdf(tmpf):
+                first_image = pdf_images[0]
+                if len(pdf_images) > 1:
+                    first_image.save(
+                        tmpf,
+                        "PDF",
+                        save_all=True,
+                        append_images=pdf_images[1:],
+                        resolution=100.0,
+                    )
                 else:
-                    pdf_image = source_image.convert("RGB")
+                    first_image.save(tmpf, "PDF", resolution=100.0)
 
-                self.update_progress(70)
-
-                def _write_pdf(tmpf):
-                    pdf_image.save(tmpf, "PDF", resolution=100.0)
-
-                self._atomic_write_file(output_path, _write_pdf)
-
+            self._atomic_write_file(output_path, _write_pdf)
             self.update_progress(100)
-            success_msg = (
-                self.language_manager.get("op_jpg_to_pdf_success", "Image converted to PDF successfully")
-                if self.language_manager
-                else "Image converted to PDF successfully"
-            )
+
+            if len(paths) > 1:
+                success_msg = f"Combined {len(paths)} images into PDF successfully"
+            else:
+                success_msg = (
+                    self.language_manager.get("op_jpg_to_pdf_success", "Image converted to PDF successfully")
+                    if self.language_manager
+                    else "Image converted to PDF successfully"
+                )
             return True, success_msg
         except Exception as e:
             error_msg = (
@@ -392,6 +416,12 @@ class PDFOperations:
                 else "JPG to PDF conversion failed: {error}"
             )
             return False, error_msg.format(error=str(e))
+        finally:
+            for im in pdf_images:
+                try:
+                    im.close()
+                except Exception:
+                    pass
 
     def rotate_pdf(self, input_path: str, output_path: str, angle: int = 90) -> Tuple[bool, str]:
         """

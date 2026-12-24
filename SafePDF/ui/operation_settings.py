@@ -208,7 +208,7 @@ class OperationSettingsUI:
             self.settings_container,
             text=self.lang_manager.get(
                 "settings_jpg_to_pdf_intro",
-                "Convert a JPG/JPEG image into a single-page PDF document",
+                "Convert one or multiple JPG/PNG images into a PDF document",
             ),
         ).pack(anchor="w", pady=5)
 
@@ -219,7 +219,7 @@ class OperationSettingsUI:
             info_frame,
             text=self.lang_manager.get(
                 "settings_jpg_to_pdf_bullet_single",
-                "• Creates one PDF page from the selected image",
+                "• Creates one PDF page per selected image (combines multiple images into one PDF)",
             ),
             foreground=CommonElements.FG_SECONDARY,
         ).pack(anchor="w")

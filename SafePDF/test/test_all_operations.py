@@ -359,10 +359,43 @@ class TestAllSafePDFOperations(unittest.TestCase):
         ok_mix, _ = self.ctrl.select_file([str(SAMPLE_PDF), str(SAMPLE_JPG)])
         self.assertFalse(ok_mix)
 
+        # Watch Folder stays available even while an image is loaded
+        self.assertTrue(self.ctrl.is_operation_compatible("watch_folder", [str(SAMPLE_STAMP)]))
+
         # PNG -> PDF conversion produces a valid 1-page PDF
         out = self._run_op("jpg_to_pdf", SAMPLE_STAMP)
         with pymupdf.open(out) as doc:
             self.assertEqual(len(doc), 1)
+
+    def test_24_pro_batch_processes_every_selected_pdf(self):
+        out_dir = self._run_op(
+            "rotate",
+            SAMPLE_PDF,
+            files=[SAMPLE_PDF, SAMPLE_EXTRA, SAMPLE_EXTRA],
+            settings={"angle": 180},
+            activate_pro=True,
+        )
+        self.assertTrue(os.path.isdir(out_dir))
+        expected = [
+            Path(out_dir) / "sample_document_rotate.pdf",
+            Path(out_dir) / "sample_extra_rotate.pdf",
+            Path(out_dir) / "sample_extra_3_rotate.pdf",
+        ]
+        for fpath in expected:
+            self.assertTrue(fpath.is_file(), f"Missing batch output: {fpath}")
+            with pymupdf.open(str(fpath)) as doc:
+                self.assertEqual(doc[0].rotation, 180)
+
+    def test_25_pro_batch_multiple_images_into_single_pdf(self):
+        out_pdf = self._run_op(
+            "jpg_to_pdf",
+            SAMPLE_JPG,
+            files=[SAMPLE_JPG, SAMPLE_STAMP],
+            activate_pro=True,
+        )
+        self.assertTrue(os.path.isfile(out_pdf))
+        with pymupdf.open(out_pdf) as doc:
+            self.assertEqual(len(doc), 2)
 
 
 if __name__ == "__main__":

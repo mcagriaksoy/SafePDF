@@ -107,7 +107,7 @@ class SafePDFController:
         """Return True if `operation` supports all currently selected input `files`."""
         if not operation:
             return False
-        if not files:
+        if operation == "watch_folder" or not files:
             return True
         lowers = [str(f).lower() for f in files]
         if all(p.endswith(cls.IMAGE_EXTENSIONS) for p in lowers):
@@ -226,27 +226,25 @@ class SafePDFController:
             return count > 2
         return count >= 2
 
-    def prepare_output_paths(self, custom_output_path=None, use_default=True):
-        """Optimized output path preparation"""
-        if not use_default and custom_output_path:
-            if self.selected_operation in ["split", "to_jpg"]:
-                return None, custom_output_path
-            else:
-                return custom_output_path, None
-
-        # Respect global Default Output Folder preference if configured
+    def _resolve_base_output_dir(self, input_file: str, base_dir_override: str = None) -> str:
+        """Return the destination folder for an operation output."""
+        if base_dir_override:
+            makedirs(base_dir_override, exist_ok=True)
+            return base_dir_override
         pref_output_dir = str(self.app_settings.get("default_output_dir") or "").strip()
         if pref_output_dir:
             try:
                 makedirs(pref_output_dir, exist_ok=True)
-                base_dir = pref_output_dir
+                return pref_output_dir
             except Exception:
-                base_dir = os_path.dirname(self.selected_file)
-        else:
-            base_dir = os_path.dirname(self.selected_file)
-        file_stem = os_path.splitext(os_path.basename(self.selected_file))[0]
+                pass
+        return os_path.dirname(input_file)
 
-        # Default paths with minimal processing
+    def _default_output_for(self, input_file: str, base_dir_override: str = None, stem_suffix: str = ""):
+        """Compute default (output_path, output_dir) for a given input file and active operation."""
+        base_dir = self._resolve_base_output_dir(input_file, base_dir_override=base_dir_override)
+        file_stem = os_path.splitext(os_path.basename(input_file))[0] + stem_suffix
+
         if self.selected_operation in [
             "compress",
             "rotate",
@@ -309,12 +307,21 @@ class SafePDFController:
                 return f"{base_name}_cropped.pdf", None
             elif self.selected_operation == "pdfa":
                 return f"{base_name}_pdfa.pdf", None
+            return f"{base_name}_{self.selected_operation}.pdf", None
+
+        dir_path = os_path.join(base_dir, f"{file_stem}_{self.selected_operation}")
+        makedirs(dir_path, exist_ok=True)
+        return None, dir_path
+
+    def prepare_output_paths(self, custom_output_path=None, use_default=True):
+        """Optimized output path preparation"""
+        if not use_default and custom_output_path:
+            if self.selected_operation in ["split", "to_jpg"]:
+                return None, custom_output_path
             else:
-                return f"{base_name}_{self.selected_operation}.pdf", None
-        else:
-            output_dir = os_path.join(base_dir, f"{file_stem}_{self.selected_operation}")
-            makedirs(output_dir, exist_ok=True)
-            return None, output_dir
+                return custom_output_path, None
+
+        return self._default_output_for(self.selected_file)
 
     def execute_operation_async(self, output_path=None, output_dir=None):
         """Execute the selected operation asynchronously"""
@@ -330,208 +337,256 @@ class SafePDFController:
         thread.start()
         return True, "Operation started"
 
+    def _execute_single_file_operation(self, input_file: str, output_path: str, output_dir: str):
+        """Run the active per-file operation on a single `input_file`."""
+        op = self.selected_operation
+        if op == "compress":
+            quality = self.operation_settings.get("quality", "medium")
+            return self.pdf_ops.compress_pdf(input_file, output_path, quality)
+
+        if op == "split":
+            method = self.operation_settings.get("method", "pages")
+            page_range = self.operation_settings.get("page_range", None)
+            return self.pdf_ops.split_pdf(input_file, output_dir, method, page_range)
+
+        if op == "rotate":
+            angle = int(self.operation_settings.get("angle", 90))
+            return self.pdf_ops.rotate_pdf(input_file, output_path, angle)
+
+        if op == "repair":
+            return self.pdf_ops.repair_pdf(input_file, output_path)
+
+        if op == "to_jpg":
+            dpi = int(self.operation_settings.get("dpi", 200))
+            return self.pdf_ops.pdf_to_jpg(input_file, output_dir, dpi)
+
+        if op == "to_word":
+            self._emit_status(
+                self.language_manager.get("status_to_word_running", "Converting PDF text to DOCX...")
+                if self.language_manager
+                else "Converting PDF text to DOCX..."
+            )
+            return self.pdf_ops.pdf_to_word(input_file, output_path)
+
+        if op == "to_txt":
+            self._emit_status(
+                self.language_manager.get("status_to_txt_running", "Extracting selectable text from PDF...")
+                if self.language_manager
+                else "Extracting selectable text from PDF..."
+            )
+            return self.pdf_ops.pdf_to_txt(input_file, output_path)
+
+        if op == "to_ocr":
+            self._emit_status(
+                self.language_manager.get("status_to_ocr_running", "Preparing OCR engine...")
+                if self.language_manager
+                else "Preparing OCR engine..."
+            )
+            ocr_format = self.operation_settings.get("ocr_output_format", "txt")
+            if ocr_format == "pdfa":
+                return self.pdf_ops.pdf_ocr_to_pdf(input_file, output_path, as_pdfa=True)
+            if ocr_format == "pdf":
+                return self.pdf_ops.pdf_ocr_to_pdf(input_file, output_path)
+            if ocr_format == "docx":
+                return self.pdf_ops.pdf_ocr_to_docx(input_file, output_path)
+            return self.pdf_ops.pdf_ocr_to_txt(input_file, output_path)
+
+        if op == "extract_info":
+            self._emit_status(
+                self.language_manager.get(
+                    "status_extract_info_running", "Extracting PDF metadata and hidden information..."
+                )
+                if self.language_manager
+                else "Extracting PDF metadata and hidden information..."
+            )
+            return self.pdf_ops.extract_hidden_info(input_file, output_path)
+
+        if op == "encrypt":
+            if not self.is_pro_feature_enabled("encrypt"):
+                return False, "AES-256 Encryption requires SafePDF Pro or B2B."
+            password = self.operation_settings.get("encrypt_password", "")
+            return self.pdf_ops.encrypt_pdf(input_file, output_path, password)
+
+        if op == "watermark":
+            if not self.is_pro_feature_enabled("watermark"):
+                return False, "PDF Watermark requires SafePDF Pro or B2B."
+            wm_text = self.operation_settings.get("watermark_text", "CONFIDENTIAL")
+            opacity = float(self.operation_settings.get("watermark_opacity", 0.25))
+            return self.pdf_ops.watermark_pdf(input_file, output_path, wm_text, opacity)
+
+        if op == "sanitize":
+            strip_annots = bool(self.operation_settings.get("strip_annotations", True))
+            return self.pdf_ops.sanitize_metadata(input_file, output_path, strip_annots)
+
+        if op == "decrypt":
+            password = self.operation_settings.get("decrypt_password", "")
+            return self.pdf_ops.decrypt_pdf(input_file, output_path, password)
+
+        if op == "redact":
+            if not self.is_pro_feature_enabled("redact"):
+                return False, "Permanent Redaction requires SafePDF Pro or B2B."
+            terms = self.operation_settings.get("redact_terms", "")
+            return self.pdf_ops.redact_pdf(input_file, output_path, terms)
+
+        if op == "organize":
+            page_plan = self.operation_settings.get("organize_page_plan") or []
+            return self.pdf_ops.organize_pages(input_file, output_path, page_plan)
+
+        if op == "sign":
+            return self.pdf_ops.sign_pdf(
+                input_file,
+                output_path,
+                self.operation_settings.get("sign_image_path", ""),
+                page_spec=self.operation_settings.get("sign_page_spec", "last"),
+                position=self.operation_settings.get("sign_position", "bottom_right"),
+                width_pct=float(self.operation_settings.get("sign_width_pct", 25.0)),
+                opacity=float(self.operation_settings.get("sign_opacity", 1.0)),
+            )
+
+        if op == "page_numbers":
+            return self.pdf_ops.add_page_numbers(
+                input_file,
+                output_path,
+                position=self.operation_settings.get("page_num_position", "bottom_center"),
+                format_style=self.operation_settings.get("page_num_format", "1_of_n"),
+                start_num=int(self.operation_settings.get("page_num_start", 1) or 1),
+                font_size=float(self.operation_settings.get("page_num_size", 10.0) or 10.0),
+                page_spec=self.operation_settings.get("page_num_spec", "all"),
+            )
+
+        if op == "flatten":
+            return self.pdf_ops.flatten_pdf(
+                input_file,
+                output_path,
+                flatten_annots=bool(self.operation_settings.get("flatten_annots", True)),
+                flatten_widgets=bool(self.operation_settings.get("flatten_widgets", True)),
+            )
+
+        if op == "crop":
+            return self.pdf_ops.crop_pdf(
+                input_file,
+                output_path,
+                left_mm=float(self.operation_settings.get("crop_left_mm", 10.0) or 0.0),
+                top_mm=float(self.operation_settings.get("crop_top_mm", 10.0) or 0.0),
+                right_mm=float(self.operation_settings.get("crop_right_mm", 10.0) or 0.0),
+                bottom_mm=float(self.operation_settings.get("crop_bottom_mm", 10.0) or 0.0),
+                page_spec=self.operation_settings.get("crop_page_spec", "all"),
+            )
+
+        if op == "pdfa":
+            return self.pdf_ops.convert_to_pdfa(
+                input_file,
+                output_path,
+                title=str(self.operation_settings.get("pdfa_title", "") or ""),
+            )
+
+        return False, f"Unsupported operation: {op}"
+
     def _run_operation_thread(self, output_path, output_dir):
-        """Run the PDF operation in a separate thread"""
+        """Run the PDF operation (single-file, multi-image, merge, or batch) in a background thread."""
         try:
             success = False
             message = ""
+            final_output = output_path or output_dir
 
-            # Execute operation based on type
-            if self.selected_operation == "compress":
-                quality = self.operation_settings.get("quality", "medium")
-                success, message = self.pdf_ops.compress_pdf(self.selected_file, output_path, quality)
+            if hasattr(self.pdf_ops, "_cancel_requested"):
+                self.pdf_ops._cancel_requested = False
 
-            elif self.selected_operation == "split":
-                method = self.operation_settings.get("method", "pages")
-                page_range = self.operation_settings.get("page_range", None)
-                success, message = self.pdf_ops.split_pdf(self.selected_file, output_dir, method, page_range)
+            files = list(self.selected_files or ([self.selected_file] if self.selected_file else []))
 
-            elif self.selected_operation == "rotate":
-                angle = int(self.operation_settings.get("angle", 90))
-                success, message = self.pdf_ops.rotate_pdf(self.selected_file, output_path, angle)
-
-            elif self.selected_operation == "repair":
-                success, message = self.pdf_ops.repair_pdf(self.selected_file, output_path)
-
-            elif self.selected_operation == "to_jpg":
-                dpi = int(self.operation_settings.get("dpi", 200))
-                success, message = self.pdf_ops.pdf_to_jpg(self.selected_file, output_dir, dpi)
-
-            elif self.selected_operation == "jpg_to_pdf":
-                success, message = self.pdf_ops.jpg_to_pdf(self.selected_file, output_path)
-
-            elif self.selected_operation == "merge":
-                # Merge operation: use all selected files
-                if len(self.selected_files) < 2:
+            if self.selected_operation == "merge":
+                if len(files) < 2:
                     success = False
                     message = "Merge requires at least 2 PDF files to be selected."
+                elif len(files) > 2 and not (self.is_pro_activated or self.pro_trial_active):
+                    success = False
+                    message = "Batch processing (3+ files merge) requires SafePDF Pro or B2B."
                 else:
-                    # Use all selected files in order
-                    input_paths = self.selected_files
-
-                    # Prepare output file path (single file)
-                    output_path, _ = self.prepare_output_paths(custom_output_path=None, use_default=True)
-
+                    if not output_path:
+                        output_path, _ = self.prepare_output_paths(custom_output_path=None, use_default=True)
                     try:
-                        success, message = self.pdf_ops.merge_pdfs(input_paths, output_path)
-                        if success:
-                            self.current_output = output_path
+                        success, message = self.pdf_ops.merge_pdfs(files, output_path)
+                        final_output = output_path if success else None
                     except Exception as e:
                         success = False
                         message = f"Merge failed: {e}"
 
-            elif self.selected_operation == "to_word":
-                # PDF to Word conversion
-                self._emit_status(
-                    self.language_manager.get(
-                        "status_to_word_running",
-                        "Converting PDF text to DOCX...",
-                    )
-                    if self.language_manager
-                    else "Converting PDF text to DOCX..."
-                )
-                success, message = self.pdf_ops.pdf_to_word(self.selected_file, output_path)
-
-            elif self.selected_operation == "to_txt":
-                # PDF to TXT conversion
-                self._emit_status(
-                    self.language_manager.get(
-                        "status_to_txt_running",
-                        "Extracting selectable text from PDF...",
-                    )
-                    if self.language_manager
-                    else "Extracting selectable text from PDF..."
-                )
-                success, message = self.pdf_ops.pdf_to_txt(self.selected_file, output_path)
-
-            elif self.selected_operation == "to_ocr":
-                # OCR-based PDF conversion
-                self._emit_status(
-                    self.language_manager.get(
-                        "status_to_ocr_running",
-                        "Preparing OCR engine...",
-                    )
-                    if self.language_manager
-                    else "Preparing OCR engine..."
-                )
-                ocr_format = self.operation_settings.get("ocr_output_format", "txt")
-                if ocr_format == "pdfa":
-                    success, message = self.pdf_ops.pdf_ocr_to_pdf(self.selected_file, output_path, as_pdfa=True)
-                elif ocr_format == "pdf":
-                    success, message = self.pdf_ops.pdf_ocr_to_pdf(self.selected_file, output_path)
-                elif ocr_format == "docx":
-                    success, message = self.pdf_ops.pdf_ocr_to_docx(self.selected_file, output_path)
+            elif self.selected_operation == "jpg_to_pdf":
+                if len(files) > 1 and not (self.is_pro_activated or self.pro_trial_active):
+                    success = False
+                    message = "Batch processing (multiple images to PDF) requires SafePDF Pro or B2B."
                 else:
-                    success, message = self.pdf_ops.pdf_ocr_to_txt(self.selected_file, output_path)
+                    img_input = files if len(files) > 1 else self.selected_file
+                    success, message = self.pdf_ops.jpg_to_pdf(img_input, output_path)
+                    final_output = output_path if success else None
 
-            elif self.selected_operation == "extract_info":
-                # Extract hidden information
-                self._emit_status(
-                    self.language_manager.get(
-                        "status_extract_info_running",
-                        "Extracting PDF metadata and hidden information...",
-                    )
-                    if self.language_manager
-                    else "Extracting PDF metadata and hidden information..."
-                )
-                success, message = self.pdf_ops.extract_hidden_info(self.selected_file, output_path)
-
-            elif self.selected_operation == "encrypt":
-                if not self.is_pro_feature_enabled("encrypt"):
-                    success, message = False, "AES-256 Encryption requires SafePDF Pro or B2B."
+            elif len(files) > 1:
+                if not (self.is_pro_activated or self.pro_trial_active):
+                    success = False
+                    message = "Batch processing (multiple files) requires SafePDF Pro or B2B."
                 else:
-                    password = self.operation_settings.get("encrypt_password", "")
-                    success, message = self.pdf_ops.encrypt_pdf(self.selected_file, output_path, password)
+                    batch_dir_override = output_dir or (os_path.dirname(output_path) if output_path else None)
+                    seen_stems = set()
+                    succeeded = []
+                    failed = []
+                    total = len(files)
+                    for idx, src_path in enumerate(files):
+                        if getattr(self.pdf_ops, "_cancel_requested", False):
+                            failed.append((os_path.basename(src_path), "Cancelled by user"))
+                            break
 
-            elif self.selected_operation == "watermark":
-                if not self.is_pro_feature_enabled("watermark"):
-                    success, message = False, "PDF Watermark requires SafePDF Pro or B2B."
-                else:
-                    wm_text = self.operation_settings.get("watermark_text", "CONFIDENTIAL")
-                    opacity = float(self.operation_settings.get("watermark_opacity", 0.25))
-                    success, message = self.pdf_ops.watermark_pdf(self.selected_file, output_path, wm_text, opacity)
+                        self._emit_status(f"Batch {idx + 1}/{total}: {os_path.basename(src_path)}")
+                        if self.progress_callback:
+                            try:
+                                self.progress_callback(int((idx / total) * 100))
+                            except Exception:
+                                pass
 
-            elif self.selected_operation == "sanitize":
-                strip_annots = bool(self.operation_settings.get("strip_annotations", True))
-                success, message = self.pdf_ops.sanitize_metadata(self.selected_file, output_path, strip_annots)
+                        raw_stem = os_path.splitext(os_path.basename(src_path))[0]
+                        suffix = f"_{idx + 1}" if raw_stem in seen_stems else ""
+                        seen_stems.add(raw_stem)
 
-            elif self.selected_operation == "decrypt":
-                password = self.operation_settings.get("decrypt_password", "")
-                success, message = self.pdf_ops.decrypt_pdf(self.selected_file, output_path, password)
+                        item_out_path, item_out_dir = self._default_output_for(
+                            src_path, base_dir_override=batch_dir_override, stem_suffix=suffix
+                        )
+                        ok, msg = self._execute_single_file_operation(src_path, item_out_path, item_out_dir)
+                        if ok:
+                            succeeded.append(item_out_path or item_out_dir)
+                        else:
+                            failed.append((os_path.basename(src_path), msg))
 
-            elif self.selected_operation == "redact":
-                if not self.is_pro_feature_enabled("redact"):
-                    success, message = False, "Permanent Redaction requires SafePDF Pro or B2B."
-                else:
-                    terms = self.operation_settings.get("redact_terms", "")
-                    success, message = self.pdf_ops.redact_pdf(self.selected_file, output_path, terms)
+                    if self.progress_callback:
+                        try:
+                            self.progress_callback(100)
+                        except Exception:
+                            pass
 
-            elif self.selected_operation == "organize":
-                page_plan = self.operation_settings.get("organize_page_plan") or []
-                success, message = self.pdf_ops.organize_pages(self.selected_file, output_path, page_plan)
+                    if succeeded and not failed:
+                        success = True
+                        out_folder = os_path.dirname(succeeded[0])
+                        final_output = out_folder
+                        message = f"Batch completed: {len(succeeded)}/{total} files processed into {out_folder}"
+                    elif succeeded:
+                        success = False
+                        final_output = os_path.dirname(succeeded[0])
+                        err_summary = "; ".join(f"{name}: {err}" for name, err in failed[:3])
+                        message = f"Batch partial: {len(succeeded)}/{total} succeeded, {len(failed)} failed ({err_summary})"
+                    else:
+                        success = False
+                        final_output = None
+                        err_summary = "; ".join(f"{name}: {err}" for name, err in failed[:3])
+                        message = f"Batch failed: {err_summary}"
+            else:
+                success, message = self._execute_single_file_operation(self.selected_file, output_path, output_dir)
+                final_output = (output_path or output_dir) if success else None
 
-            elif self.selected_operation == "sign":
-                image_path = self.operation_settings.get("sign_image_path", "")
-                page_spec = self.operation_settings.get("sign_page_spec", "last")
-                position = self.operation_settings.get("sign_position", "bottom_right")
-                width_pct = float(self.operation_settings.get("sign_width_pct", 25.0))
-                opacity = float(self.operation_settings.get("sign_opacity", 1.0))
-                success, message = self.pdf_ops.sign_pdf(
-                    self.selected_file,
-                    output_path,
-                    image_path,
-                    page_spec=page_spec,
-                    position=position,
-                    width_pct=width_pct,
-                    opacity=opacity,
-                )
-
-            elif self.selected_operation == "page_numbers":
-                success, message = self.pdf_ops.add_page_numbers(
-                    self.selected_file,
-                    output_path,
-                    position=self.operation_settings.get("page_num_position", "bottom_center"),
-                    format_style=self.operation_settings.get("page_num_format", "1_of_n"),
-                    start_num=int(self.operation_settings.get("page_num_start", 1) or 1),
-                    font_size=float(self.operation_settings.get("page_num_size", 10.0) or 10.0),
-                    page_spec=self.operation_settings.get("page_num_spec", "all"),
-                )
-
-            elif self.selected_operation == "flatten":
-                success, message = self.pdf_ops.flatten_pdf(
-                    self.selected_file,
-                    output_path,
-                    flatten_annots=bool(self.operation_settings.get("flatten_annots", True)),
-                    flatten_widgets=bool(self.operation_settings.get("flatten_widgets", True)),
-                )
-
-            elif self.selected_operation == "crop":
-                success, message = self.pdf_ops.crop_pdf(
-                    self.selected_file,
-                    output_path,
-                    left_mm=float(self.operation_settings.get("crop_left_mm", 10.0) or 0.0),
-                    top_mm=float(self.operation_settings.get("crop_top_mm", 10.0) or 0.0),
-                    right_mm=float(self.operation_settings.get("crop_right_mm", 10.0) or 0.0),
-                    bottom_mm=float(self.operation_settings.get("crop_bottom_mm", 10.0) or 0.0),
-                    page_spec=self.operation_settings.get("crop_page_spec", "all"),
-                )
-
-            elif self.selected_operation == "pdfa":
-                success, message = self.pdf_ops.convert_to_pdfa(
-                    self.selected_file,
-                    output_path,
-                    title=str(self.operation_settings.get("pdfa_title", "") or ""),
-                )
-
-            # Store current output location
-            self.current_output = output_path or output_dir if success else None
+            self.current_output = final_output if success else None
 
             if success and self.pro_trial_active and not self.is_pro_activated:
-                used_on_batch = len(self.selected_files) >= (3 if self.selected_operation == "merge" else 2)
+                used_on_batch = len(files) >= (3 if self.selected_operation == "merge" else 2)
                 if used_on_batch or self.selected_operation in ("to_ocr", "encrypt", "watermark", "redact"):
                     self.consume_pro_trial()
 
-            # Notify completion
             if self.completion_callback:
                 self.completion_callback(success, message, self.current_output)
 
