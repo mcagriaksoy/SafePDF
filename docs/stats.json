@@ -1,45 +1,27 @@
 {
   "ok": true,
-  "updated_at": "2026-12-24T12:30:02Z",
+  "updated_at": "2026-12-24T12:33:24Z",
   "stars": 12,
   "total_downloads": 3467,
   "latest": {
-    "tag_name": "v1.2.5",
-    "installer_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe",
-    "portable_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe",
-    "macos_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_macos_arm64.dmg",
-    "linux_deb_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_linux_amd64.deb",
-    "linux_tar_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_linux_x86_64.tar.gz",
+    "tag_name": "v1.2.4",
+    "installer_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_iwin64.exe",
+    "portable_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_portable_win64.exe",
+    "macos_url": null,
+    "linux_deb_url": null,
+    "linux_tar_url": null,
     "assets": [
       {
-        "name": "SafePdf_v1.2.5_iwin64.exe",
-        "size": 44098156,
-        "digest": "sha256:77a3dd6d3ea0542f28953bdd01a4ee4bb27d9a4abb293a72e4667934201a5edc",
-        "download_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe"
+        "name": "SafePdf_v1.2.4_iwin64.exe",
+        "size": 43990101,
+        "digest": "sha256:6801704b3046c236117a398c5b3c19ccaf5b14553796104d64682166b5d0f36c",
+        "download_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_iwin64.exe"
       },
       {
-        "name": "SafePdf_v1.2.5_linux_amd64.deb",
-        "size": 67773802,
-        "digest": "sha256:b6c45be0bcaac07fcd334552d5150772fb11fc69abc70c87bd10272b86300cf4",
-        "download_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_linux_amd64.deb"
-      },
-      {
-        "name": "SafePdf_v1.2.5_linux_x86_64.tar.gz",
-        "size": 82974812,
-        "digest": "sha256:74e30480ee20dbb09e42f8633cfe34059fc7e9f2e40f9e388d16bbc0556fb7e6",
-        "download_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_linux_x86_64.tar.gz"
-      },
-      {
-        "name": "SafePdf_v1.2.5_macos_arm64.dmg",
-        "size": 65041798,
-        "digest": "sha256:97da0925afd48cfb35c83b870ca1f41d4bb95b6f16fd460c4dacc1b592e45c18",
-        "download_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_macos_arm64.dmg"
-      },
-      {
-        "name": "SafePdf_v1.2.5_portable_win64.exe",
-        "size": 57700372,
-        "digest": "sha256:00e62a4288cf2b7c71dec9a9321ace406239456a9907e091099cf987b41401f2",
-        "download_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe"
+        "name": "SafePdf_v1.2.4_portable_win64.exe",
+        "size": 57564956,
+        "digest": "sha256:0fcb1b0a0ac7e57e1f73b181647656da0dc3cb155bda84147a271f431dcb6496",
+        "download_url": "https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.4/SafePdf_v1.2.4_portable_win64.exe"
       }
     ]
   }
