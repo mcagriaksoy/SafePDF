@@ -205,7 +205,7 @@
                     <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe" class="mono-btn-secondary windows-portable-link">Portable (.exe)</a>
                 </div>
                 <p style="margin: 12px 0 0; font-size: 0.84rem; color: #94a3b8; line-height: 1.45;">
-                    SmartScreen-Hinweis: Bei unsignierten Open-Source-Builds auf <strong style="color:#e2e8f0;">Weitere Informationen &rarr; Trotzdem ausführen</strong> klicken (oder <code style="color:#f8fafc;">winget install mcagriaksoy.SafePDF</code> nutzen).
+                    SmartScreen-Hinweis: Auf <strong style="color:#e2e8f0;">Weitere Informationen &rarr; Trotzdem ausführen</strong> klicken oder <code style="color:#f8fafc;">winget install mcagriaksoy.SafePDF</code> nutzen. <a href="smartscreen-guide.html" class="mono-inline-link" style="margin-left: 4px;">Zur SmartScreen-Anleitung &rarr;</a>
                 </p>
             </div>
 
@@ -264,7 +264,7 @@
                 <h2 id="verify-heading">Integrität prüfen &amp; Windows SmartScreen</h2>
                 <p class="mono-sub">Alle Releases werden transparent über <strong style="color:#fff;">GitHub Actions</strong> mit signierter Build-Provenance erstellt. Da SafePDF ein unabhängiges Open-Source-Projekt ohne kommerzielles Authenticode-Zertifikat ist, kann SmartScreen bei neuen Versionen einen Hinweis anzeigen.</p>
                 <div id="checksum-list" style="margin:14px 0 18px;"><div style="font-size:.88rem; color:#94a3b8;">Lade aktuelle SHA-256-Prüfsummen…</div></div>
-                <div style="font-size:.88rem; color:#b4becb;">Provenance mit GitHub CLI prüfen: <code id="attestation-cmd" class="mono-cmd-block">gh attestation verify SafePdf_v1.2.5_iwin64.exe --repo mcagriaksoy/SafePDF</code></div>
+                <div style="font-size:.88rem; color:#b4becb;">Provenance mit GitHub CLI prüfen (<a href="smartscreen-guide.html" class="mono-inline-link">SmartScreen- &amp; Prüf-Ratgeber</a>): <code id="attestation-cmd" class="mono-cmd-block">gh attestation verify SafePdf_v1.2.5_iwin64.exe --repo mcagriaksoy/SafePDF</code></div>
             </div>
         </section>
 

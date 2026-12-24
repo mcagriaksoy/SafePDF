@@ -73,7 +73,7 @@ function getNormalizedSlug(pathname = window.location.pathname) {
 // switching language keeps the user on the same page; otherwise it falls back
 // to the localised homepage.
 const TRANSLATED_PAGES = new Set([
-    "downloads.html", "contact.html", "pdf-to-pdfa.html",
+    "downloads.html", "contact.html", "pdf-to-pdfa.html", "smartscreen-guide.html",
     "pdf-to-word.html", "pdf-to-excel.html", "pdf-to-powerpoint.html",
     "pdf-to-jpg.html", "pdf-to-png.html", "pdf-to-text.html",
     "word-to-pdf.html", "excel-to-pdf.html", "powerpoint-to-pdf.html",

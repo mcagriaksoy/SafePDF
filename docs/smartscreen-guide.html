@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Windows SmartScreen Warning Guide — How to Verify &amp; Run SafePDF Safely</title>
+    <meta name="description" content="Why Windows SmartScreen shows 'Windows protected your PC' on open-source apps like SafePDF, how to verify the SHA-256 checksum and GitHub build provenance, and how to install safely." />
+    <meta name="keywords" content="SafePDF SmartScreen, Windows protected your PC SafePDF, verify SafePDF SHA-256, gh attestation verify, winget install SafePDF" />
+    <meta name="author" content="mcagriaksoy">
+    <meta name="robots" content="index,follow">
+    <meta name="language" content="en">
+
+    <meta property="og:title" content="Windows SmartScreen Guide — Verify &amp; Run SafePDF Safely">
+    <meta property="og:description" content="Verify SafePDF's GitHub build provenance &amp; SHA-256 hash, then run safely or install via WinGet / pip.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://safepdf.de/smartscreen-guide.html">
+    <meta property="og:image" content="https://safepdf.de/assets/SafePDF_Ad.avif">
+    <meta property="og:site_name" content="SafePDF">
+
+    <link rel="canonical" href="https://safepdf.de/smartscreen-guide.html">
+    <link rel="alternate" hreflang="en" href="https://safepdf.de/smartscreen-guide.html">
+    <link rel="alternate" hreflang="de" href="https://safepdf.de/de/smartscreen-guide.html">
+    <link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/smartscreen-guide.html">
+    <link rel="alternate" hreflang="x-default" href="https://safepdf.de/smartscreen-guide.html">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" href="style.css?v=1.2.5">
+    <script src="head.js"></script>
+    <script>
+        createCommonHead({
+            baseUrl: "https://safepdf.de/",
+            canonicalUrl: "https://safepdf.de/smartscreen-guide.html"
+        });
+    </script>
+</head>
+
+<body>
+    <script src="nav.js"></script>
+    <script>createNavigation();</script>
+
+    <header class="hero">
+        <div class="container hero-inner">
+            <div class="hero-text">
+                <h1>Windows SmartScreen &amp; File Verification Guide</h1>
+                <p class="lead">Seeing <em>"Windows protected your PC"</em>? Learn why open-source releases trigger SmartScreen, how to verify SafePDF's SHA-256 hash and GitHub provenance first, and the safest ways to install.</p>
+                <div class="badges">
+                    <a class="btn primary" href="downloads.html">Back to Downloads</a>
+                    <a class="btn" href="https://github.com/mcagriaksoy/SafePDF/releases" target="_blank" rel="noopener">GitHub Releases</a>
+                </div>
+            </div>
+            <div class="hero-media">
+                <figure class="hero-shot">
+                    <img src="assets/app-dark-mode.webp?v=1.2.5" width="1000" height="615"
+                        alt="SafePDF desktop application running locally in Dark Mode" />
+                </figure>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="article-content">
+            <section class="article-card">
+                <h2>Why does Windows SmartScreen show "Unknown publisher"?</h2>
+                <p>Windows SmartScreen warns whenever an installer is not signed with an expensive commercial Authenticode EV/OV certificate, or when a brand-new release version (<code class="inline-code">v1.2.5</code>) has not yet accumulated enough Microsoft download reputation.</p>
+                <p>Every SafePDF executable is compiled transparently from public GPL-3.0 source code inside <strong>GitHub Actions</strong> and published with cryptographic build-provenance attestations and SHA-256 digests.</p>
+            </section>
+
+            <section class="article-card">
+                <h2>Step 1 — Verify the download before running anything</h2>
+                <ul class="article-list">
+                    <li><strong>Compare SHA-256 checksum (PowerShell):</strong><br><code class="inline-code">Get-FileHash .\SafePdf_v1.2.5_iwin64.exe -Algorithm SHA256</code><br>Match the output against the SHA-256 listed on the <a href="downloads.html#verify-heading">Downloads page</a>.</li>
+                    <li><strong>Verify GitHub Build Provenance (GitHub CLI):</strong><br><code class="inline-code">gh attestation verify SafePdf_v1.2.5_iwin64.exe --repo mcagriaksoy/SafePDF</code><br>This cryptographically confirms the binary was built directly from the public SafePDF repository on GitHub Actions.</li>
+                </ul>
+            </section>
+
+            <section class="article-card">
+                <h2>Step 2 — Three safe ways to run or install SafePDF</h2>
+                <ul class="article-list">
+                    <li><strong>Option A — Run the verified installer in 2 clicks:</strong> On the blue <em>"Windows protected your PC"</em> dialog, click <strong>More info</strong>, confirm the publisher/file name, and click <strong>Run anyway</strong>. (Alternatively, right-click the verified <code class="inline-code">.exe</code> &rarr; <em>Properties</em> &rarr; check <em>Unblock</em> &rarr; <em>OK</em>.)</li>
+                    <li><strong>Option B — Install via Windows Package Manager (WinGet):</strong><br><code class="inline-code">winget install mcagriaksoy.SafePDF</code></li>
+                    <li><strong>Option C — Run directly from Python / PyPI:</strong><br><code class="inline-code">pip install SafePDF &amp;&amp; safepdf</code><br>Runs from readable Python source with no compiled <code class="inline-code">.exe</code> wrapper at all.</li>
+                </ul>
+            </section>
+
+            <section class="cta-strip article-cta">
+                <div class="container">
+                    <h2>Ready to install SafePDF locally?</h2>
+                    <p class="lead">100% offline processing. Zero telemetry. Windows, macOS &amp; Linux.</p>
+                    <div class="cta-buttons">
+                        <a class="btn primary" href="downloads.html">Download SafePDF v1.2.5</a>
+                        <a class="btn" href="guides.html">All Security Guides</a>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="contact"></footer>
+    <script src="footer.js"></script>
+</body>
+
+</html>

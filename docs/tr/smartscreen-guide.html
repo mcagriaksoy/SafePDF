@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Windows SmartScreen Rehberi — SafePDF Doğrulama ve Güvenli Kurulum</title>
+    <meta name="description" content="Windows SmartScreen neden 'Windows bilgisayarınızı korudu' uyarısı verir? SafePDF SHA-256 ve GitHub doğrulamasını yapıp güvenli şekilde çalıştırma adımları." />
+    <meta name="keywords" content="SafePDF SmartScreen, Windows bilgisayarınızı korudu SafePDF, SafePDF SHA-256 doğrulama, winget install SafePDF" />
+    <meta name="author" content="mcagriaksoy">
+    <meta name="robots" content="index,follow">
+    <meta name="language" content="tr">
+
+    <meta property="og:title" content="Windows SmartScreen Rehberi — SafePDF Doğrulama &amp; Kurulum">
+    <meta property="og:description" content="SHA-256 ve GitHub derleme kanıtını doğrulayarak SafePDF'yi Windows'ta güvenle çalıştırın.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://safepdf.de/tr/smartscreen-guide.html">
+    <meta property="og:image" content="https://safepdf.de/assets/SafePDF_Ad.avif">
+    <meta property="og:site_name" content="SafePDF">
+    <meta property="og:locale" content="tr_TR">
+
+    <link rel="canonical" href="https://safepdf.de/tr/smartscreen-guide.html">
+    <link rel="alternate" hreflang="en" href="https://safepdf.de/smartscreen-guide.html">
+    <link rel="alternate" hreflang="de" href="https://safepdf.de/de/smartscreen-guide.html">
+    <link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/smartscreen-guide.html">
+    <link rel="alternate" hreflang="x-default" href="https://safepdf.de/smartscreen-guide.html">
+    <link rel="icon" href="../favicon.ico">
+    <link rel="stylesheet" href="../style.css?v=1.2.5">
+    <script src="../head.js"></script>
+    <script>createCommonHead({ baseUrl: "https://safepdf.de/", jsonLd: false });</script>
+</head>
+
+<body>
+    <script src="../nav.js"></script>
+    <script>createNavigation();</script>
+
+    <header class="hero">
+        <div class="container hero-inner">
+            <div class="hero-text">
+                <h1>Windows SmartScreen ve Dosya Doğrulama Rehberi</h1>
+                <p class="lead"><em>"Windows bilgisayarınızı korudu"</em> uyarısı mı görüyorsunuz? Açık kaynak sürümlerde SmartScreen'in neden çıktığını, dosyanın orijinalliğini nasıl doğrulayacağınızı ve güvenli kurulum yollarını görün.</p>
+                <div class="badges">
+                    <a class="btn primary" href="downloads.html">İndirmelere Dön</a>
+                    <a class="btn" href="https://github.com/mcagriaksoy/SafePDF/releases" target="_blank" rel="noopener">GitHub Releases</a>
+                </div>
+            </div>
+            <div class="hero-media">
+                <figure class="hero-shot">
+                    <img src="../assets/app-dark-mode.webp?v=1.2.5" width="1000" height="615"
+                        alt="Karanlık Modda yerel çalışan SafePDF masaüstü uygulaması" />
+                </figure>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="article-content">
+            <section class="article-card">
+                <h2>Windows SmartScreen neden "Bilinmeyen yayımcı" uyarısı veriyor?</h2>
+                <p>Windows SmartScreen, pahalı bir ticari Authenticode EV/OV kod imzalama sertifikasıyla imzalanmamış veya yeni çıkan (<code class="inline-code">v1.2.5</code> gibi) bir <code class="inline-code">.exe</code> dosyası henüz Microsoft tarafında yeterli indirme itibarına ulaşmadığında otomatik uyarı gösterir.</p>
+                <p>SafePDF'in her Windows sürümü herkese açık GPL-3.0 kaynak kodundan <strong>GitHub Actions</strong> üzerinde şeffaf biçimde derlenir; imzalı provenance kaydı ve SHA-256 doğrulama koduyla yayımlanır.</p>
+            </section>
+
+            <section class="article-card">
+                <h2>1. Adım — Çalıştırmadan önce dosyanın orijinalliğini doğrulayın</h2>
+                <ul class="article-list">
+                    <li><strong>SHA-256 özetini karşılaştırın (PowerShell):</strong><br><code class="inline-code">Get-FileHash .\SafePdf_v1.2.5_iwin64.exe -Algorithm SHA256</code><br>Çıkan kodu <a href="downloads.html#verify-heading">İndirmeler sayfasındaki</a> SHA-256 değeriyle karşılaştırın.</li>
+                    <li><strong>GitHub Derleme Kanıtını Doğrulayın (GitHub CLI):</strong><br><code class="inline-code">gh attestation verify SafePdf_v1.2.5_iwin64.exe --repo mcagriaksoy/SafePDF</code><br>Bu komut, çalıştırdığınız `.exe` dosyasının birebir resmi GitHub Actions akışından çıktığını kriptografik olarak kanıtlar.</li>
+                </ul>
+            </section>
+
+            <section class="article-card">
+                <h2>2. Adım — SafePDF'yi güvenle başlatmanın 3 yolu</h2>
+                <ul class="article-list">
+                    <li><strong>Yöntem A — Doğrulanmış kurulumu 2 tıkla çalıştırın:</strong> Mavi SmartScreen penceresinde <strong>Ek bilgi</strong> (<em>More info</em>) bağlantısına, ardından <strong>Yine de çalıştır</strong> (<em>Run anyway</em>) butonuna basın. Alternatif olarak doğruladığınız <code class="inline-code">.exe</code> dosyasına sağ tıklayın &rarr; <em>Özellikler</em> &rarr; <em>Engellemeyi Kaldır</em> kutusunu işaretleyip <em>Tamam</em> deyin.</li>
+                    <li><strong>Yöntem B — Windows Paket Yöneticisi (WinGet) ile kurun:</strong><br><code class="inline-code">winget install mcagriaksoy.SafePDF</code></li>
+                    <li><strong>Yöntem C — Doğrudan Python / PyPI üzerinden çalıştırın:</strong><br><code class="inline-code">pip install SafePDF &amp;&amp; safepdf</code><br>Derlenmiş <code class="inline-code">.exe</code> sarmalayıcısı olmadan doğrudan okunabilir Python kaynak kodundan çalışır.</li>
+                </ul>
+            </section>
+
+            <section class="cta-strip article-cta">
+                <div class="container">
+                    <h2>Dosyalarınız cihazınızda kalsın</h2>
+                    <p class="lead">Açık kaynak (GPL-3.0). Sıfır bulut yüklemesi, sıfır telemetri. Windows, macOS &amp; Linux.</p>
+                    <div class="cta-buttons">
+                        <a class="btn primary" href="downloads.html">SafePDF v1.2.5 İndir</a>
+                        <a class="btn" href="index.html">Ana Sayfa</a>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="contact"></footer>
+    <script src="../footer.js"></script>
+</body>
+
+</html>

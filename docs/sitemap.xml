@@ -635,4 +635,37 @@
     <xhtml:link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/pdf-to-pdfa.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://safepdf.de/pdf-to-pdfa.html" />
   </url>
+
+  <url>
+    <loc>https://safepdf.de/smartscreen-guide.html</loc>
+    <lastmod>2026-12-24T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://safepdf.de/smartscreen-guide.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://safepdf.de/de/smartscreen-guide.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/smartscreen-guide.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://safepdf.de/smartscreen-guide.html" />
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/de/smartscreen-guide.html</loc>
+    <lastmod>2026-12-24T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://safepdf.de/smartscreen-guide.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://safepdf.de/de/smartscreen-guide.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/smartscreen-guide.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://safepdf.de/smartscreen-guide.html" />
+  </url>
+
+  <url>
+    <loc>https://safepdf.de/tr/smartscreen-guide.html</loc>
+    <lastmod>2026-12-24T00:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://safepdf.de/smartscreen-guide.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://safepdf.de/de/smartscreen-guide.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/smartscreen-guide.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://safepdf.de/smartscreen-guide.html" />
+  </url>
 </urlset>

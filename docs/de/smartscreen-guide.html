@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Windows SmartScreen-Hinweis — SafePDF prüfen und sicher starten</title>
+    <meta name="description" content="Warum Windows SmartScreen bei Open-Source-Programmen wie SafePDF eine Warnung anzeigt, wie Sie SHA-256 &amp; GitHub-Provenance prüfen und sicher installieren." />
+    <meta name="keywords" content="SafePDF SmartScreen, Windows hat Ihren PC geschützt SafePDF, SafePDF SHA-256 prüfen, winget install SafePDF" />
+    <meta name="author" content="mcagriaksoy">
+    <meta name="robots" content="index,follow">
+    <meta name="language" content="de">
+
+    <meta property="og:title" content="Windows SmartScreen-Ratgeber — SafePDF sicher prüfen &amp; starten">
+    <meta property="og:description" content="SHA-256 und GitHub Build Provenance prüfen und SafePDF sicher unter Windows ausführen.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://safepdf.de/de/smartscreen-guide.html">
+    <meta property="og:image" content="https://safepdf.de/assets/SafePDF_Ad.avif">
+    <meta property="og:site_name" content="SafePDF">
+    <meta property="og:locale" content="de_DE">
+
+    <link rel="canonical" href="https://safepdf.de/de/smartscreen-guide.html">
+    <link rel="alternate" hreflang="en" href="https://safepdf.de/smartscreen-guide.html">
+    <link rel="alternate" hreflang="de" href="https://safepdf.de/de/smartscreen-guide.html">
+    <link rel="alternate" hreflang="tr" href="https://safepdf.de/tr/smartscreen-guide.html">
+    <link rel="alternate" hreflang="x-default" href="https://safepdf.de/smartscreen-guide.html">
+    <link rel="icon" href="../favicon.ico">
+    <link rel="stylesheet" href="../style.css?v=1.2.5">
+    <script src="../head.js"></script>
+    <script>createCommonHead({ baseUrl: "https://safepdf.de/", jsonLd: false });</script>
+</head>
+
+<body>
+    <script src="../nav.js"></script>
+    <script>createNavigation();</script>
+
+    <header class="hero">
+        <div class="container hero-inner">
+            <div class="hero-text">
+                <h1>Windows SmartScreen &amp; Sicherheitsprüfung</h1>
+                <p class="lead">Sie sehen <em>„Der Computer wurde durch Windows geschützt“</em>? Hier erfahren Sie, warum das bei neuer Open-Source-Software auftritt, wie Sie die Datei kryptografisch verifizieren und sicher starten.</p>
+                <div class="badges">
+                    <a class="btn primary" href="downloads.html">Zurück zu Downloads</a>
+                    <a class="btn" href="https://github.com/mcagriaksoy/SafePDF/releases" target="_blank" rel="noopener">GitHub Releases</a>
+                </div>
+            </div>
+            <div class="hero-media">
+                <figure class="hero-shot">
+                    <img src="../assets/app-dark-mode.webp?v=1.2.5" width="1000" height="615"
+                        alt="SafePDF Desktop-App lokal im Dunkelmodus" />
+                </figure>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="article-content">
+            <section class="article-card">
+                <h2>Warum meldet Windows SmartScreen „Unbekannter Herausgeber“?</h2>
+                <p>Windows SmartScreen erscheint immer dann, wenn eine ausführbare Datei ohne teures kommerzielles Authenticode-Zertifikat ausgeliefert wird oder eine brandneue Version (<code class="inline-code">v1.2.5</code>) bei Microsoft noch nicht genügend Download-Reputation gesammelt hat.</p>
+                <p>Jede SafePDF-Version wird öffentlich nachvollziehbar aus dem GPL-3.0-Quellcode auf <strong>GitHub Actions</strong> gebaut und mit signierter Build-Provenance sowie SHA-256-Prüfsumme veröffentlicht.</p>
+            </section>
+
+            <section class="article-card">
+                <h2>Schritt 1 — Datei vor dem Start überprüfen</h2>
+                <ul class="article-list">
+                    <li><strong>SHA-256-Prüfsumme vergleichen (PowerShell):</strong><br><code class="inline-code">Get-FileHash .\SafePdf_v1.2.5_iwin64.exe -Algorithm SHA256</code><br>Vergleichen Sie den Hash mit dem Wert auf der <a href="downloads.html#verify-heading">Download-Seite</a>.</li>
+                    <li><strong>Build-Provenance prüfen (GitHub CLI):</strong><br><code class="inline-code">gh attestation verify SafePdf_v1.2.5_iwin64.exe --repo mcagriaksoy/SafePDF</code><br>Bestätigt kryptografisch, dass die Datei direkt aus dem öffentlichen SafePDF-Repository stammt.</li>
+                </ul>
+            </section>
+
+            <section class="article-card">
+                <h2>Schritt 2 — Drei sichere Wege zur Installation</h2>
+                <ul class="article-list">
+                    <li><strong>Option A — Verifizierten Installer in 2 Klicks starten:</strong> Klicken Sie im SmartScreen-Fenster auf <strong>Weitere Informationen</strong> und danach auf <strong>Trotzdem ausführen</strong>. Alternativ: Rechtsklick auf die geprüfte <code class="inline-code">.exe</code> &rarr; <em>Eigenschaften</em> &rarr; Haken bei <em>Zulassen</em> &rarr; <em>OK</em>.</li>
+                    <li><strong>Option B — Über Windows Package Manager (WinGet):</strong><br><code class="inline-code">winget install mcagriaksoy.SafePDF</code></li>
+                    <li><strong>Option C — Direkt über Python / PyPI:</strong><br><code class="inline-code">pip install SafePDF &amp;&amp; safepdf</code><br>Läuft direkt aus dem einsehbaren Python-Quellcode ohne EXE-Wrapper.</li>
+                </ul>
+            </section>
+
+            <section class="cta-strip article-cta">
+                <div class="container">
+                    <h2>Bereit für 100 % lokale PDF-Verarbeitung?</h2>
+                    <p class="lead">Open Source (GPL-3.0). Keine Cloud, keine Telemetrie. Windows, macOS &amp; Linux.</p>
+                    <div class="cta-buttons">
+                        <a class="btn primary" href="downloads.html">SafePDF v1.2.5 herunterladen</a>
+                        <a class="btn" href="index.html">Zur Startseite</a>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="contact"></footer>
+    <script src="../footer.js"></script>
+</body>
+
+</html>
