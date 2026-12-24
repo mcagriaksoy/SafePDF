@@ -529,9 +529,9 @@ class UpdateUI:
                         "title": self.language_manager.get("plan_monthly_title", "Pro Monthly")
                         if self.language_manager
                         else "Pro Monthly",
-                        "price": self.language_manager.get("plan_monthly_price", "€1.94 / mo (was €2.99)")
+                        "price": self.language_manager.get("plan_monthly_price", "€2.59 / mo (was €3.99)")
                         if self.language_manager
-                        else "€1.94 / mo (was €2.99)",
+                        else "€2.59 / mo (was €3.99)",
                         "badge": None,
                         "desc": self.language_manager.get(
                             "plan_monthly_desc",
@@ -547,16 +547,16 @@ class UpdateUI:
                         "title": self.language_manager.get("plan_annual_title", "Pro Annual")
                         if self.language_manager
                         else "Pro Annual",
-                        "price": self.language_manager.get("plan_annual_price", "€19.49 / yr (was €29.99)")
+                        "price": self.language_manager.get("plan_annual_price", "€16.24 / yr (was €24.99)")
                         if self.language_manager
-                        else "€19.49 / yr (was €29.99)",
+                        else "€16.24 / yr (was €24.99)",
                         "badge": None,
                         "desc": self.language_manager.get(
                             "plan_annual_desc",
-                            "• Save ~16% vs. monthly\n• All Pro tools unlocked\n• Offline Ed25519 License Key\n• Zero telemetry",
+                            "• Save ~48% vs. monthly\n• All Pro tools unlocked\n• Offline Ed25519 License Key\n• Zero telemetry",
                         )
                         if self.language_manager
-                        else "• Save ~16% vs. monthly\n• All Pro tools unlocked\n• Offline Ed25519 License Key\n• Zero telemetry",
+                        else "• Save ~48% vs. monthly\n• All Pro tools unlocked\n• Offline Ed25519 License Key\n• Zero telemetry",
                         "highlight": False,
                         "btn_bg": "#334155",
                         "url": "https://safepdf.gumroad.com/l/annual/M5MFG8Y",
@@ -565,9 +565,9 @@ class UpdateUI:
                         "title": self.language_manager.get("plan_lifetime_title", "Pro Lifetime")
                         if self.language_manager
                         else "Pro Lifetime",
-                        "price": self.language_manager.get("plan_lifetime_price", "€51.99 (was €79.99)")
+                        "price": self.language_manager.get("plan_lifetime_price", "€32.49 (was €49.99)")
                         if self.language_manager
-                        else "€51.99 (was €79.99)",
+                        else "€32.49 (was €49.99)",
                         "badge": self.language_manager.get("plan_popular_badge", "MOST POPULAR")
                         if self.language_manager
                         else "MOST POPULAR",

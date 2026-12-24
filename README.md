@@ -26,7 +26,7 @@
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-1e293b?style=flat-square&logo=windows&logoColor=white" alt="Windows 10 / 11" />
   <img src="https://img.shields.io/badge/macOS-Supported-1e293b?style=flat-square&logo=apple&logoColor=white" alt="macOS" />
   <img src="https://img.shields.io/badge/Linux-Supported-1e293b?style=flat-square&logo=linux&logoColor=white" alt="Linux" />
-  <img src="https://img.shields.io/badge/Python-3.9%2B-1e293b?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
+  <img src="https://img.shields.io/badge/Python-3.8%2B-1e293b?style=flat-square&logo=python&logoColor=white" alt="Python 3.8+" />
   <img src="https://img.shields.io/badge/Processing-100%25%20Offline-12b76a?style=flat-square" alt="100% Offline Processing" />
   <a href="https://safepdf.de/">
     <img src="https://img.shields.io/badge/Website-safepdf.de-e11d48?style=flat-square" alt="SafePDF Website" />
@@ -117,19 +117,19 @@ Core single-file PDF tools are free and open source under GPL-3.0. Optional Pro 
 
 > **Year-End Launch (35% OFF all plans with code `M5MFG8Y`, auto-applied via the links below):**
 
-- **Pro Monthly (€1.94 / mo, was €2.99):** [Get Pro Monthly (-35%) on Gumroad](https://safepdf.gumroad.com/l/month/M5MFG8Y)
-- **Pro Annual (€19.49 / yr, was €29.99):** [Get Pro Annual (-35%) on Gumroad](https://safepdf.gumroad.com/l/annual/M5MFG8Y)
-- **Pro Lifetime (€51.99 — was €79.99, no subscription, never expires):** [Get Pro Lifetime (-35%) on Gumroad](https://safepdf.gumroad.com/l/lifetime/M5MFG8Y)
+- **Pro Monthly (€2.59 / mo, was €3.99):** [Get Pro Monthly (-35%) on Gumroad](https://safepdf.gumroad.com/l/month/M5MFG8Y)
+- **Pro Annual (€16.24 / yr, was €24.99):** [Get Pro Annual (-35%) on Gumroad](https://safepdf.gumroad.com/l/annual/M5MFG8Y)
+- **Pro Lifetime (€32.49, was €49.99, no subscription, never expires):** [Get Pro Lifetime (-35%) on Gumroad](https://safepdf.gumroad.com/l/lifetime/M5MFG8Y)
 - **B2B Office & Team (From €64.35 with `M5MFG8Y`, was €99+):** Multi-seat packs, organization badge, silent IT deployment (`C:\ProgramData\SafePDF\license.key` or `/etc/safepdf/license.key`), CLI activation (`safepdf --activate-key "SPDF-..."`), VAT invoices, and Inno Setup `/LICENSEKEY=` support — [Request via Contact](https://safepdf.de/contact.html).
 
 ## Quick Start
 
-### Option 1: Download Executable (Recommended)
-1. Download the latest release from [Releases](https://github.com/mcagriaksoy/SafePDF/releases/)
-2. Run `SafePdf_v<version>_iwin64.exe` to install, or `SafePdf_v<version>_portable_win64.exe` for the portable build
-3. Start **SafePDF** from the Start menu or the portable executable
-
-> Linux and macOS users can install the package from PyPI or run the app from source (see below).
+### Option 1: Download Installer or Package (Recommended)
+1. Download the latest release from [Releases](https://github.com/mcagriaksoy/SafePDF/releases/) or [safepdf.de/downloads.html](https://safepdf.de/downloads.html):
+   - **Windows:** `SafePdf_v<version>_iwin64.exe` (installer) or `SafePdf_v<version>_portable_win64.exe` (portable)
+   - **macOS:** `SafePdf_v<version>_macos_arm64.dmg`
+   - **Linux:** `SafePdf_v<version>_linux_amd64.deb` or `SafePdf_v<version>_linux_x86_64.tar.gz`
+2. Install or extract the package for your system and launch **SafePDF** (Linux/macOS users can also install via PyPI or source below)
 
 ### Option 2: Install from PyPI
 

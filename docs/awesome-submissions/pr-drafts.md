@@ -19,7 +19,7 @@
 - **PR Başlığı:** `Add SafePDF to tools list`
 - **PR Açıklaması:**
   > Adds [SafePDF](https://github.com/mcagriaksoy/SafePDF), an open-source (`GPL-3.0`) desktop PDF utility written in Python for Windows, macOS, and Linux.
-  > All PDF processing runs locally using `PyMuPDF`, `PyPDF2`, and `pypdfium2` — covering compression, merge/split, format conversions, repair, metadata wiping, and PDF/A-2b export without server uploads or user accounts.
+  > All PDF processing runs locally using `PyMuPDF`, `PyPDF2`, and `pypdfium2`, covering compression, merge/split, format conversions, repair, metadata wiping, and PDF/A-2b export without server uploads or user accounts.
 
 ---
 
@@ -52,7 +52,7 @@
 
 ### S1: "Uygulamada ücretli Pro/B2B katmanı var; bu liste için tamamen ücretsiz/FOSS şartına uygun mu?"
 - **Dürüst Teknik Yanıt:**
-  > The entire application source code in the repository is licensed under `GPL-3.0` (`LICENSE`), and 18 core single-file tools (compress, merge, split, JPG/Word/TXT export, rotate, repair, metadata sanitize, unlock, organize, PNG sign, page numbers, flatten, crop, and PDF/A-2b) are unlocked out of the box without any key or account. Optional Pro features (multi-file batch queue, local OCR, AES-256 encryption, watermark, watch folder, redaction) are gated by an **offline Ed25519 key** (`SafePDF/licensing/license_manager.py`) — there is no license server, no DRM phone-home, and no telemetry.
+  > The entire application source code in the repository is licensed under `GPL-3.0` (`LICENSE`), and 18 core single-file tools (compress, merge, split, JPG/Word/TXT export, rotate, repair, metadata sanitize, unlock, organize, PNG sign, page numbers, flatten, crop, and PDF/A-2b) are unlocked out of the box without any key or account. Optional Pro features (multi-file batch queue, local OCR, AES-256 encryption, watermark, watch folder, redaction) are gated by an **offline Ed25519 key** (`SafePDF/licensing/license_manager.py`). There is no license server, no DRM phone-home, and no telemetry.
 - *Not:* Maintainer kuralları "uygulamada herhangi bir ücretli özellik/upsell kesinlikle olamaz" diyorsa zorlamayın; saygıyla kapatın.
 
 ### S2: "Gerçekten %100 çevrimdışı mı? Arka planda güncelleme veya analitik isteği var mı?"
