@@ -63,6 +63,17 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install pyinstaller
 
+      - name: Install compiled SafePDF Pro module (when configured)
+        if: secrets.SAFEPDF_PRO_REPO_TOKEN != ''
+        shell: bash
+        env:
+          SAFEPDF_PRO_REPO_TOKEN: ${{ secrets.SAFEPDF_PRO_REPO_TOKEN }}
+          SAFEPDF_PRO_COMPILED: "1"
+        run: |
+          python -m pip install setuptools wheel cython
+          python -m pip install --no-build-isolation "git+https://x-access-token:${SAFEPDF_PRO_REPO_TOKEN}@github.com/mcagriaksoy/SafePDF_Pro.git#subdirectory=packages/safepdf_pro"
+          python -c "import safepdf_pro.security as s; print('Bundled Pro extension:', s.__file__)"
+
       - name: Build portable and installer bundles
         env:
           VERSION: ${{ needs.verify.outputs.version }}
@@ -115,6 +126,17 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install pyinstaller
 
+      - name: Install compiled SafePDF Pro module (when configured)
+        if: secrets.SAFEPDF_PRO_REPO_TOKEN != ''
+        shell: bash
+        env:
+          SAFEPDF_PRO_REPO_TOKEN: ${{ secrets.SAFEPDF_PRO_REPO_TOKEN }}
+          SAFEPDF_PRO_COMPILED: "1"
+        run: |
+          python -m pip install setuptools wheel cython
+          python -m pip install --no-build-isolation "git+https://x-access-token:${SAFEPDF_PRO_REPO_TOKEN}@github.com/mcagriaksoy/SafePDF_Pro.git#subdirectory=packages/safepdf_pro"
+          python -c "import safepdf_pro.security as s; print('Bundled Pro extension:', s.__file__)"
+
       - name: Build macOS .app and .dmg
         env:
           VERSION: ${{ needs.verify.outputs.version }}
@@ -154,6 +176,17 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
           python -m pip install pyinstaller
+
+      - name: Install compiled SafePDF Pro module (when configured)
+        if: secrets.SAFEPDF_PRO_REPO_TOKEN != ''
+        shell: bash
+        env:
+          SAFEPDF_PRO_REPO_TOKEN: ${{ secrets.SAFEPDF_PRO_REPO_TOKEN }}
+          SAFEPDF_PRO_COMPILED: "1"
+        run: |
+          python -m pip install setuptools wheel cython
+          python -m pip install --no-build-isolation "git+https://x-access-token:${SAFEPDF_PRO_REPO_TOKEN}@github.com/mcagriaksoy/SafePDF_Pro.git#subdirectory=packages/safepdf_pro"
+          python -c "import safepdf_pro.security as s; print('Bundled Pro extension:', s.__file__)"
 
       - name: Build Linux .deb and .tar.gz packages
         env:

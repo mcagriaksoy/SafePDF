@@ -121,8 +121,22 @@ class UpdateUI:
             is_pro = self.controller.is_pro_activated
 
             # Update ultra compression option
-            if hasattr(ui, "ultra_radio"):
-                ui.ultra_radio.config(state="normal" if is_pro else "disabled")
+            ultra_unlocked = bool(is_pro or getattr(self.controller, "pro_trial_active", False))
+            if hasattr(ui, "ultra_radio") and ui.ultra_radio is not None:
+                try:
+                    base_label = getattr(ui, "_ultra_base_label", "") or str(ui.ultra_radio.cget("text")).lstrip("🔒 ")
+                    ui.ultra_radio.config(
+                        state="normal" if ultra_unlocked else "disabled",
+                        text=base_label if ultra_unlocked else f"🔒 {base_label}",
+                        cursor="arrow" if ultra_unlocked else "hand2",
+                    )
+                    if hasattr(ui, "ultra_pro_badge") and ui.ultra_pro_badge is not None:
+                        if ultra_unlocked:
+                            ui.ultra_pro_badge.pack_forget()
+                        else:
+                            ui.ultra_pro_badge.pack(side="left", padx=(6, 0))
+                except tk.TclError:
+                    pass
 
             # Update bottom pro status button
             if hasattr(ui, "pro_status_btn"):

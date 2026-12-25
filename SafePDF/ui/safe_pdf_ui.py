@@ -198,6 +198,11 @@ class SafePDFUI:
 
         # Settings variables
         self.quality_var = tk.StringVar(value="medium")
+        self.compress_grayscale_var = tk.BooleanVar(value=False)
+        self.compress_preserve_text_var = tk.BooleanVar(value=False)
+        self.jpg_to_pdf_page_size_var = tk.StringVar(value="auto_a4")
+        self.jpg_to_pdf_margin_var = tk.StringVar(value="small")
+        self.jpg_to_pdf_quality_var = tk.StringVar(value="medium")
         self.rotation_var = tk.StringVar(value="90")
         self.img_quality_var = tk.StringVar(value="medium")
         self.split_var = tk.StringVar(value="pages")
@@ -3878,8 +3883,15 @@ class SafePDFUI:
         # Create appropriate settings based on operation
         if self.controller.selected_operation == "compress":
             ops_ui.create_compress_settings(
-                self.quality_var, lambda: ops_ui.update_compression_visual(self.quality_var)
+                self.quality_var,
+                lambda: ops_ui.update_compression_visual(self.quality_var),
+                grayscale_var=self.compress_grayscale_var,
+                preserve_text_var=self.compress_preserve_text_var,
+                on_upgrade_callback=lambda: self.update_manager.show_pro_dialog(self),
             )
+            self.ultra_radio = ops_ui.ultra_radio
+            self.ultra_pro_badge = ops_ui.ultra_pro_badge
+            self._ultra_base_label = ops_ui._ultra_base_label
             ops_ui.create_output_path_selection(
                 False, self.use_default_output, self.output_path_var, self._on_browse_output
             )
@@ -3897,7 +3909,12 @@ class SafePDFUI:
                 True, self.use_default_output, self.output_path_var, self._on_browse_output
             )
         elif self.controller.selected_operation == "jpg_to_pdf":
-            ops_ui.create_jpg_to_pdf_settings()
+            ops_ui.create_jpg_to_pdf_settings(
+                page_size_var=self.jpg_to_pdf_page_size_var,
+                margin_var=self.jpg_to_pdf_margin_var,
+                quality_var=self.jpg_to_pdf_quality_var,
+                on_files_changed=self._on_merge_files_changed,
+            )
             ops_ui.create_output_path_selection(
                 False, self.use_default_output, self.output_path_var, self._on_browse_output
             )
@@ -4527,6 +4544,12 @@ class SafePDFUI:
 
         if self.controller.selected_operation == "compress":
             settings["quality"] = self.quality_var.get()
+            settings["grayscale"] = bool(self.compress_grayscale_var.get())
+            settings["preserve_text"] = bool(self.compress_preserve_text_var.get())
+        elif self.controller.selected_operation == "jpg_to_pdf":
+            settings["jpg_page_size"] = self.jpg_to_pdf_page_size_var.get()
+            settings["jpg_margin"] = self.jpg_to_pdf_margin_var.get()
+            settings["jpg_quality"] = self.jpg_to_pdf_quality_var.get()
         elif self.controller.selected_operation == "rotate":
             settings["angle"] = self.rotation_var.get()
         elif self.controller.selected_operation == "split":

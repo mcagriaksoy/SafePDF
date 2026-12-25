@@ -41,10 +41,21 @@ class OperationSettingsUI:
         self.compression_indicator = None
         self.custom_output_frame = None
         self.ultra_radio = None
+        self.ultra_pro_badge = None
+        self._ultra_base_label = ""
 
-    def create_compress_settings(self, quality_var, update_compression_visual_callback):
+    def create_compress_settings(
+        self,
+        quality_var,
+        update_compression_visual_callback,
+        grayscale_var=None,
+        preserve_text_var=None,
+        on_upgrade_callback=None,
+    ):
         """Create settings for PDF compression"""
         self.quality_var = quality_var
+        self.compress_grayscale_var = grayscale_var
+        self.compress_preserve_text_var = preserve_text_var
 
         ttk.Label(
             self.settings_container,
@@ -55,50 +66,101 @@ class OperationSettingsUI:
         quality_frame = ttk.Frame(self.settings_container)
         quality_frame.pack(anchor="w", pady=5, fill="x")
 
-        # Left side - radio buttons
+        # Left side - radio buttons + extra options
         radio_frame = ttk.Frame(quality_frame)
         radio_frame.pack(side="left", fill="y")
 
         ttk.Radiobutton(
             radio_frame,
-            text=self.lang_manager.get("settings_low", "Low (Smaller file)"),
+            text=self.lang_manager.get("settings_low", "Maximum Compression (Smallest file)"),
             variable=self.quality_var,
             value="low",
             command=update_compression_visual_callback,
         ).pack(anchor="w")
         ttk.Radiobutton(
             radio_frame,
-            text=self.lang_manager.get("settings_medium", "Medium (Balanced)"),
+            text=self.lang_manager.get("settings_medium", "Balanced (Recommended)"),
             variable=self.quality_var,
             value="medium",
             command=update_compression_visual_callback,
         ).pack(anchor="w")
         ttk.Radiobutton(
             radio_frame,
-            text=self.lang_manager.get("settings_high", "High (Better quality)"),
+            text=self.lang_manager.get("settings_high", "High Quality (Lighter compression)"),
             variable=self.quality_var,
             value="high",
             command=update_compression_visual_callback,
         ).pack(anchor="w")
         ttk.Radiobutton(
             radio_frame,
-            text=self.lang_manager.get("settings_very_high", "Very High (Best quality)"),
+            text=self.lang_manager.get("settings_very_high", "Very High Quality (Minimal compression)"),
             variable=self.quality_var,
             value="very_high",
             command=update_compression_visual_callback,
         ).pack(anchor="w")
 
         # Pro feature: Ultra quality
+        is_pro = bool(self.controller.is_pro_activated or getattr(self.controller, "pro_trial_active", False))
+        self._ultra_base_label = self.lang_manager.get("settings_ultra", "Ultra (Pro - Near-lossless quality)")
+        ultra_text = self._ultra_base_label if is_pro else f"🔒 {self._ultra_base_label}"
+        ultra_row = ttk.Frame(radio_frame)
+        ultra_row.pack(anchor="w")
+
         self.ultra_radio = ttk.Radiobutton(
-            radio_frame,
-            text=self.lang_manager.get("settings_ultra", "Ultra (Pro - Maximum quality)"),
+            ultra_row,
+            text=ultra_text,
             variable=self.quality_var,
             value="ultra",
             command=update_compression_visual_callback,
         )
-        self.ultra_radio.pack(anchor="w")
-        # Enable/disable based on pro status
-        self.ultra_radio.config(state="normal" if self.controller.is_pro_activated else "disabled")
+        self.ultra_radio.pack(side="left")
+        self.ultra_radio.config(state="normal" if is_pro else "disabled")
+        self.ultra_pro_badge = None
+        if not is_pro:
+            self.ultra_pro_badge = tk.Label(
+                ultra_row,
+                text="PRO",
+                font=(CommonElements.FONT, 7, "bold"),
+                bg=CommonElements.RED_COLOR,
+                fg="#ffffff",
+                padx=5,
+                pady=1,
+                cursor="hand2" if on_upgrade_callback else "arrow",
+            )
+            self.ultra_pro_badge.pack(side="left", padx=(6, 0))
+            if on_upgrade_callback:
+                def _on_locked_ultra(_event=None):
+                    if str(self.ultra_radio.cget("state")) == "disabled":
+                        on_upgrade_callback()
+                        return "break"
+                    return None
+
+                self.ultra_radio.config(cursor="hand2")
+                self.ultra_radio.bind("<Button-1>", _on_locked_ultra)
+                self.ultra_pro_badge.bind("<Button-1>", lambda _e: on_upgrade_callback())
+
+        if self.compress_grayscale_var is not None or self.compress_preserve_text_var is not None:
+            ttk.Separator(radio_frame, orient="horizontal").pack(fill="x", pady=(8, 6))
+        if self.compress_grayscale_var is not None:
+            ttk.Checkbutton(
+                radio_frame,
+                text=self.lang_manager.get(
+                    "settings_compress_grayscale",
+                    "Convert to grayscale (30–60% smaller scans & invoices)",
+                ),
+                variable=self.compress_grayscale_var,
+                command=update_compression_visual_callback,
+            ).pack(anchor="w", pady=(0, 2))
+        if self.compress_preserve_text_var is not None:
+            ttk.Checkbutton(
+                radio_frame,
+                text=self.lang_manager.get(
+                    "settings_compress_preserve_text",
+                    "Keep text selectable (skip full-page rasterization)",
+                ),
+                variable=self.compress_preserve_text_var,
+                command=update_compression_visual_callback,
+            ).pack(anchor="w")
 
         # Right side - visual indicator
         self.compression_visual_frame = tk.Frame(quality_frame, bg=CommonElements.BG_CARD, relief=tk.RIDGE, bd=1)
@@ -152,6 +214,25 @@ class OperationSettingsUI:
                 "📊 Ultra Compression Quality (Pro)\n• Lightest compression available\n• Maximum visual preservation\n• Typically the largest output among presets",
             )
 
+        extras = []
+        src_file = getattr(self.controller, "selected_file", None)
+        if src_file:
+            try:
+                from os import path as os_path
+
+                if os_path.isfile(src_file):
+                    mb = os_path.getsize(src_file) / (1024 * 1024)
+                    size_str = f"{mb:.2f} MB" if mb >= 0.05 else f"{os_path.getsize(src_file) / 1024:.0f} KB"
+                    extras.append(f"{self.lang_manager.get('settings_compress_orig_size', 'Current file')}: {size_str}")
+            except Exception:
+                pass
+        if getattr(self, "compress_grayscale_var", None) is not None and self.compress_grayscale_var.get():
+            extras.append(self.lang_manager.get("settings_compress_tag_gray", "• Grayscale mode active"))
+        if getattr(self, "compress_preserve_text_var", None) is not None and self.compress_preserve_text_var.get():
+            extras.append(self.lang_manager.get("settings_compress_tag_text", "• Text selectability preserved"))
+        if extras:
+            text = f"{text}\n\n" + "\n".join(extras)
+
         self.compression_indicator.config(text=text)
         self.compression_visual_frame.config(bg=CommonElements.BG_COLOR)
 
@@ -202,43 +283,188 @@ class OperationSettingsUI:
             value="high",
         ).pack(anchor="w")
 
-    def create_jpg_to_pdf_settings(self):
-        """Create settings for JPG to PDF conversion"""
-        ttk.Label(
-            self.settings_container,
-            text=self.lang_manager.get(
-                "settings_jpg_to_pdf_intro",
-                "Convert one or multiple JPG/PNG images into a PDF document",
-            ),
-        ).pack(anchor="w", pady=5)
+    def create_jpg_to_pdf_settings(
+        self,
+        page_size_var=None,
+        margin_var=None,
+        quality_var=None,
+        on_files_changed=None,
+    ):
+        """Create interactive settings and image ordering controls for Image to PDF."""
+        options_row = ttk.Frame(self.settings_container)
+        options_row.pack(fill="x", pady=(2, 6))
 
-        info_frame = ttk.Frame(self.settings_container)
-        info_frame.pack(anchor="w", pady=5, fill="x")
+        if page_size_var is not None:
+            size_frame = ttk.LabelFrame(
+                options_row,
+                text=self.lang_manager.get("settings_jpg_page_size", "Page Size & Fit"),
+                padding="8",
+            )
+            size_frame.pack(side="left", fill="both", expand=True, padx=(0, 6))
+            for label_text, val in (
+                (self.lang_manager.get("settings_jpg_size_auto_a4", "Auto A4 (Portrait / Landscape)"), "auto_a4"),
+                (self.lang_manager.get("settings_jpg_size_a4_p", "A4 Portrait"), "a4_portrait"),
+                (self.lang_manager.get("settings_jpg_size_a4_l", "A4 Landscape"), "a4_landscape"),
+                (self.lang_manager.get("settings_jpg_size_orig", "Original Image Size"), "original"),
+            ):
+                ttk.Radiobutton(size_frame, text=label_text, variable=page_size_var, value=val).pack(anchor="w")
 
-        ttk.Label(
-            info_frame,
-            text=self.lang_manager.get(
-                "settings_jpg_to_pdf_bullet_single",
-                "• Creates one PDF page per selected image (combines multiple images into one PDF)",
-            ),
-            foreground=CommonElements.FG_SECONDARY,
-        ).pack(anchor="w")
-        ttk.Label(
-            info_frame,
-            text=self.lang_manager.get(
-                "settings_jpg_to_pdf_bullet_quality",
-                "• Keeps the original image appearance as closely as possible",
-            ),
-            foreground=CommonElements.FG_SECONDARY,
-        ).pack(anchor="w")
-        ttk.Label(
-            info_frame,
-            text=self.lang_manager.get(
-                "settings_jpg_to_pdf_bullet_output",
-                "• Saves as a standard PDF file",
-            ),
-            foreground=CommonElements.FG_SECONDARY,
-        ).pack(anchor="w")
+        if quality_var is not None or margin_var is not None:
+            right_col = ttk.Frame(options_row)
+            right_col.pack(side="left", fill="both", expand=True)
+
+            if quality_var is not None:
+                qual_frame = ttk.LabelFrame(
+                    right_col,
+                    text=self.lang_manager.get("settings_jpg_quality_lbl", "Image Quality / PDF Size"),
+                    padding="8",
+                )
+                qual_frame.pack(fill="x", pady=(0, 6))
+                for label_text, val in (
+                    (self.lang_manager.get("settings_jpg_qual_med", "Balanced (Recommended)"), "medium"),
+                    (self.lang_manager.get("settings_jpg_qual_low", "Compact (Smallest PDF)"), "low"),
+                    (self.lang_manager.get("settings_jpg_qual_high", "High Detail"), "high"),
+                    (self.lang_manager.get("settings_jpg_qual_orig", "Original Uncompressed"), "original"),
+                ):
+                    ttk.Radiobutton(qual_frame, text=label_text, variable=quality_var, value=val).pack(anchor="w")
+
+            if margin_var is not None:
+                marg_frame = ttk.LabelFrame(
+                    right_col,
+                    text=self.lang_manager.get("settings_jpg_margin_lbl", "Page Margin"),
+                    padding="8",
+                )
+                marg_frame.pack(fill="x")
+                for label_text, val in (
+                    (self.lang_manager.get("settings_jpg_margin_none", "None (Edge-to-edge)"), "none"),
+                    (self.lang_manager.get("settings_jpg_margin_small", "Small border"), "small"),
+                    (self.lang_manager.get("settings_jpg_margin_std", "Standard border"), "standard"),
+                ):
+                    ttk.Radiobutton(marg_frame, text=label_text, variable=margin_var, value=val).pack(anchor="w")
+
+        self._create_ordered_file_list(
+            group_title=self.lang_manager.get("settings_images_order", "Images to Convert (in order)"),
+            dialog_title=self.lang_manager.get("select_jpg", "Select Image File(s) (JPG / PNG)"),
+            filetypes=[("Image files (JPG / PNG)", "*.jpg;*.jpeg;*.png;*.webp;*.bmp"), ("All files", "*.*")],
+            on_files_changed=on_files_changed,
+        )
+
+    def _create_ordered_file_list(
+        self,
+        group_title: str,
+        dialog_title: str,
+        filetypes,
+        on_files_changed=None,
+    ):
+        """Render a reusable ordered listbox with Move Up / Move Down / Add / Remove controls."""
+        style = ttk.Style()
+        style.configure("Small.TButton", font=(CommonElements.FONT, 9), padding=4)
+
+        files_frame = ttk.LabelFrame(self.settings_container, text=group_title, padding="10")
+        files_frame.pack(fill="both", expand=True, pady=(6, 6))
+
+        layout_frame = ttk.Frame(files_frame)
+        layout_frame.pack(fill="both", expand=True)
+
+        list_container = ttk.Frame(layout_frame)
+        list_container.pack(side="left", fill="both", expand=True, padx=(0, 10))
+
+        listbox = tk.Listbox(
+            list_container,
+            bg=CommonElements.ENTRY_BG,
+            fg=CommonElements.TEXT_FG,
+            selectbackground=CommonElements.RED_COLOR,
+            selectforeground="#ffffff",
+            font=(CommonElements.FONT, 10),
+            height=5,
+            relief="solid",
+            bd=1,
+            highlightthickness=0,
+        )
+        listbox.pack(side="left", fill="both", expand=True)
+        self.merge_listbox = listbox
+
+        scrollbar = ttk.Scrollbar(list_container, orient="vertical", command=listbox.yview)
+        scrollbar.pack(side="right", fill="y")
+        listbox.config(yscrollcommand=scrollbar.set)
+
+        btn_frame = ttk.Frame(layout_frame)
+        btn_frame.pack(side="right", fill="y")
+
+        def refresh_listbox():
+            listbox.delete(0, tk.END)
+            for f in self.controller.selected_files:
+                listbox.insert(tk.END, f)
+
+        refresh_listbox()
+
+        def move_up():
+            sel = listbox.curselection()
+            if not sel or sel[0] == 0:
+                return
+            idx = sel[0]
+            files = list(self.controller.selected_files)
+            files[idx], files[idx - 1] = files[idx - 1], files[idx]
+            self.controller.selected_files = files
+            self.controller.selected_file = files[0] if files else None
+            refresh_listbox()
+            listbox.select_set(idx - 1)
+            listbox.see(idx - 1)
+            if on_files_changed:
+                on_files_changed()
+
+        def move_down():
+            sel = listbox.curselection()
+            if not sel or sel[0] >= listbox.size() - 1:
+                return
+            idx = sel[0]
+            files = list(self.controller.selected_files)
+            files[idx], files[idx + 1] = files[idx + 1], files[idx]
+            self.controller.selected_files = files
+            self.controller.selected_file = files[0] if files else None
+            refresh_listbox()
+            listbox.select_set(idx + 1)
+            listbox.see(idx + 1)
+            if on_files_changed:
+                on_files_changed()
+
+        def add_file():
+            from tkinter import filedialog
+
+            picked = filedialog.askopenfilenames(title=dialog_title, filetypes=filetypes)
+            if picked:
+                files = list(self.controller.selected_files)
+                for f in picked:
+                    if f not in files:
+                        files.append(f)
+                self.controller.selected_files = files
+                self.controller.selected_file = files[0] if files else None
+                refresh_listbox()
+                listbox.select_set(tk.END)
+                listbox.see(tk.END)
+                if on_files_changed:
+                    on_files_changed()
+
+        def remove_file():
+            sel = listbox.curselection()
+            if not sel:
+                return
+            idx = sel[0]
+            files = list(self.controller.selected_files)
+            if 0 <= idx < len(files):
+                del files[idx]
+                self.controller.selected_files = files
+                self.controller.selected_file = files[0] if files else None
+                refresh_listbox()
+                if files:
+                    listbox.select_set(min(idx, len(files) - 1))
+                if on_files_changed:
+                    on_files_changed()
+
+        ttk.Button(btn_frame, text=self.lang_manager.get("merge_move_up", "▲ Move Up"), style="Small.TButton", width=15, command=move_up).pack(pady=2, fill="x")
+        ttk.Button(btn_frame, text=self.lang_manager.get("merge_move_down", "▼ Move Down"), style="Small.TButton", width=15, command=move_down).pack(pady=2, fill="x")
+        ttk.Button(btn_frame, text=self.lang_manager.get("merge_add_file", "➕ Add File"), style="Small.TButton", width=15, command=add_file).pack(pady=2, fill="x")
+        ttk.Button(btn_frame, text=self.lang_manager.get("merge_remove", "❌ Remove"), style="Small.TButton", width=15, command=remove_file).pack(pady=2, fill="x")
 
     def create_repair_settings(self, repair_var):
         """Create settings for PDF repair"""
@@ -258,14 +484,6 @@ class OperationSettingsUI:
         """Create settings for PDF merging with interactive ordering, adding, and removing files"""
         self.merge_var = merge_var
 
-        # Define custom style for smaller buttons
-        style = ttk.Style()
-        style.configure(
-            "Small.TButton",
-            font=(CommonElements.FONT, 9),
-            padding=4,
-        )
-
         ttk.Label(
             self.settings_container,
             text=self.lang_manager.get("settings_merge_options", "Merge Options:"),
@@ -280,141 +498,12 @@ class OperationSettingsUI:
             variable=self.merge_var,
         ).pack(anchor="w")
 
-        # Show selected files frame
-        files_frame = ttk.LabelFrame(
-            self.settings_container,
-            text=self.lang_manager.get("settings_files_to_merge", "Files to Merge (in order)"),
-            padding="10",
+        self._create_ordered_file_list(
+            group_title=self.lang_manager.get("settings_files_to_merge", "Files to Merge (in order)"),
+            dialog_title=self.lang_manager.get("select_merge_files", "Select PDF Files to Merge"),
+            filetypes=[("PDF files", "*.pdf"), ("All files", "*.*")],
+            on_files_changed=on_files_changed,
         )
-        files_frame.pack(fill="both", expand=True, pady=(8, 6))
-
-        # Main layout frame inside files_frame: left is listbox, right is control buttons
-        layout_frame = ttk.Frame(files_frame)
-        layout_frame.pack(fill="both", expand=True)
-
-        # Listbox container (with scrollbars)
-        list_container = ttk.Frame(layout_frame)
-        list_container.pack(side="left", fill="both", expand=True, padx=(0, 10))
-
-        # Create Listbox
-        self.merge_listbox = tk.Listbox(
-            list_container,
-            bg=CommonElements.ENTRY_BG,
-            fg=CommonElements.TEXT_FG,
-            selectbackground=CommonElements.RED_COLOR,
-            selectforeground="#ffffff",
-            font=(CommonElements.FONT, 10),
-            height=6,
-            relief="solid",
-            bd=1,
-            highlightthickness=0,
-        )
-        self.merge_listbox.pack(side="left", fill="both", expand=True)
-
-        # Scrollbar for Listbox
-        scrollbar = ttk.Scrollbar(list_container, orient="vertical", command=self.merge_listbox.yview)
-        scrollbar.pack(side="right", fill="y")
-        self.merge_listbox.config(yscrollcommand=scrollbar.set)
-
-        # Control buttons frame
-        btn_frame = ttk.Frame(layout_frame)
-        btn_frame.pack(side="right", fill="y")
-
-        # Localized button labels
-        up_text = self.lang_manager.get("merge_move_up", "▲ Move Up")
-        down_text = self.lang_manager.get("merge_move_down", "▼ Move Down")
-        add_text = self.lang_manager.get("merge_add_file", "➕ Add File")
-        remove_text = self.lang_manager.get("merge_remove", "❌ Remove")
-
-        # Function to update Listbox and Controller
-        def update_listbox_from_controller():
-            self.merge_listbox.delete(0, tk.END)
-            for f in self.controller.selected_files:
-                self.merge_listbox.insert(tk.END, f)
-
-        # Initial populate
-        update_listbox_from_controller()
-
-        def move_up():
-            selected_indices = self.merge_listbox.curselection()
-            if not selected_indices:
-                return
-            index = selected_indices[0]
-            if index == 0:
-                return
-            # Swap in controller list
-            files = list(self.controller.selected_files)
-            files[index], files[index - 1] = files[index - 1], files[index]
-            self.controller.selected_files = files
-            self.controller.selected_file = files[0] if files else None
-            update_listbox_from_controller()
-            self.merge_listbox.select_set(index - 1)
-            self.merge_listbox.see(index - 1)
-            if on_files_changed:
-                on_files_changed()
-
-        def move_down():
-            selected_indices = self.merge_listbox.curselection()
-            if not selected_indices:
-                return
-            index = selected_indices[0]
-            if index == self.merge_listbox.size() - 1:
-                return
-            # Swap in controller list
-            files = list(self.controller.selected_files)
-            files[index], files[index + 1] = files[index + 1], files[index]
-            self.controller.selected_files = files
-            self.controller.selected_file = files[0] if files else None
-            update_listbox_from_controller()
-            self.merge_listbox.select_set(index + 1)
-            self.merge_listbox.see(index + 1)
-            if on_files_changed:
-                on_files_changed()
-
-        def add_file():
-            from tkinter import filedialog
-            file_paths = filedialog.askopenfilenames(
-                title=self.lang_manager.get("select_merge_files", "Select PDF Files to Merge"),
-                filetypes=[("PDF files", "*.pdf"), ("All files", "*.*")],
-            )
-            if file_paths:
-                files = list(self.controller.selected_files)
-                for f in file_paths:
-                    if f not in files:
-                        files.append(f)
-                self.controller.selected_files = files
-                self.controller.selected_file = files[0] if files else None
-                update_listbox_from_controller()
-                # Select the last added item
-                self.merge_listbox.select_set(tk.END)
-                self.merge_listbox.see(tk.END)
-                if on_files_changed:
-                    on_files_changed()
-
-        def remove_file():
-            selected_indices = self.merge_listbox.curselection()
-            if not selected_indices:
-                return
-            index = selected_indices[0]
-            files = list(self.controller.selected_files)
-            if 0 <= index < len(files):
-                del files[index]
-                self.controller.selected_files = files
-                self.controller.selected_file = files[0] if files else None
-                update_listbox_from_controller()
-                # Select the next or previous item
-                new_len = len(files)
-                if new_len > 0:
-                    new_idx = min(index, new_len - 1)
-                    self.merge_listbox.select_set(new_idx)
-                if on_files_changed:
-                    on_files_changed()
-
-        # Pack control buttons
-        ttk.Button(btn_frame, text=up_text, style="Small.TButton", width=15, command=move_up).pack(pady=2, fill="x")
-        ttk.Button(btn_frame, text=down_text, style="Small.TButton", width=15, command=move_down).pack(pady=2, fill="x")
-        ttk.Button(btn_frame, text=add_text, style="Small.TButton", width=15, command=add_file).pack(pady=2, fill="x")
-        ttk.Button(btn_frame, text=remove_text, style="Small.TButton", width=15, command=remove_file).pack(pady=2, fill="x")
 
     def create_split_settings(self, split_var, page_range_var):
         """Create settings for PDF splitting"""
