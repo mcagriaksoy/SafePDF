@@ -161,6 +161,38 @@ def parse_args(argv=None):
         help="Compression preset for 'compress' in --cli mode (default: medium).",
     )
     parser.add_argument(
+        "--grayscale",
+        action="store_true",
+        help="Convert images to grayscale during 'compress' in --cli mode.",
+    )
+    parser.add_argument(
+        "--preserve-text",
+        dest="preserve_text",
+        action="store_true",
+        help="Skip full-page rasterization to keep selectable text crisp during 'compress' in --cli mode.",
+    )
+    parser.add_argument(
+        "--page-size",
+        dest="jpg_page_size",
+        choices=["auto_a4", "a4_portrait", "a4_landscape", "original"],
+        default="original",
+        help="Page size for 'jpg_to_pdf' in --cli mode (default: original).",
+    )
+    parser.add_argument(
+        "--margin",
+        dest="jpg_margin",
+        choices=["none", "small", "standard"],
+        default="none",
+        help="Page margin for 'jpg_to_pdf' in --cli mode (default: none).",
+    )
+    parser.add_argument(
+        "--jpg-quality",
+        dest="jpg_quality",
+        choices=["low", "medium", "high", "original"],
+        default="original",
+        help="Image quality preset for 'jpg_to_pdf' in --cli mode (default: original).",
+    )
+    parser.add_argument(
         "--angle",
         type=int,
         choices=[90, 180, 270],
@@ -219,6 +251,13 @@ def parse_args(argv=None):
         help="Optional title metadata for 'pdfa' in --cli mode.",
     )
     parser.add_argument(
+        "--blank-sensitivity",
+        dest="blank_sensitivity",
+        choices=["strict", "standard", "aggressive"],
+        default="standard",
+        help="Blank page detection sensitivity for 'remove_blank_pages' in --cli mode (default: standard).",
+    )
+    parser.add_argument(
         "positional_files",
         nargs="*",
         help="Optional file path(s) dropped onto the executable or opened via Explorer.",
@@ -273,6 +312,11 @@ def run_headless_cli(args) -> int:
 
     settings = {
         "quality": args.quality,
+        "grayscale": bool(args.grayscale),
+        "preserve_text": bool(args.preserve_text),
+        "jpg_page_size": args.jpg_page_size,
+        "jpg_margin": args.jpg_margin,
+        "jpg_quality": args.jpg_quality,
         "angle": args.angle,
         "method": args.method,
         "page_range": args.page_range,
@@ -281,6 +325,7 @@ def run_headless_cli(args) -> int:
         "redact_terms": args.redact_terms,
         "ocr_output_format": args.ocr_format,
         "pdfa_title": args.pdfa_title,
+        "blank_sensitivity": args.blank_sensitivity,
     }
     if args.password is not None:
         settings["encrypt_password"] = args.password

@@ -21,6 +21,7 @@ os.environ["SAFEPDF_CONFIG_DIR"] = os.path.join(_TEST_TMP, ".safepdf")
 from SafePDF.ctrl.safe_pdf_controller import SafePDFController  # noqa: E402
 from SafePDF.generate_test_keys import DEV_PUBLIC_KEY_B64, generate_license_key  # noqa: E402
 from SafePDF.licensing.license_manager import EMBEDDED_PUBLIC_KEY_B64, LicenseManager  # noqa: E402
+from SafePDF.pro_bridge import is_pro_package_installed  # noqa: E402
 from SafePDF.safe_pdf_app import handle_cli_activation, parse_args  # noqa: E402
 
 
@@ -142,6 +143,7 @@ class TestOfflineLicensing(unittest.TestCase):
         self.assertTrue(ok)
         self.assertFalse(ctrl.is_batch_restricted())
 
+    @unittest.skipUnless(is_pro_package_installed(), "Requires compiled safepdf_pro package")
     def test_encrypt_watermark_and_watch_folder(self):
         import pymupdf
 
@@ -199,26 +201,27 @@ class TestOfflineLicensing(unittest.TestCase):
             self.assertEqual(list(d_san[0].annots() or []), [])
             d_san.close()
 
-            # 2. Encrypt then Decrypt (Unlock)
-            enc_pdf = os.path.join(tmpdir, "locked.pdf")
-            dec_pdf = os.path.join(tmpdir, "unlocked.pdf")
-            ok_enc, _ = ctrl.pdf_ops.encrypt_pdf(src_pdf, enc_pdf, "pass123")
-            self.assertTrue(ok_enc)
-            ok_bad, _ = ctrl.pdf_ops.decrypt_pdf(enc_pdf, dec_pdf, "wrong")
-            self.assertFalse(ok_bad)
-            ok_dec, _ = ctrl.pdf_ops.decrypt_pdf(enc_pdf, dec_pdf, "pass123")
-            self.assertTrue(ok_dec)
-            d_dec = fitz.open(dec_pdf)
-            self.assertFalse(d_dec.needs_pass)
-            d_dec.close()
+            # 2. Encrypt then Decrypt (Unlock) & Permanent Redaction (requires safepdf_pro)
+            if is_pro_package_installed():
+                enc_pdf = os.path.join(tmpdir, "locked.pdf")
+                dec_pdf = os.path.join(tmpdir, "unlocked.pdf")
+                ok_enc, _ = ctrl.pdf_ops.encrypt_pdf(src_pdf, enc_pdf, "pass123")
+                self.assertTrue(ok_enc)
+                ok_bad, _ = ctrl.pdf_ops.decrypt_pdf(enc_pdf, dec_pdf, "wrong")
+                self.assertFalse(ok_bad)
+                ok_dec, _ = ctrl.pdf_ops.decrypt_pdf(enc_pdf, dec_pdf, "pass123")
+                self.assertTrue(ok_dec)
+                d_dec = fitz.open(dec_pdf)
+                self.assertFalse(d_dec.needs_pass)
+                d_dec.close()
 
-            # 3. Permanent Redaction
-            red_pdf = os.path.join(tmpdir, "redacted.pdf")
-            ok_red, _ = ctrl.pdf_ops.redact_pdf(src_pdf, red_pdf, "SECRET_IBAN_12345")
-            self.assertTrue(ok_red)
-            d_red = fitz.open(red_pdf)
-            self.assertEqual(d_red[0].search_for("SECRET_IBAN_12345"), [])
-            d_red.close()
+                # 3. Permanent Redaction
+                red_pdf = os.path.join(tmpdir, "redacted.pdf")
+                ok_red, _ = ctrl.pdf_ops.redact_pdf(src_pdf, red_pdf, "SECRET_IBAN_12345")
+                self.assertTrue(ok_red)
+                d_red = fitz.open(red_pdf)
+                self.assertEqual(d_red[0].search_for("SECRET_IBAN_12345"), [])
+                d_red.close()
 
     def test_strict_offline_blocks_update_check(self):
         """Strict Offline Mode prevents controller.check_for_updates() from making network calls."""
@@ -333,6 +336,20 @@ class TestOfflineLicensing(unittest.TestCase):
         self.assertFalse(ctrl.is_pro_feature_enabled("watermark"))
         self.assertTrue(ctrl.is_batch_restricted())
         self.assertFalse(ctrl.grant_pro_trial())
+
+    def test_pasted_wrapped_key_from_email_prose(self):
+        raw_token = generate_license_key(tier="pro_annual", seats=1)
+        mid = len(raw_token) // 2
+        pasted = (
+            "Hallo Franz,\nhier ist dein persönlicher Lizenzschlüssel:\n"
+            f"{raw_token[:mid]}\n{raw_token[mid:]}.\n\n"
+            "Viele Grüße,\nMehmet"
+        )
+        ctrl = SafePDFController()
+        ok, msg = ctrl.activate_pro_features(pasted)
+        self.assertTrue(ok, msg)
+        self.assertTrue(ctrl.is_pro_activated)
+        self.assertEqual(ctrl.license_tier, "pro_annual")
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>SafePDF İndir — Ücretsiz Çevrimdışı PDF Aracı (Windows, macOS, Linux)</title>
     <meta name="description"
-        content="SafePDF v1.2.5 sürümünü Windows, macOS (.dmg) ve Linux (.deb / .tar.gz) için indirin. Dosyalarınızı yüklemeden çalışan açık kaynaklı çevrimdışı PDF aracı.">
+        content="SafePDF v1.2.6 sürümünü Windows, macOS (.dmg) ve Linux (.deb / .tar.gz) için indirin. Dosyalarınızı yüklemeden çalışan açık kaynaklı çevrimdışı PDF aracı.">
     <meta name="keywords"
         content="SafePDF indir, çevrimdışı PDF programı, Windows PDF aracı, macOS PDF aracı, Linux PDF uygulaması, PDF/A OCR aracı">
     <meta name="author" content="mcagriaksoy">
@@ -78,9 +78,9 @@
     <script src="../head.js"></script>
     <script>
         const cachedStatsEndpoint = '../stats.json';
-        let latestVersion = 'v1.2.5';
-        let installerDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe';
-        let portableDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe';
+        let latestVersion = 'v1.2.6';
+        let installerDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_iwin64.exe';
+        let portableDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_portable_win64.exe';
 
         function fmtDownloads(n) { return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k+' : n + '+'; }
         function fmtBytes(b) { return (b && typeof b === 'number') ? (b / (1024 * 1024)).toFixed(1) + ' MB' : ''; }
@@ -186,7 +186,7 @@
                 <div class="mono-meta-row">
                     <div class="mono-meta-item">
                         <span class="mono-meta-label">Son sürüm</span>
-                        <span class="mono-meta-val version-number">v1.2.5</span>
+                        <span class="mono-meta-val version-number">v1.2.6</span>
                     </div>
                     <div class="mono-meta-item">
                         <span class="mono-meta-label">GitHub indirme</span>
@@ -199,8 +199,8 @@
                 </div>
 
                 <div class="mono-actions">
-                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe" class="mono-btn-primary windows-installer-link">Windows Kurulum (.exe)</a>
-                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe" class="mono-btn-secondary windows-portable-link">Taşınabilir (.exe)</a>
+                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_iwin64.exe" class="mono-btn-primary windows-installer-link">Windows Kurulum (.exe)</a>
+                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_portable_win64.exe" class="mono-btn-secondary windows-portable-link">Taşınabilir (.exe)</a>
                 </div>
                 <p style="margin: 12px 0 0; font-size: 0.84rem; color: #94a3b8; line-height: 1.45;">
                     Windows SmartScreen notu: <strong style="color:#e2e8f0;">Ek bilgi &rarr; Yine de çalıştır</strong> seçeneğine tıklayın veya <code style="color:#f8fafc;">winget install mcagriaksoy.SafePDF</code> ile kurun. <a href="smartscreen-guide.html" class="mono-inline-link" style="margin-left: 4px;">SmartScreen &amp; doğrulama rehberi &rarr;</a>
@@ -228,9 +228,9 @@
                             <td><strong>Windows</strong></td>
                             <td class="mono-muted-cell">Windows 10 / 11 (x64)</td>
                             <td>
-                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe" class="mono-inline-link windows-installer-link">Kurulum (.exe)</a>
+                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_iwin64.exe" class="mono-inline-link windows-installer-link">Kurulum (.exe)</a>
                                 &nbsp;&nbsp;
-                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe" class="mono-inline-link windows-portable-link">Portable (.exe)</a>
+                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_portable_win64.exe" class="mono-inline-link windows-portable-link">Portable (.exe)</a>
                                 &nbsp;&nbsp;
                                 <code class="mono-cmd">winget install mcagriaksoy.SafePDF</code>
                             </td>
@@ -262,14 +262,14 @@
                 <h2 id="verify-heading">Dosya Doğrulama &amp; Windows SmartScreen</h2>
                 <p class="mono-sub">Tüm sürümler <strong style="color:#fff;">GitHub Actions</strong> üzerinden şeffaf şekilde derlenir ve imzalı provenance kaydıyla yayımlanır. Bağımsız bir açık kaynak projesi olduğumuz için ticari Authenticode sertifikası olmadan Windows SmartScreen yeni sürümlerde uyarı gösterebilir.</p>
                 <div id="checksum-list" style="margin:14px 0 18px;"><div style="font-size:.88rem; color:#94a3b8;">GitHub Releases SHA-256 doğrulama kodları yükleniyor…</div></div>
-                <div style="font-size:.88rem; color:#b4becb;">GitHub CLI ile doğrula (<a href="smartscreen-guide.html" class="mono-inline-link">SmartScreen ve SHA-256 rehberi</a>): <code id="attestation-cmd" class="mono-cmd-block">gh attestation verify SafePdf_v1.2.5_iwin64.exe --repo mcagriaksoy/SafePDF</code></div>
+                <div style="font-size:.88rem; color:#b4becb;">GitHub CLI ile doğrula (<a href="smartscreen-guide.html" class="mono-inline-link">SmartScreen ve SHA-256 rehberi</a>): <code id="attestation-cmd" class="mono-cmd-block">gh attestation verify SafePdf_v1.2.6_iwin64.exe --repo mcagriaksoy/SafePDF</code></div>
             </div>
         </section>
 
         <section class="mono-section">
             <div class="mono-two-col">
                 <div>
-                    <h2><span class="version-number">v1.2.5</span> Yenilikleri</h2>
+                    <h2><span class="version-number">v1.2.6</span> Yenilikleri</h2>
                     <ul class="mono-list">
                         <li><strong>Aranabilir OCR PDF &amp; PDF/A-2b Arşiv:</strong> Taranmış PDF'lere görünmez Unicode metin katmanı ekleyin ve arşivlik PDF/A-2b çıktısı alın.</li>
                         <li><strong>Sayfa Numarası, Düzleştir &amp; Kırpma:</strong> Sayfalara numara ekleyin, form/notları sabitleyin ve kenar boşluklarını kırpın.</li>

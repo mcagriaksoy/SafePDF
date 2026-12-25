@@ -393,8 +393,8 @@ def apply_ttk_styles(style, pal=None, font_family=None, base_size=None) -> None:
         style.map(
             name,
             background=[("active", bg_card), ("!active", bg_card)],
-            foreground=[("active", fg_text), ("!active", fg_text), ("disabled", muted)],
-            indicatorbackground=[("selected", pal["entry_bg"]), ("active", pal["highlight"])],
+            foreground=[("disabled", muted), ("active", fg_text), ("!active", fg_text)],
+            indicatorbackground=[("disabled", pal["tab_bg"]), ("selected", pal["entry_bg"]), ("active", pal["highlight"])],
         )
 
     style.configure("TSeparator", background=border)

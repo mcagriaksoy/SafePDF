@@ -28,6 +28,7 @@ from PIL import Image  # noqa: E402
 from SafePDF.ctrl.safe_pdf_controller import SafePDFController  # noqa: E402
 from SafePDF.generate_test_keys import DEV_PUBLIC_KEY_B64, generate_license_key  # noqa: E402
 from SafePDF.ops.watch_folder import WatchFolderService  # noqa: E402
+from SafePDF.pro_bridge import is_pro_package_installed  # noqa: E402
 
 SAMPLES_DIR = Path(repo_root) / "samples"
 SAMPLE_PDF = SAMPLES_DIR / "sample_document.pdf"
@@ -238,6 +239,7 @@ class TestAllSafePDFOperations(unittest.TestCase):
             self.assertIn("pdfaid:part", xmp)
             self.assertIn("2", xmp)
 
+    @unittest.skipUnless(is_pro_package_installed(), "Requires compiled safepdf_pro package")
     def test_18_pro_encrypt_and_decrypt_roundtrip(self):
         enc_out = self._run_op(
             "encrypt",
@@ -259,6 +261,7 @@ class TestAllSafePDFOperations(unittest.TestCase):
             self.assertEqual(len(dec_doc), 3)
             self.assertIn("SafePDF Public Domain Sample Document", dec_doc[0].get_text())
 
+    @unittest.skipUnless(is_pro_package_installed(), "Requires compiled safepdf_pro package")
     def test_19_pro_watermark_adds_text_overlay(self):
         out = self._run_op(
             "watermark",
@@ -269,6 +272,7 @@ class TestAllSafePDFOperations(unittest.TestCase):
         with pymupdf.open(out) as doc:
             self.assertIn("INTERNAL-SAMPLE", doc[0].get_text())
 
+    @unittest.skipUnless(is_pro_package_installed(), "Requires compiled safepdf_pro package")
     def test_20_pro_redact_permanently_removes_target_term(self):
         out = self._run_op(
             "redact",
@@ -281,6 +285,7 @@ class TestAllSafePDFOperations(unittest.TestCase):
             self.assertNotIn("CONFIDENTIAL-TEST-TOKEN", page2_text)
             self.assertIn("Regular visible line", page2_text)
 
+    @unittest.skipUnless(is_pro_package_installed(), "Requires compiled safepdf_pro package")
     def test_21_pro_ocr_pipeline_txt_and_pdfa(self):
         # Use native Tesseract / Windows OCR when installed, otherwise verify full OCR pipeline cleanly
         ocr_conv = self.ctrl.pdf_ops._get_ocr_converter()
@@ -317,6 +322,7 @@ class TestAllSafePDFOperations(unittest.TestCase):
                     self.assertIn("Sample", doc[0].get_text())
                     self.assertIn("pdfaid:part", doc.get_xml_metadata() or "")
 
+    @unittest.skipUnless(is_pro_package_installed(), "Requires compiled safepdf_pro package")
     def test_22_watch_folder_processes_new_pdf(self):
         watch_in = os.path.join(self.work_dir, "watch_in")
         processed_dir = os.path.join(watch_in, "processed")
@@ -367,6 +373,7 @@ class TestAllSafePDFOperations(unittest.TestCase):
         with pymupdf.open(out) as doc:
             self.assertEqual(len(doc), 1)
 
+    @unittest.skipUnless(is_pro_package_installed(), "Requires compiled safepdf_pro package")
     def test_24_pro_batch_processes_every_selected_pdf(self):
         out_dir = self._run_op(
             "rotate",
@@ -627,6 +634,153 @@ class TestAllSafePDFOperations(unittest.TestCase):
             extracted = "\n".join(page.get_text() for page in pdf_doc)
             self.assertIn("Legacy Binary DOC Title", extracted)
             self.assertIn("LocalOLE2", extracted)
+
+    def test_33_image_heavy_pdf_compression_reduces_size_dramatically(self):
+        import io
+
+        # Create a PDF containing a large noisy high-res uncompressed PNG image + crisp vector text
+        big_pdf = Path(self.work_dir) / "heavy_scan.pdf"
+        raw_img = Image.effect_noise((1600, 1600), 64).convert("RGB")
+        png_buf = io.BytesIO()
+        raw_img.save(png_buf, format="PNG")
+        raw_img.close()
+
+        doc = pymupdf.open()
+        page = doc.new_page(width=595, height=842)
+        page.insert_text((50, 60), "Vector Header Kept Crisp")
+        page.insert_image(pymupdf.Rect(50, 90, 545, 780), stream=png_buf.getvalue())
+        doc.save(str(big_pdf))
+        doc.close()
+
+        out_pdf = self._run_op("compress", big_pdf, settings={"quality": "medium"})
+        self.assertTrue(os.path.isfile(out_pdf))
+        orig_sz = big_pdf.stat().st_size
+        comp_sz = Path(out_pdf).stat().st_size
+        self.assertLess(comp_sz, orig_sz * 0.5, f"Expected >50% shrink, got {orig_sz} -> {comp_sz}")
+
+        # Verify updates.check_for_updates always includes release_url even when no asset matches
+        from SafePDF.ops.updates import SafePDFUpdates
+        from types import SimpleNamespace
+
+        upd = SafePDFUpdates()
+        upd.current_version = "1.0.0"
+        fake_release = SimpleNamespace(
+            tag_name="v1.2.6",
+            body="Bug fixes",
+            html_url="https://github.com/mcagriaksoy/SafePDF/releases/tag/v1.2.6",
+            assets=[],
+        )
+        upd.repo = SimpleNamespace(get_latest_release=lambda: fake_release)
+        info = upd.check_for_updates()
+        self.assertTrue(info["available"])
+        self.assertEqual(info["release_url"], "https://github.com/mcagriaksoy/SafePDF/releases/tag/v1.2.6")
+
+    def test_34_compress_grayscale_and_preserve_text(self):
+        import io
+
+        color_pdf = Path(self.work_dir) / "color_with_text.pdf"
+        color_img = Image.effect_noise((600, 600), 50).convert("RGB")
+        # Tint strongly red so RGB vs L channels are clearly distinguishable
+        r, g, b = color_img.split()
+        tinted = Image.merge("RGB", (r.point(lambda p: min(255, p + 120)), g.point(lambda p: p // 4), b.point(lambda p: p // 4)))
+        buf = io.BytesIO()
+        tinted.save(buf, format="PNG")
+        tinted.close()
+
+        doc = pymupdf.open()
+        page = doc.new_page(width=595, height=842)
+        page.insert_text((50, 60), "Selectable Text Must Stay")
+        page.insert_image(pymupdf.Rect(50, 100, 500, 550), stream=buf.getvalue())
+        doc.save(str(color_pdf))
+        doc.close()
+
+        out_pdf = self._run_op(
+            "compress",
+            color_pdf,
+            settings={"quality": "low", "grayscale": True, "preserve_text": True},
+        )
+        self.assertTrue(os.path.isfile(out_pdf))
+        with pymupdf.open(out_pdf) as out_doc:
+            extracted = out_doc[0].get_text()
+            self.assertIn("Selectable Text Must Stay", extracted)
+            imgs = out_doc[0].get_images(full=True)
+            self.assertGreaterEqual(len(imgs), 1)
+            xref = imgs[0][0]
+            pix = pymupdf.Pixmap(out_doc, xref)
+            self.assertLessEqual(pix.n - (1 if pix.alpha else 0), 1, f"Expected grayscale image, got n={pix.n}")
+            pix = None
+
+    def test_35_jpg_to_pdf_exif_a4_margins_and_quality(self):
+        # Build a 400x200 landscape JPEG tagged with EXIF Orientation=6 (Rotate 90 CW -> 200x400 portrait)
+        exif_jpg = Path(self.work_dir) / "rotated_photo.jpg"
+        raw = Image.effect_noise((400, 200), 40).convert("RGB")
+        exif = raw.getexif()
+        exif[0x0112] = 6
+        raw.save(str(exif_jpg), format="JPEG", exif=exif, quality=95)
+        raw.close()
+
+        # Auto A4 + standard margins + medium quality -> upright portrait A4 (595x842 pt)
+        out_a4 = self._run_op(
+            "jpg_to_pdf",
+            exif_jpg,
+            settings={"jpg_page_size": "auto_a4", "jpg_margin": "standard", "jpg_quality": "medium"},
+        )
+        self.assertTrue(os.path.isfile(out_a4))
+        with pymupdf.open(out_a4) as pdf_a4:
+            rect = pdf_a4[0].rect
+            self.assertAlmostEqual(rect.width, 595.0, delta=1.0)
+            self.assertAlmostEqual(rect.height, 842.0, delta=1.0)
+
+        # Original size with EXIF transpose -> portrait ~200x400, and low quality smaller than high quality
+        out_low = self._run_op(
+            "jpg_to_pdf",
+            exif_jpg,
+            settings={"jpg_page_size": "original", "jpg_margin": "none", "jpg_quality": "low"},
+        )
+        out_orig = self._run_op(
+            "jpg_to_pdf",
+            exif_jpg,
+            settings={"jpg_page_size": "original", "jpg_margin": "none", "jpg_quality": "original"},
+        )
+        with pymupdf.open(out_orig) as pdf_orig:
+            rect = pdf_orig[0].rect
+            self.assertGreater(rect.height, rect.width, f"Expected EXIF-transposed portrait page, got {rect}")
+        self.assertLessEqual(Path(out_low).stat().st_size, Path(out_orig).stat().st_size)
+
+    def test_36_remove_blank_pages_removes_empty_and_preserves_content(self):
+        import io
+
+        mixed_pdf = Path(self.work_dir) / "mixed_blanks.pdf"
+        # Build a 4-page PDF:
+        # page 0: real text
+        # page 1: purely blank digital page
+        # page 2: white scanned image page (near-blank duplex back sheet)
+        # page 3: real text
+        doc = pymupdf.open()
+        p0 = doc.new_page(width=595, height=842)
+        p0.insert_text((60, 80), "KEEP_PAGE_ONE")
+        doc.new_page(width=595, height=842)  # pure blank
+        white_img = Image.new("RGB", (400, 560), (253, 253, 253))
+        img_buf = io.BytesIO()
+        white_img.save(img_buf, format="PNG")
+        white_img.close()
+        p2 = doc.new_page(width=595, height=842)
+        p2.insert_image(pymupdf.Rect(0, 0, 595, 842), stream=img_buf.getvalue())
+        p3 = doc.new_page(width=595, height=842)
+        p3.insert_text((60, 80), "KEEP_PAGE_FOUR")
+        doc.save(str(mixed_pdf))
+        doc.close()
+
+        out_pdf = self._run_op(
+            "remove_blank_pages",
+            mixed_pdf,
+            settings={"blank_sensitivity": "standard"},
+        )
+        self.assertTrue(os.path.isfile(out_pdf))
+        with pymupdf.open(out_pdf) as cleaned:
+            self.assertEqual(len(cleaned), 2)
+            self.assertIn("KEEP_PAGE_ONE", cleaned[0].get_text())
+            self.assertIn("KEEP_PAGE_FOUR", cleaned[1].get_text())
 
 
 if __name__ == "__main__":

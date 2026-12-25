@@ -15,6 +15,7 @@ from PIL import Image, ImageTk
 from PyPDF2 import PdfReader, PdfWriter
 
 from SafePDF.logger.logging_config import get_logger
+from SafePDF.pro_bridge import PRO_UNAVAILABLE_MSG, load_pro_module
 from SafePDF.ui.common_elements import CommonElements
 
 
@@ -22,12 +23,21 @@ class PDFCompressor:
     """Class handling PDF compression operations"""
 
     QUALITY_PROFILES = {
-        "low": {"dpi": 110, "jpeg_quality": 45},
-        "medium": {"dpi": 140, "jpeg_quality": 60},
-        "high": {"dpi": 180, "jpeg_quality": 75},
-        "very_high": {"dpi": 210, "jpeg_quality": 90},
-        "ultra": {"dpi": 240, "jpeg_quality": 95},
+        "low": {"dpi": 96, "jpeg_quality": 42, "max_img_px": 1000},
+        "medium": {"dpi": 130, "jpeg_quality": 58, "max_img_px": 1400},
+        "high": {"dpi": 170, "jpeg_quality": 74, "max_img_px": 1800},
+        "very_high": {"dpi": 210, "jpeg_quality": 86, "max_img_px": 2200},
     }
+
+    @classmethod
+    def _resolve_profile(cls, quality: str):
+        """Return compression profile dict, delegating `ultra` to compiled `safepdf_pro`."""
+        if quality == "ultra":
+            pro_compress = load_pro_module("compress_pro")
+            if pro_compress is None:
+                return None
+            return pro_compress.get_ultra_profile()
+        return cls.QUALITY_PROFILES.get(quality, cls.QUALITY_PROFILES["medium"])
 
     def __init__(self, progress_callback=None, language_manager=None, atomic_write_file=None, validate_pdf=None):
         """
@@ -54,6 +64,96 @@ class PDFCompressor:
     def request_cancel(self):
         """Request cancellation of a running operation."""
         self._cancel_requested = True
+
+    def _compress_with_pymupdf(
+        self,
+        input_path: str,
+        output_path: str,
+        quality: str,
+        *,
+        recompress_images: bool = True,
+        grayscale: bool = False,
+    ) -> Tuple[bool, str]:
+        """Optimize streams/xrefs cleanly via PyMuPDF and optionally downsample embedded images while keeping vector text sharp."""
+        try:
+            import io
+
+            import pymupdf
+        except ImportError:
+            return False, "PyMuPDF not available"
+
+        profile = self._resolve_profile(quality)
+        if profile is None:
+            return False, PRO_UNAVAILABLE_MSG
+        jpeg_quality = profile["jpeg_quality"]
+        max_img_px = profile["max_img_px"]
+
+        doc = None
+        try:
+            doc = pymupdf.open(input_path)
+            if (recompress_images or grayscale) and Image is not None:
+                processed_xrefs: set[int] = set()
+                for page in doc:
+                    if self._cancel_requested:
+                        return False, "Operation cancelled by user"
+                    for img_info in page.get_images(full=True):
+                        xref = img_info[0]
+                        smask = img_info[1] if len(img_info) > 1 else 0
+                        if xref in processed_xrefs or smask:
+                            continue
+                        processed_xrefs.add(xref)
+                        try:
+                            extracted = doc.extract_image(xref)
+                            orig_bytes = extracted.get("image") or b""
+                            if not grayscale and len(orig_bytes) < 2048:
+                                continue
+                            with Image.open(io.BytesIO(orig_bytes)) as raw_im:
+                                im = raw_im
+                                w, h = im.size
+                                if max(w, h) > max_img_px:
+                                    scale = max_img_px / float(max(w, h))
+                                    new_size = (max(1, int(w * scale)), max(1, int(h * scale)))
+                                    im = im.resize(new_size, Image.LANCZOS)
+                                if grayscale:
+                                    if im.mode == "P" and "transparency" in im.info:
+                                        continue
+                                    im = im.convert("L")
+                                elif im.mode in ("RGBA", "LA", "P"):
+                                    if im.mode == "P" and "transparency" in im.info:
+                                        continue
+                                    im = im.convert("RGB")
+                                elif im.mode not in ("RGB", "L"):
+                                    im = im.convert("RGB")
+                                buf = io.BytesIO()
+                                im.save(buf, format="JPEG", quality=jpeg_quality, optimize=True, progressive=True)
+                                if im is not raw_im:
+                                    try:
+                                        im.close()
+                                    except Exception:
+                                        pass
+                            new_bytes = buf.getvalue()
+                            if new_bytes and (grayscale or len(new_bytes) < len(orig_bytes)):
+                                page.replace_image(xref, stream=new_bytes)
+                        except Exception:
+                            continue
+
+            doc.save(
+                output_path,
+                garbage=4,
+                deflate=True,
+                deflate_images=True,
+                deflate_fonts=True,
+                clean=True,
+            )
+            return True, output_path
+        except Exception as exc:
+            return False, str(exc)
+        finally:
+            if doc is not None:
+                try:
+                    doc.close()
+                except Exception:
+                    pass
 
     def _compress_streams_only(self, input_path: str, output_path: str) -> Tuple[bool, str]:
         """Try lightweight stream compression first."""
@@ -84,17 +184,22 @@ class PDFCompressor:
 
         return True, output_path
 
-    def _compress_by_rasterizing(self, input_path: str, output_path: str, quality: str) -> Tuple[bool, str]:
+    def _compress_by_rasterizing(
+        self, input_path: str, output_path: str, quality: str, *, grayscale: bool = False
+    ) -> Tuple[bool, str]:
         """Rebuild the PDF from downsampled JPEG page renders."""
         if not pdfium or not Image:
             return False, self.language_manager.get(
                 "op_pdfium_unavailable", "pypdfium2 not available"
             ) if self.language_manager else "pypdfium2 not available"
 
-        profile = self.QUALITY_PROFILES.get(quality, self.QUALITY_PROFILES["medium"])
+        profile = self._resolve_profile(quality)
+        if profile is None:
+            return False, PRO_UNAVAILABLE_MSG
         dpi = profile["dpi"]
         jpeg_quality = profile["jpeg_quality"]
         scale = max(dpi, 72) / 72.0
+        target_mode = "L" if grayscale else "RGB"
 
         with TemporaryDirectory(prefix="safepdf_compress_") as temp_dir:
             pdf = pdfium.PdfDocument(input_path)
@@ -113,13 +218,19 @@ class PDFCompressor:
                     try:
                         page = pdf[i]
                         pil_image = page.render(scale=scale).to_pil()
-                        if pil_image.mode != "RGB":
-                            converted = pil_image.convert("RGB")
+                        if pil_image.mode != target_mode:
+                            converted = pil_image.convert(target_mode)
                             pil_image.close()
                             pil_image = converted
 
                         page_path = os_path.join(temp_dir, f"page_{i:04d}.jpg")
-                        pil_image.save(page_path, "JPEG", quality=jpeg_quality)
+                        pil_image.save(
+                            page_path,
+                            "JPEG",
+                            quality=jpeg_quality,
+                            optimize=True,
+                            progressive=True,
+                        )
                         image_paths.append(page_path)
                     finally:
                         if pil_image is not None:
@@ -145,8 +256,8 @@ class PDFCompressor:
             try:
                 for image_path in image_paths:
                     image = Image.open(image_path)
-                    if image.mode != "RGB":
-                        converted = image.convert("RGB")
+                    if image.mode != target_mode:
+                        converted = image.convert(target_mode)
                         image.close()
                         image = converted
                     images.append(image)
@@ -176,7 +287,14 @@ class PDFCompressor:
 
         return True, output_path
 
-    def compress_pdf(self, input_path: str, output_path: str, quality: str = "medium") -> Tuple[bool, str]:
+    def compress_pdf(
+        self,
+        input_path: str,
+        output_path: str,
+        quality: str = "medium",
+        grayscale: bool = False,
+        preserve_text: bool = False,
+    ) -> Tuple[bool, str]:
         """
         Compress PDF file
 
@@ -184,6 +302,8 @@ class PDFCompressor:
             input_path: Input PDF file path
             output_path: Output PDF file path
             quality: Compression quality ("low", "medium", "high", "very_high", "ultra")
+            grayscale: Convert embedded/rasterized images to single-channel grayscale
+            preserve_text: Skip full-page rasterization so selectable text stays sharp
 
         Returns:
             Tuple of (success, message)
@@ -193,6 +313,9 @@ class PDFCompressor:
                 return False, self.language_manager.get(
                     "op_pypdf_unavailable", "PyPDF2/pypdf not available"
                 ) if self.language_manager else "PyPDF2/pypdf not available"
+
+            if quality == "ultra" and self._resolve_profile("ultra") is None:
+                return False, PRO_UNAVAILABLE_MSG
 
             self.update_progress(5)
 
@@ -210,19 +333,38 @@ class PDFCompressor:
             self.update_progress(10)
 
             with TemporaryDirectory(prefix="safepdf_compress_compare_") as temp_dir:
+                struct_path = os_path.join(temp_dir, "struct_compressed.pdf")
+                img_opt_path = os_path.join(temp_dir, "img_opt_compressed.pdf")
                 stream_path = os_path.join(temp_dir, "stream_compressed.pdf")
                 raster_path = os_path.join(temp_dir, "raster_compressed.pdf")
 
+                struct_ok, _ = self._compress_with_pymupdf(
+                    input_path, struct_path, quality, recompress_images=False, grayscale=False
+                )
+                self.update_progress(20)
+                img_opt_ok, _ = self._compress_with_pymupdf(
+                    input_path, img_opt_path, quality, recompress_images=True, grayscale=grayscale
+                )
+                self.update_progress(35)
                 stream_success, _ = self._compress_streams_only(input_path, stream_path)
-                raster_success, raster_result = self._compress_by_rasterizing(input_path, raster_path, quality)
-                if not raster_success:
-                    return False, raster_result
+
+                raster_success, raster_result = False, ""
+                if not preserve_text:
+                    raster_success, raster_result = self._compress_by_rasterizing(
+                        input_path, raster_path, quality, grayscale=grayscale
+                    )
+                if not raster_success and not struct_ok and not img_opt_ok:
+                    return False, raster_result or "Compression failed"
 
                 candidates = []
-                if stream_success and os_path.exists(stream_path):
-                    candidates.append(stream_path)
-                if os_path.exists(raster_path):
-                    candidates.append(raster_path)
+                for ok_flag, cand_path in (
+                    (img_opt_ok, img_opt_path),
+                    (struct_ok, struct_path),
+                    (stream_success, stream_path),
+                    (raster_success, raster_path),
+                ):
+                    if ok_flag and os_path.exists(cand_path) and os_path.getsize(cand_path) > 0:
+                        candidates.append(cand_path)
 
                 if not candidates:
                     return False, self.language_manager.get(

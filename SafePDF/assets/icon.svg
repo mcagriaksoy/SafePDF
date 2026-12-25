@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Rounded crimson tile (solid brand colors for universal SVG/raster compatibility) -->
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="#d32f2f"/>
+
+  <!-- Clean white folded document sheet -->
+  <path d="M132 104 H304 L376 176 V384 C376 399.5 363.5 412 348 412 H132 C116.5 412 104 399.5 104 384 V132 C104 116.5 116.5 104 132 104 Z" fill="#ffffff"/>
+
+  <!-- Subtle folded corner flap -->
+  <path d="M304 104 V156 C304 167 313 176 324 176 H376 Z" fill="#fecdd3"/>
+
+  <!-- Minimal document accent bars -->
+  <rect x="148" y="178" width="112" height="22" rx="11" fill="#d32f2f"/>
+  <rect x="148" y="228" width="176" height="18" rx="9" fill="#cbd5e1"/>
+  <rect x="148" y="272" width="144" height="18" rx="9" fill="#cbd5e1"/>
+
+  <!-- Bold privacy padlock badge on bottom-right -->
+  <circle cx="352" cy="346" r="102" fill="#d32f2f"/>
+  <circle cx="352" cy="346" r="88" fill="#ffffff"/>
+
+  <!-- Padlock shackle -->
+  <path d="M316 336 V314 C316 294.1 332.1 278 352 278 C371.9 278 388 294.1 388 314 V336" fill="none" stroke="#1e293b" stroke-width="20" stroke-linecap="round"/>
+
+  <!-- Padlock body -->
+  <rect x="298" y="334" width="108" height="84" rx="20" fill="#1e293b"/>
+
+  <!-- Keyhole -->
+  <circle cx="352" cy="368" r="11" fill="#ffffff"/>
+  <rect x="347" y="372" width="10" height="22" rx="5" fill="#ffffff"/>
+</svg>

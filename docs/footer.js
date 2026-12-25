@@ -12,6 +12,7 @@ const footerLabels = {
         pdfToJpg: "PDF to JPG",
         wordToPdf: "Word to PDF",
         jpgToPdf: "JPG to PDF",
+        comparePdf: "Compare PDFs (DiffAnyDoc)",
         resources: "Resources",
         downloads: "Downloads",
         guides: "All Guides",
@@ -41,6 +42,7 @@ const footerLabels = {
         pdfToJpg: "PDF in JPG",
         wordToPdf: "Word in PDF",
         jpgToPdf: "JPG in PDF",
+        comparePdf: "PDFs vergleichen (DiffAnyDoc)",
         resources: "Ressourcen",
         downloads: "Downloads",
         guides: "Alle Anleitungen",
@@ -70,6 +72,7 @@ const footerLabels = {
         pdfToJpg: "PDF'ten JPG'ye",
         wordToPdf: "Word'den PDF'e",
         jpgToPdf: "JPG'den PDF'e",
+        comparePdf: "PDF Karşılaştır (DiffAnyDoc)",
         resources: "Kaynaklar",
         downloads: "İndirmeler",
         guides: "Tüm Rehberler",
@@ -118,6 +121,7 @@ function createFooter() {
                 <li><a href="/${langPrefix}word-to-pdf.html">${t.wordToPdf}</a></li>
                 <li><a href="/${langPrefix}jpg-to-pdf.html">${t.jpgToPdf}</a></li>
                 <li><a href="/${langPrefix}pdf-to-pdfa.html">PDF/A &amp; OCR</a></li>
+                <li><a href="https://diffanydoc.com/" target="_blank" rel="noopener">${t.comparePdf} ↗</a></li>
             </ul>
         </div>
 

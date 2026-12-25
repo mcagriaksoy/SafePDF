@@ -16,8 +16,14 @@ if repo_root not in sys.path:
 import pymupdf  # noqa: E402
 from PIL import Image  # noqa: E402
 
-import SafePDF.ops.pdf_ocr as pdf_ocr_mod  # noqa: E402
-from SafePDF.ops.pdf_ocr import PDFOCRConverter  # noqa: E402
+from SafePDF.pro_bridge import is_pro_package_installed  # noqa: E402
+
+if is_pro_package_installed():
+    import safepdf_pro.ocr as pdf_ocr_mod  # noqa: E402
+    from safepdf_pro.ocr import PDFOCRConverter  # noqa: E402
+else:
+    import SafePDF.ops.pdf_ocr as pdf_ocr_mod  # noqa: E402
+    from SafePDF.ops.pdf_ocr import PDFOCRConverter  # noqa: E402
 
 
 def _make_sample_pdf(path: str) -> None:
@@ -35,6 +41,7 @@ def _make_blank_pdf(path: str) -> None:
     doc.close()
 
 
+@unittest.skipUnless(is_pro_package_installed(), "Requires compiled safepdf_pro package")
 class TestPDFOCR(unittest.TestCase):
     def test_prepare_winrt_image_scales_down_above_max_dimension(self):
         large = Image.new("RGB", (3000, 4000), "white")

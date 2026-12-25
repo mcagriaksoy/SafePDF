@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import re
 from pathlib import Path
@@ -69,6 +70,24 @@ def build_pyinstaller_command(
 
     for mod in EXCLUDED_MODULES:
         cmd += ["--exclude-module", mod]
+
+    if importlib.util.find_spec("safepdf_pro") is not None:
+        cmd += [
+            "--collect-all",
+            "safepdf_pro",
+            "--hidden-import",
+            "safepdf_pro",
+            "--hidden-import",
+            "safepdf_pro.ocr",
+            "--hidden-import",
+            "safepdf_pro.watch_folder",
+            "--hidden-import",
+            "safepdf_pro.security",
+            "--hidden-import",
+            "safepdf_pro.compress_pro",
+            "--hidden-import",
+            "safepdf_pro.batch_pro",
+        ]
 
     if extra_args:
         cmd.extend(extra_args)

@@ -198,6 +198,11 @@ class SafePDFUI:
 
         # Settings variables
         self.quality_var = tk.StringVar(value="medium")
+        self.compress_grayscale_var = tk.BooleanVar(value=False)
+        self.compress_preserve_text_var = tk.BooleanVar(value=False)
+        self.jpg_to_pdf_page_size_var = tk.StringVar(value="auto_a4")
+        self.jpg_to_pdf_margin_var = tk.StringVar(value="small")
+        self.jpg_to_pdf_quality_var = tk.StringVar(value="medium")
         self.rotation_var = tk.StringVar(value="90")
         self.img_quality_var = tk.StringVar(value="medium")
         self.split_var = tk.StringVar(value="pages")
@@ -230,6 +235,8 @@ class SafePDFUI:
         self.crop_bottom_mm_var = tk.DoubleVar(value=10.0)
         self.crop_page_spec_var = tk.StringVar(value="all")
         self.pdfa_title_var = tk.StringVar()
+        self.blank_sensitivity_var = tk.StringVar(value="standard")
+        self.op_search_var = tk.StringVar()
         # Merge-specific UI state: second file path and order (end/beginning)
         self.merge_second_file_var = tk.StringVar(value="")
         self.merge_order_var = tk.StringVar(value="end")  # 'end' or 'beginning'
@@ -704,7 +711,7 @@ class SafePDFUI:
 
         self.top_profile_lbl = tk.Label(
             self.top_profile_frame,
-            text="Free Plan ▾",
+            text=f"{self.lang_manager.get('top_plan_free', 'Free Plan')} ▾",
             font=(CommonElements.FONT, 8, "bold"),
             bg="#f1f5f9",
             fg="#0f172a",
@@ -874,19 +881,25 @@ class SafePDFUI:
                     self.top_avatar_lbl.config(image=self._account_icon, text="", bg="#f1f5f9")
                 else:
                     self.top_avatar_lbl.config(text="★", bg="#00b386")
-                self.top_profile_lbl.config(text="Pro Lifetime ▾")
+                self.top_profile_lbl.config(
+                    text=f"{self.lang_manager.get('plan_lifetime_title', 'Pro Lifetime')} ▾"
+                )
             else:
                 if has_acct_icon:
                     self.top_avatar_lbl.config(image=self._account_icon, text="", bg="#f1f5f9")
                 else:
                     self.top_avatar_lbl.config(text="P", bg="#00b386")
-                self.top_profile_lbl.config(text="Pro Annual ▾")
+                self.top_profile_lbl.config(
+                    text=f"{self.lang_manager.get('plan_annual_title', 'Pro Annual')} ▾"
+                )
         else:
             if has_acct_icon:
                 self.top_avatar_lbl.config(image=self._account_icon, text="", bg="#f1f5f9")
             else:
                 self.top_avatar_lbl.config(text="F", bg="#b62020")
-            self.top_profile_lbl.config(text="Free Plan ▾")
+            self.top_profile_lbl.config(
+                text=f"{self.lang_manager.get('top_plan_free', 'Free Plan')} ▾"
+            )
         self.top_right_bar.lift()
 
     def create_tabs(self):
@@ -935,8 +948,8 @@ class SafePDFUI:
         self.notebook.add(self.help_frame, text=self.lang_manager.get("tab_help", "Help"))
         self._help_tab_built = False
 
-        # Disable workflow tabs that require prerequisites
-        self.notebook.tab(2, state="disabled")  # Select Operation
+        # Operation tab stays accessible from the start so users can choose Operation -> File OR File -> Operation.
+        self.notebook.tab(2, state="normal")  # Select Operation
         self.notebook.tab(3, state="disabled")  # Adjust Settings
         self.notebook.tab(4, state="disabled")  # Results
 
@@ -2086,12 +2099,64 @@ class SafePDFUI:
         self.create_operation_tab(async_build=True)
 
     def create_operation_tab(self, async_build: bool = False):
-        """Create the operation selection grid with clean, uniform cards."""
+        """Create the operation selection grid with clean, uniform cards and quick search."""
         pal = self._resolve_theme_palette()
+
+        self.op_search_var = tk.StringVar()
+        search_bar = tk.Frame(self.operation_frame, bg=pal["bg_main"])
+        if not async_build:
+            search_bar.pack(side="top", fill="x", padx=16, pady=(10, 0))
+
+        search_inner = tk.Frame(
+            search_bar,
+            bg=pal["bg_card"],
+            highlightbackground=pal["border"],
+            highlightthickness=1,
+        )
+        search_inner.pack(fill="x")
+
+        tk.Label(
+            search_inner,
+            text="🔍 " + self.lang_manager.get("op_search_label", "Find tool:"),
+            font=(CommonElements.FONT, 9, "bold"),
+            bg=pal["bg_card"],
+            fg=pal["fg_text"],
+        ).pack(side="left", padx=(10, 6), pady=5)
+
+        search_entry = ttk.Entry(search_inner, textvariable=self.op_search_var, width=36)
+        search_entry.pack(side="left", fill="x", expand=True, padx=(0, 6), pady=4)
+        search_entry.bind("<Escape>", lambda _e: self.op_search_var.set(""))
+
+        clear_btn = tk.Button(
+            search_inner,
+            text="✕",
+            command=lambda: self.op_search_var.set(""),
+            bg=pal["bg_card"],
+            fg=pal["muted_text"],
+            activebackground=pal["highlight"],
+            activeforeground=pal["fg_text"],
+            bd=0,
+            padx=8,
+            cursor="hand2",
+            font=(CommonElements.FONT, 9, "bold"),
+        )
+        clear_btn.pack(side="left", padx=(0, 4))
+
+        self._op_search_status_label = tk.Label(
+            search_inner,
+            text="",
+            font=(CommonElements.FONT, 8),
+            bg=pal["bg_card"],
+            fg=pal["muted_text"],
+        )
+        self._op_search_status_label.pack(side="right", padx=(6, 10))
+        self._op_search_bar = search_bar
+        self._op_search_entry = search_entry
 
         group_frame = tk.Frame(self.operation_frame, bg=pal["bg_main"], relief=tk.FLAT)
         if not async_build:
-            group_frame.pack(fill="both", expand=True, padx=16, pady=10)
+            group_frame.pack(fill="both", expand=True, padx=16, pady=(6, 10))
+        self._op_group_frame = group_frame
 
         operations = [
             (
@@ -2262,6 +2327,22 @@ class SafePDFUI:
                 "assets/compress.png",
                 True,
             ),
+            (
+                "remove_blank_pages",
+                self.lang_manager.get("op_remove_blank_pages", "Remove Blank Pages"),
+                self.lang_manager.get("op_remove_blank_pages_desc", "Strip empty pages"),
+                self.select_remove_blank_pages,
+                "assets/split.png",
+                True,
+            ),
+            (
+                "compare_pdf",
+                self.lang_manager.get("op_compare_pdf", "Compare PDFs"),
+                self.lang_manager.get("op_compare_pdf_desc", "With DiffAnyDoc ↗"),
+                self.select_compare_pdf,
+                "assets/pdf2txt.png",
+                True,
+            ),
         ]
 
         pro_enabled = bool(
@@ -2322,13 +2403,15 @@ class SafePDFUI:
 
         def _place_op_card(idx, row_idx, col_idx, op_id, text, description, command, img_path, pro_unlocked):
             self._op_index_map[op_id] = idx
-            group_frame.grid_rowconfigure(row_idx, weight=1, uniform="ops_row", minsize=82)
+            group_frame.grid_rowconfigure(row_idx, weight=0, minsize=92)
 
             tk_img = self._load_operation_image(img_path)
             if tk_img is not None:
                 self.operation_images.append(tk_img)
 
-            file_ok = self.controller.is_operation_compatible(op_id, getattr(self.controller, "selected_files", None))
+            file_ok = True if op_id == "compare_pdf" else self.controller.is_operation_compatible(
+                op_id, getattr(self.controller, "selected_files", None)
+            )
             tk_img_gray = None
             if not file_ok:
                 tk_img_gray = self._load_operation_image(img_path, grayscale=True, bg_hex=pal["highlight"])
@@ -2403,6 +2486,20 @@ class SafePDFUI:
                 badge.is_badge = True
                 badge.place(relx=1.0, y=5, x=-5, anchor="ne")
                 widgets.append(badge)
+            elif op_id == "compare_pdf":
+                badge = tk.Label(
+                    card,
+                    text=self.lang_manager.get("badge_companion", "APP ↗"),
+                    font=(CommonElements.FONT, 7, "bold"),
+                    bg=pal["muted_text"],
+                    fg="#ffffff",
+                    padx=5,
+                    pady=1,
+                    bd=0,
+                )
+                badge.is_badge = True
+                badge.place(relx=1.0, y=5, x=-5, anchor="ne")
+                widgets.append(badge)
 
             meta = {
                 "index": idx,
@@ -2417,6 +2514,9 @@ class SafePDFUI:
                 "pro_unlocked": pro_unlocked,
                 "file_compatible": file_ok,
                 "command": command,
+                "orig_row": row_idx,
+                "orig_col": col_idx,
+                "search_text": f"{op_id} {text} {description}".casefold(),
             }
             self._bind_operation_card_events(meta)
             self.operation_cards.append((card, widgets))
@@ -2432,11 +2532,17 @@ class SafePDFUI:
 
         free_rows = (len(operations) + columns - 1) // columns
         divider_row = free_rows
+        self._op_columns = columns
+        self._op_pro_start_idx = len(operations)
+        self._op_divider_row = divider_row
+        self._op_pro_divider = None
+        self._op_no_matches_label = None
 
         def _place_pro_divider():
             group_frame.grid_rowconfigure(divider_row, weight=0, minsize=22)
             pro_divider = ttk.Frame(group_frame, style="TFrame")
             pro_divider.grid(row=divider_row, column=0, columnspan=columns, sticky="ew", padx=4, pady=(4, 2))
+            self._op_pro_divider = pro_divider
             ttk.Label(
                 pro_divider,
                 text=self.lang_manager.get("ops_pro_section", "PRO / B2B Tools"),
@@ -2463,12 +2569,16 @@ class SafePDFUI:
                 except Exception:
                     pass
             try:
+                if search_bar.winfo_exists() and not search_bar.winfo_ismapped():
+                    search_bar.pack(side="top", fill="x", padx=16, pady=(10, 0))
                 if group_frame.winfo_exists() and not group_frame.winfo_ismapped():
-                    group_frame.pack(fill="both", expand=True, padx=16, pady=10)
+                    group_frame.pack(fill="both", expand=True, padx=16, pady=(6, 10))
             except Exception:
                 pass
             self._operation_tab_built = True
             self._operation_tab_building = False
+            self.op_search_var.trace_add("write", lambda *_: self._filter_operation_cards())
+            self._filter_operation_cards()
             self._sync_operation_availability()
             active_op = getattr(self.controller, "selected_operation", None)
             if active_op and active_op in self._op_index_map:
@@ -2512,6 +2622,86 @@ class SafePDFUI:
                 _finalize_grid()
 
         self.root.after(20, _build_next_chunk)
+
+    def _filter_operation_cards(self):
+        """Filter and reflow visible operation cards based on the top search box."""
+        if not getattr(self, "_operation_tab_built", False):
+            return
+        group_frame = getattr(self, "_op_group_frame", None)
+        if group_frame is None or not group_frame.winfo_exists():
+            return
+
+        query = (self.op_search_var.get() or "").strip().casefold()
+        columns = getattr(self, "_op_columns", 6)
+        pro_start_idx = getattr(self, "_op_pro_start_idx", len(self.operation_card_meta))
+        pro_divider = getattr(self, "_op_pro_divider", None)
+
+        no_match = getattr(self, "_op_no_matches_label", None)
+        if no_match is not None and no_match.winfo_exists():
+            no_match.grid_remove()
+
+        free_matches = []
+        pro_matches = []
+        for meta in getattr(self, "operation_card_meta", []):
+            card = meta["card"]
+            if not card.winfo_exists():
+                continue
+            matched = not query or query in meta.get("search_text", "")
+            if not matched:
+                card.grid_remove()
+                continue
+            if meta["index"] < pro_start_idx:
+                free_matches.append(meta)
+            else:
+                pro_matches.append(meta)
+
+        total_cards = len(getattr(self, "operation_card_meta", []))
+        max_possible_rows = (total_cards // max(1, columns)) + 4
+        for r_idx in range(max_possible_rows):
+            group_frame.grid_rowconfigure(r_idx, weight=0, minsize=0, uniform="")
+
+        next_row = 0
+        for pos, meta in enumerate(free_matches):
+            r = pos // columns
+            c = pos % columns
+            group_frame.grid_rowconfigure(r, weight=0, minsize=92)
+            meta["card"].grid(row=r, column=c, padx=4, pady=4, sticky="nsew")
+            next_row = max(next_row, r + 1)
+
+        if pro_divider is not None and pro_divider.winfo_exists():
+            if pro_matches:
+                group_frame.grid_rowconfigure(next_row, weight=0, minsize=22, uniform="")
+                pro_divider.grid(row=next_row, column=0, columnspan=columns, sticky="ew", padx=4, pady=(4, 2))
+                next_row += 1
+            else:
+                pro_divider.grid_remove()
+
+        for pos, meta in enumerate(pro_matches):
+            r = next_row + (pos // columns)
+            c = pos % columns
+            group_frame.grid_rowconfigure(r, weight=0, minsize=92)
+            meta["card"].grid(row=r, column=c, padx=4, pady=4, sticky="nsew")
+
+        total_matches = len(free_matches) + len(pro_matches)
+        status_lbl = getattr(self, "_op_search_status_label", None)
+        if status_lbl is not None and status_lbl.winfo_exists():
+            status_lbl.config(
+                text=f"{total_matches}/{len(self.operation_card_meta)}" if query else ""
+            )
+
+        if total_matches == 0:
+            pal = self._resolve_theme_palette()
+            if no_match is None or not no_match.winfo_exists():
+                no_match = tk.Label(
+                    group_frame,
+                    text=self.lang_manager.get("op_search_no_matches", "No matching tools found."),
+                    font=(CommonElements.FONT, 10),
+                    bg=pal["bg_main"],
+                    fg=pal["muted_text"],
+                    pady=24,
+                )
+                self._op_no_matches_label = no_match
+            no_match.grid(row=0, column=0, columnspan=columns, sticky="ew")
 
     def _bind_operation_card_events(self, meta):
         """Attach click/hover behavior respecting both file-type compatibility and Pro status."""
@@ -3142,6 +3332,7 @@ class SafePDFUI:
                         else self.lang_manager.get("pro_badge_free", "FREE")
                     )
                     self.pro_badge_label.config(text=badge_text)
+                self.refresh_b2b_badge()
                 if hasattr(self, "pro_status_btn") and self.pro_status_btn:
                     status_text = (
                         self.lang_manager.get("status_pro", "✓ PRO Version")
@@ -3871,8 +4062,15 @@ class SafePDFUI:
         # Create appropriate settings based on operation
         if self.controller.selected_operation == "compress":
             ops_ui.create_compress_settings(
-                self.quality_var, lambda: ops_ui.update_compression_visual(self.quality_var)
+                self.quality_var,
+                lambda: ops_ui.update_compression_visual(self.quality_var),
+                grayscale_var=self.compress_grayscale_var,
+                preserve_text_var=self.compress_preserve_text_var,
+                on_upgrade_callback=lambda: self.update_manager.show_pro_dialog(self),
             )
+            self.ultra_radio = ops_ui.ultra_radio
+            self.ultra_pro_badge = ops_ui.ultra_pro_badge
+            self._ultra_base_label = ops_ui._ultra_base_label
             ops_ui.create_output_path_selection(
                 False, self.use_default_output, self.output_path_var, self._on_browse_output
             )
@@ -3890,7 +4088,12 @@ class SafePDFUI:
                 True, self.use_default_output, self.output_path_var, self._on_browse_output
             )
         elif self.controller.selected_operation == "jpg_to_pdf":
-            ops_ui.create_jpg_to_pdf_settings()
+            ops_ui.create_jpg_to_pdf_settings(
+                page_size_var=self.jpg_to_pdf_page_size_var,
+                margin_var=self.jpg_to_pdf_margin_var,
+                quality_var=self.jpg_to_pdf_quality_var,
+                on_files_changed=self._on_merge_files_changed,
+            )
             ops_ui.create_output_path_selection(
                 False, self.use_default_output, self.output_path_var, self._on_browse_output
             )
@@ -4021,6 +4224,11 @@ class SafePDFUI:
             ops_ui.create_output_path_selection(
                 False, self.use_default_output, self.output_path_var, self._on_browse_output
             )
+        elif self.controller.selected_operation == "remove_blank_pages":
+            ops_ui.create_remove_blank_pages_settings(self.blank_sensitivity_var)
+            ops_ui.create_output_path_selection(
+                False, self.use_default_output, self.output_path_var, self._on_browse_output
+            )
 
         op_display_names = {
             "compress": self.lang_manager.get("op_compress", "PDF Compress"),
@@ -4044,6 +4252,7 @@ class SafePDFUI:
             "flatten": self.lang_manager.get("op_flatten", "Flatten PDF"),
             "crop": self.lang_manager.get("op_crop", "Crop Margins"),
             "pdfa": self.lang_manager.get("op_pdfa", "PDF/A Archive"),
+            "remove_blank_pages": self.lang_manager.get("op_remove_blank_pages", "Remove Blank Pages"),
             "to_ocr": self.lang_manager.get("op_to_ocr", "OCR Scan"),
             "encrypt": self.lang_manager.get("op_encrypt", "AES-256 Encrypt"),
             "watermark": self.lang_manager.get("op_watermark", "Watermark"),
@@ -4223,6 +4432,8 @@ class SafePDFUI:
         # If on results tab (tab 4, index 4), open output file/folder
         elif current_tab == 4 and self.controller.current_output:
             self.open_output_file()
+        elif current_tab == 2 and self.controller.selected_operation and not self.controller.selected_file:
+            self.notebook.select(1)
         elif current_tab < 4:
             if self.can_proceed_to_next():
                 self.notebook.select(current_tab + 1)
@@ -4330,12 +4541,18 @@ class SafePDFUI:
                 hint_text = self.lang_manager.get("nav_hint_select_file", "Select a file to continue")
         elif current_tab == 2:
             has_op = bool(self.controller.selected_operation)
-            if self.controller.selected_operation == "merge":
-                has_op = has_op and len(getattr(self.controller, "selected_files", [])) >= 2
-            if has_op:
+            has_file = bool(self.controller.selected_file)
+            if self.controller.selected_operation == "merge" and len(getattr(self.controller, "selected_files", [])) < 2:
+                has_op = False
+            if has_op and has_file:
                 self.next_btn.config(
                     text=self.lang_manager.get("nav_next", "Next →"), state="normal", style="Accent.TButton"
                 )
+            elif has_op and not has_file:
+                self.next_btn.config(
+                    text=self.lang_manager.get("nav_next", "Next →"), state="normal", style="Accent.TButton"
+                )
+                hint_text = self.lang_manager.get("nav_hint_select_file", "Select a file to continue")
             else:
                 self.next_btn.config(
                     text=self.lang_manager.get("nav_next", "Next →"), state="disabled", style="DisabledAccent.TButton"
@@ -4447,10 +4664,12 @@ class SafePDFUI:
         )
         self.results_text.config(state=tk.DISABLED)
 
-        # Disable workflow tabs
-        self.notebook.tab(2, state="disabled")
+        # Keep Operation tab accessible; lock Settings/Results until ready
+        self.notebook.tab(2, state="normal")
         self.notebook.tab(3, state="disabled")
         self.notebook.tab(4, state="disabled")
+        self.selected_operation_index = None
+        self._sync_operation_availability()
 
         for frame, widgets in getattr(self, "operation_cards", []):
             self._set_operation_card_state(frame, widgets, is_selected=False, is_hover=False)
@@ -4510,6 +4729,12 @@ class SafePDFUI:
 
         if self.controller.selected_operation == "compress":
             settings["quality"] = self.quality_var.get()
+            settings["grayscale"] = bool(self.compress_grayscale_var.get())
+            settings["preserve_text"] = bool(self.compress_preserve_text_var.get())
+        elif self.controller.selected_operation == "jpg_to_pdf":
+            settings["jpg_page_size"] = self.jpg_to_pdf_page_size_var.get()
+            settings["jpg_margin"] = self.jpg_to_pdf_margin_var.get()
+            settings["jpg_quality"] = self.jpg_to_pdf_quality_var.get()
         elif self.controller.selected_operation == "rotate":
             settings["angle"] = self.rotation_var.get()
         elif self.controller.selected_operation == "split":
@@ -4570,6 +4795,8 @@ class SafePDFUI:
             settings["crop_page_spec"] = self.crop_page_spec_var.get().strip() or "all"
         elif self.controller.selected_operation == "pdfa":
             settings["pdfa_title"] = self.pdfa_title_var.get().strip()
+        elif self.controller.selected_operation == "remove_blank_pages":
+            settings["blank_sensitivity"] = self.blank_sensitivity_var.get() or "standard"
 
         self.controller.set_operation_settings(settings)
 
@@ -5055,6 +5282,132 @@ class SafePDFUI:
     def select_pdfa(self):
         self._activate_selected_operation("pdfa", 17)
 
+    def select_remove_blank_pages(self):
+        self._activate_selected_operation("remove_blank_pages", 18)
+
+    @staticmethod
+    def _find_diffanydoc_executable():
+        """Return executable path if DiffAnyDoc desktop/CLI is locally installed, else None."""
+        import shutil
+        import sys
+        from pathlib import Path
+
+        found = shutil.which("diffanydoc")
+        if found:
+            return found
+
+        candidates = []
+        if sys.platform == "win32":
+            local_app = os.environ.get("LOCALAPPDATA", "")
+            prog_files = os.environ.get("ProgramFiles", r"C:\Program Files")
+            if local_app:
+                candidates.extend([
+                    Path(local_app) / "Programs" / "DiffAnyDoc" / "DiffAnyDoc.exe",
+                    Path(local_app) / "DiffAnyDoc" / "DiffAnyDoc.exe",
+                ])
+            candidates.append(Path(prog_files) / "DiffAnyDoc" / "DiffAnyDoc.exe")
+        elif sys.platform == "darwin":
+            candidates.extend([
+                Path("/Applications/DiffAnyDoc.app/Contents/MacOS/DiffAnyDoc"),
+                Path("/usr/local/bin/diffanydoc"),
+                Path.home() / ".local" / "bin" / "diffanydoc",
+            ])
+        else:
+            candidates.extend([
+                Path("/usr/local/bin/diffanydoc"),
+                Path("/usr/bin/diffanydoc"),
+                Path("/opt/diffanydoc/diffanydoc"),
+                Path.home() / ".local" / "bin" / "diffanydoc",
+            ])
+
+        for candidate in candidates:
+            try:
+                if candidate.is_file():
+                    return str(candidate)
+            except OSError:
+                continue
+        return None
+
+    def select_compare_pdf(self):
+        """Launch locally installed DiffAnyDoc with loaded files or show an honest companion-app prompt."""
+        import subprocess
+        from webbrowser import open as webbrowser_open
+
+        files = [f for f in (getattr(self.controller, "selected_files", []) or []) if f]
+        exe = self._find_diffanydoc_executable()
+        if exe:
+            try:
+                cmd = [exe, "desktop", *files[:2]]
+                subprocess.Popen(cmd, start_new_session=True)
+                messagebox.showinfo(
+                    self.lang_manager.get("op_compare_pdf", "Compare PDFs"),
+                    self.lang_manager.get(
+                        "diffanydoc_launched",
+                        "Launched DiffAnyDoc locally with your selected file(s).",
+                    ),
+                )
+                return
+            except Exception as e:
+                logger.debug("Failed to launch local DiffAnyDoc: %s", e)
+
+        strict_offline = bool(getattr(self.controller, "app_settings", {}).get("strict_offline", False))
+        pal = self._resolve_theme_palette()
+        dlg = tk.Toplevel(self.root)
+        dlg.title(self.lang_manager.get("diffanydoc_dialog_title", "Compare PDFs with DiffAnyDoc"))
+        dlg.transient(self.root)
+        CommonElements.safe_grab_set(dlg)
+        CommonElements.apply_window_icon(dlg)
+        dlg.geometry("480x270")
+        dlg.resizable(False, False)
+        dlg.configure(bg=pal["bg_card"])
+
+        x = self.root.winfo_x() + max(0, (self.root.winfo_width() // 2) - 240)
+        y = self.root.winfo_y() + max(0, (self.root.winfo_height() // 2) - 135)
+        dlg.geometry(f"+{x}+{y}")
+
+        tk.Label(
+            dlg,
+            text=self.lang_manager.get("diffanydoc_dialog_title", "Compare PDFs with DiffAnyDoc"),
+            font=(CommonElements.FONT, 13, "bold"),
+            bg=pal["bg_card"],
+            fg=pal["fg_text"],
+        ).pack(anchor="w", padx=20, pady=(18, 8))
+
+        tk.Label(
+            dlg,
+            text=self.lang_manager.get(
+                "diffanydoc_dialog_body",
+                "Side-by-side PDF, Word & Excel comparison is handled by SafePDF's sister 100% offline desktop app DiffAnyDoc (by the same developer).\n\nYour files always stay local on your device.\n\nWebsite: https://diffanydoc.com\nGitHub: https://github.com/mcagriaksoy/DiffAnyDoc",
+            ),
+            font=(CommonElements.FONT, 9),
+            bg=pal["bg_card"],
+            fg=pal["muted_text"],
+            wraplength=440,
+            justify="left",
+        ).pack(anchor="w", padx=20, pady=(0, 14))
+
+        btn_row = tk.Frame(dlg, bg=pal["bg_card"])
+        btn_row.pack(fill="x", side="bottom", padx=20, pady=16)
+
+        if not strict_offline:
+            ttk.Button(
+                btn_row,
+                text=self.lang_manager.get("diffanydoc_open_site", "Open diffanydoc.com ↗"),
+                style="Accent.TButton",
+                command=lambda: (webbrowser_open("https://diffanydoc.com/"), dlg.destroy()),
+            ).pack(side="left", padx=(0, 8))
+            ttk.Button(
+                btn_row,
+                text=self.lang_manager.get("diffanydoc_open_github", "GitHub ↗"),
+                command=lambda: (webbrowser_open("https://github.com/mcagriaksoy/DiffAnyDoc"), dlg.destroy()),
+            ).pack(side="left")
+
+        ttk.Button(
+            btn_row,
+            text=self.lang_manager.get("btn_close", "Close"),
+            command=dlg.destroy,
+        ).pack(side="right")
+
     def load_initial_files(self, file_paths, initial_operation=None):
         """Pre-load file(s) passed via CLI / Windows Explorer right-click menu."""
         if not file_paths:
@@ -5101,6 +5454,7 @@ class SafePDFUI:
                     "flatten": self.select_flatten,
                     "crop": self.select_crop,
                     "pdfa": self.select_pdfa,
+                    "remove_blank_pages": self.select_remove_blank_pages,
                 }
                 handler = op_handlers.get(op_key)
                 if callable(handler):

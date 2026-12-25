@@ -18,6 +18,7 @@ from SafePDF.logger.logging_config import get_logger
 from SafePDF.ops.pdf_operations import PDFOperations
 from SafePDF.ops.updates import SafePDFUpdates
 from SafePDF.ops.watch_folder import WatchFolderService
+from SafePDF.pro_bridge import PRO_UNAVAILABLE_MSG, is_pro_package_installed, load_pro_module
 
 
 class SafePDFController:
@@ -203,6 +204,7 @@ class SafePDFController:
             "flatten",
             "crop",
             "pdfa",
+            "remove_blank_pages",
         ]
         if operation in valid_operations:
             self.selected_operation = operation
@@ -284,6 +286,7 @@ class SafePDFController:
             "flatten",
             "crop",
             "pdfa",
+            "remove_blank_pages",
         ]:
             base_name = os_path.join(base_dir, file_stem)
             if self.selected_operation == "to_word":
@@ -331,6 +334,8 @@ class SafePDFController:
                 return f"{base_name}_cropped.pdf", None
             elif self.selected_operation == "pdfa":
                 return f"{base_name}_pdfa.pdf", None
+            elif self.selected_operation == "remove_blank_pages":
+                return f"{base_name}_no_blanks.pdf", None
             return f"{base_name}_{self.selected_operation}.pdf", None
 
         dir_path = os_path.join(base_dir, f"{file_stem}_{self.selected_operation}")
@@ -366,7 +371,15 @@ class SafePDFController:
         op = self.selected_operation
         if op == "compress":
             quality = self.operation_settings.get("quality", "medium")
-            return self.pdf_ops.compress_pdf(input_file, output_path, quality)
+            grayscale = bool(self.operation_settings.get("grayscale", False))
+            preserve_text = bool(self.operation_settings.get("preserve_text", False))
+            return self.pdf_ops.compress_pdf(
+                input_file,
+                output_path,
+                quality,
+                grayscale=grayscale,
+                preserve_text=preserve_text,
+            )
 
         if op == "split":
             method = self.operation_settings.get("method", "pages")
@@ -529,6 +542,13 @@ class SafePDFController:
                 title=str(self.operation_settings.get("pdfa_title", "") or ""),
             )
 
+        if op == "remove_blank_pages":
+            return self.pdf_ops.remove_blank_pages(
+                input_file,
+                output_path,
+                sensitivity=str(self.operation_settings.get("blank_sensitivity", "standard") or "standard"),
+            )
+
         return False, f"Unsupported operation: {op}"
 
     def _run_operation_thread(self, output_path, output_dir):
@@ -566,7 +586,16 @@ class SafePDFController:
                     message = "Batch processing (multiple images to PDF) requires SafePDF Pro or B2B."
                 else:
                     img_input = files if len(files) > 1 else self.selected_file
-                    success, message = self.pdf_ops.jpg_to_pdf(img_input, output_path)
+                    jpg_page_size = self.operation_settings.get("jpg_page_size", "original")
+                    jpg_margin = self.operation_settings.get("jpg_margin", "none")
+                    jpg_quality = self.operation_settings.get("jpg_quality", "original")
+                    success, message = self.pdf_ops.jpg_to_pdf(
+                        img_input,
+                        output_path,
+                        page_size=jpg_page_size,
+                        margin=jpg_margin,
+                        quality=jpg_quality,
+                    )
                     final_output = output_path if success else None
 
             elif len(files) > 1:
@@ -574,57 +603,21 @@ class SafePDFController:
                     success = False
                     message = "Batch processing (multiple files) requires SafePDF Pro or B2B."
                 else:
-                    batch_dir_override = output_dir or (os_path.dirname(output_path) if output_path else None)
-                    seen_stems = set()
-                    succeeded = []
-                    failed = []
-                    total = len(files)
-                    for idx, src_path in enumerate(files):
-                        if getattr(self.pdf_ops, "_cancel_requested", False):
-                            failed.append((os_path.basename(src_path), "Cancelled by user"))
-                            break
-
-                        self._emit_status(f"Batch {idx + 1}/{total}: {os_path.basename(src_path)}")
-                        if self.progress_callback:
-                            try:
-                                self.progress_callback(int((idx / total) * 100))
-                            except Exception:
-                                pass
-
-                        raw_stem = os_path.splitext(os_path.basename(src_path))[0]
-                        suffix = f"_{idx + 1}" if raw_stem in seen_stems else ""
-                        seen_stems.add(raw_stem)
-
-                        item_out_path, item_out_dir = self._default_output_for(
-                            src_path, base_dir_override=batch_dir_override, stem_suffix=suffix
-                        )
-                        ok, msg = self._execute_single_file_operation(src_path, item_out_path, item_out_dir)
-                        if ok:
-                            succeeded.append(item_out_path or item_out_dir)
-                        else:
-                            failed.append((os_path.basename(src_path), msg))
-
-                    if self.progress_callback:
-                        try:
-                            self.progress_callback(100)
-                        except Exception:
-                            pass
-
-                    if succeeded and not failed:
-                        success = True
-                        out_folder = os_path.dirname(succeeded[0])
-                        final_output = out_folder
-                        message = f"Batch completed: {len(succeeded)}/{total} files processed into {out_folder}"
-                    elif succeeded:
+                    pro_batch = load_pro_module("batch_pro")
+                    if pro_batch is None:
                         success = False
-                        final_output = os_path.dirname(succeeded[0])
-                        err_summary = "; ".join(f"{name}: {err}" for name, err in failed[:3])
-                        message = f"Batch partial: {len(succeeded)}/{total} succeeded, {len(failed)} failed ({err_summary})"
+                        message = PRO_UNAVAILABLE_MSG
                     else:
-                        success = False
-                        final_output = None
-                        err_summary = "; ".join(f"{name}: {err}" for name, err in failed[:3])
-                        message = f"Batch failed: {err_summary}"
+                        batch_dir_override = output_dir or (os_path.dirname(output_path) if output_path else None)
+                        success, message, final_output = pro_batch.run_batch_files(
+                            files,
+                            batch_dir_override=batch_dir_override,
+                            default_output_for=self._default_output_for,
+                            execute_single=self._execute_single_file_operation,
+                            emit_status=self._emit_status,
+                            progress_callback=self.progress_callback,
+                            is_cancelled=lambda: bool(getattr(self.pdf_ops, "_cancel_requested", False)),
+                        )
             else:
                 success, message = self._execute_single_file_operation(self.selected_file, output_path, output_dir)
                 final_output = (output_path or output_dir) if success else None
@@ -781,6 +774,8 @@ class SafePDFController:
         """Start background Watch Folder service (Pro/B2B only)."""
         if not self.is_pro_feature_enabled("watch_folder"):
             return False, "Watch Folder requires SafePDF Pro or B2B."
+        if not is_pro_package_installed():
+            return False, PRO_UNAVAILABLE_MSG
         self.stop_watch_folder()
         service = WatchFolderService(
             pdf_ops=self.pdf_ops,

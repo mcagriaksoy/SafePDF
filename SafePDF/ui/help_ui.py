@@ -267,6 +267,26 @@ class HelpUI:
             except Exception:
                 pass
 
+    def _open_diffanydoc(self):
+        """Open DiffAnyDoc website or info respecting Strict Offline Mode."""
+        url = "https://diffanydoc.com/"
+        if getattr(self.controller, "app_settings", {}).get("strict_offline", False):
+            messagebox.showinfo(
+                "DiffAnyDoc",
+                self._get_lang_text(
+                    "diffanydoc_dialog_body",
+                    "Compare PDF, Word & Excel files 100% locally with DiffAnyDoc:\n\nWebsite: https://diffanydoc.com\nGitHub: https://github.com/mcagriaksoy/DiffAnyDoc",
+                ),
+            )
+            return
+        try:
+            webbrowser_open(url)
+        except Exception:
+            try:
+                messagebox.showinfo("DiffAnyDoc", f"Website:\n\n{url}")
+            except Exception:
+                pass
+
     def _load_help_text(self):
         """Load help text from text/ folder with localization fallback."""
         lang_code = CommonElements.SELECTED_LANGUAGE or "en"
@@ -382,6 +402,13 @@ class HelpUI:
                 sidebar,
                 text=self._get_lang_text("btn_website", "Website (safepdf.de)"),
                 command=self._open_website,
+                style="TButton",
+            ).pack(fill="x", pady=(0, 6))
+
+            ttk.Button(
+                sidebar,
+                text=self._get_lang_text("btn_diffanydoc", "Compare PDFs: DiffAnyDoc ↗"),
+                command=self._open_diffanydoc,
                 style="TButton",
             ).pack(fill="x", pady=(0, 6))
 

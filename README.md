@@ -1,7 +1,12 @@
-# SafePDF — An Offline PDF Toolkit
+<p align="center">
+  <img src="SafePDF/assets/icon.png" width="112" alt="SafePDF Logo" />
+</p>
+
+<h1 align="center">SafePDF</h1>
 
 <p align="center">
-  <img src="img/SafePDF_small.avif" alt="SafePDF Banner" />
+  <strong>A fast, lightweight, 100% offline desktop PDF toolkit for Windows, macOS, and Linux.</strong><br/>
+  Process PDF files locally — your documents never leave your device.
 </p>
 
 <p align="center">
@@ -63,6 +68,15 @@
 Watch the walkthrough on YouTube: [SafePDF: An Offline PDF Toolkit](https://www.youtube.com/watch?v=ANb1FlL0qdk)
 
 [![SafePDF: An Offline PDF Toolkit](https://img.youtube.com/vi/ANb1FlL0qdk/hqdefault.jpg)](https://www.youtube.com/watch?v=ANb1FlL0qdk)
+
+## What's New in v1.2.6
+
+- **Upgraded PDF Compression (`compress`) & Grayscale / Text-Safe Modes:** Added image-downsampling optimization for scanned PDFs plus **Grayscale** and **Keep text selectable** toggles, clearer preset labels, and file-size preview.
+- **Upgraded Image to PDF (`jpg_to_pdf`):** Automatic EXIF rotation fix, **Page Size & Fit** (`Auto A4`, portrait/landscape, original), **Page Margins**, **Quality** presets, and a reorderable image queue.
+- **Remove Blank Pages (`remove_blank_pages`):** Locally detects and strips empty digital pages and blank duplex-scanned sheets (`strict`, `standard`, `aggressive`).
+- **Operations Quick Search & Unlocked Operations Tab:** Browse and search all PDF tools right from startup without choosing a file first.
+- **Compare PDFs Integration (DiffAnyDoc):** Companion shortcut to launch locally installed **DiffAnyDoc** (`diffanydoc.com`) for side-by-side PDF comparison.
+- **Minimal Vector Icon & Open-Core Build Architecture:** New crisp vector icon (`icon.svg`) and optional compiled `safepdf_pro` extension support.
 
 ## What's New in v1.2.5
 
@@ -267,6 +281,7 @@ Contributions are welcome! Please:
 
 - **Website:** [safepdf.de](https://safepdf.de) · [Deutsch](https://safepdf.de/de/) · [Türkçe](https://safepdf.de/tr/)
 - **Guides:** [Offline PDF tools](https://safepdf.de/offline-pdf-tools.html) · [Secure PDF processing](https://safepdf.de/secure-pdf-processing.html)
+- **Companion Tool (Compare PDF/Word offline):** [DiffAnyDoc](https://diffanydoc.com/) ([GitHub](https://github.com/mcagriaksoy/DiffAnyDoc))
 - **Email:** [info@safepdf.de](mailto:info@safepdf.de)
 - **Bug reports & feature requests:** [GitHub Issues](https://github.com/mcagriaksoy/SafePDF/issues)
 

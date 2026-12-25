@@ -9,6 +9,7 @@ from tempfile import mkstemp as tmp_mkstemp
 from typing import List, Tuple, Union
 
 from SafePDF.logger.logging_config import get_logger
+from SafePDF.pro_bridge import PRO_UNAVAILABLE_MSG, load_pro_module
 
 
 def _get_pypdf2():
@@ -361,7 +362,14 @@ class PDFOperations:
         except (PdfReadError, Exception):
             return False
 
-    def compress_pdf(self, input_path: str, output_path: str, quality: str = "medium") -> Tuple[bool, str]:
+    def compress_pdf(
+        self,
+        input_path: str,
+        output_path: str,
+        quality: str = "medium",
+        grayscale: bool = False,
+        preserve_text: bool = False,
+    ) -> Tuple[bool, str]:
         """
         Compress PDF file (delegates to PDFCompressor)
 
@@ -369,13 +377,21 @@ class PDFOperations:
             input_path: Input PDF file path
             output_path: Output PDF file path
             quality: Compression quality ("low", "medium", "high", "very_high", "ultra")
+            grayscale: Convert embedded/rendered images to grayscale
+            preserve_text: Keep selectable text by skipping rasterization
 
         Returns:
             Tuple of (success, message)
         """
         # Sync cancellation flag
         self.compressor._cancel_requested = self._cancel_requested
-        return self.compressor.compress_pdf(input_path, output_path, quality)
+        return self.compressor.compress_pdf(
+            input_path,
+            output_path,
+            quality,
+            grayscale=grayscale,
+            preserve_text=preserve_text,
+        )
 
     def split_pdf(
         self, input_path: str, output_dir: str, method: str = "pages", page_range: str = None
@@ -427,19 +443,34 @@ class PDFOperations:
         self.jpeg_converter._cancel_requested = self._cancel_requested
         return self.jpeg_converter.pdf_to_jpg(input_path, output_dir, dpi)
 
-    def jpg_to_pdf(self, input_path: Union[str, List[str]], output_path: str) -> Tuple[bool, str]:
+    def jpg_to_pdf(
+        self,
+        input_path: Union[str, List[str]],
+        output_path: str,
+        page_size: str = "original",
+        margin: str = "none",
+        quality: str = "original",
+    ) -> Tuple[bool, str]:
         """
-        Convert one or multiple images (JPG/JPEG/PNG/WEBP/BMP) into a single PDF.
+        Convert one or multiple images (JPG/JPEG/PNG/WEBP/BMP) into a single PDF offline.
 
         Args:
             input_path: Single input image path or ordered list of image paths
             output_path: Output PDF file path
+            page_size: "original", "auto_a4", "a4_portrait", or "a4_landscape"
+            margin: "none" (0pt), "small" (18pt), or "standard" (36pt)
+            quality: "original", "high", "medium", or "low"
 
         Returns:
             Tuple of (success, message)
         """
-        pdf_images = []
+        out_doc = None
         try:
+            import io
+
+            import pymupdf
+            from PIL import ImageOps
+
             Image = _get_pil_image()
             if not Image:
                 return False, self.language_manager.get(
@@ -459,39 +490,106 @@ class PDFOperations:
                         "op_input_file_not_exist", "Input file does not exist"
                     ) if self.language_manager else "Input file does not exist"
 
+            quality_map = {
+                "low": {"max_px": 1200, "jpeg_quality": 52},
+                "medium": {"max_px": 1800, "jpeg_quality": 74},
+                "high": {"max_px": 2400, "jpeg_quality": 88},
+                "original": None,
+            }
+            margin_map = {"none": 0.0, "small": 18.0, "standard": 36.0}
+            q_cfg = quality_map.get(str(quality or "original").lower(), None)
+            margin_pt = margin_map.get(str(margin or "none").lower(), 0.0)
+            size_mode = str(page_size or "original").lower()
+
             self.update_progress(15)
             self._ensure_parent_dir(output_path)
 
+            out_doc = pymupdf.open()
             total = len(paths)
+            a4_w, a4_h = 595.0, 842.0
+
             for idx, img_p in enumerate(paths):
-                with Image.open(img_p) as source_image:
-                    # PDF export requires RGB images; flatten any alpha/palette transparency onto white.
-                    if source_image.mode in ("RGBA", "LA") or (
-                        source_image.mode == "P" and "transparency" in source_image.info
-                    ):
-                        rgba_image = source_image.convert("RGBA")
-                        flattened = Image.new("RGB", source_image.size, (255, 255, 255))
-                        flattened.paste(rgba_image, mask=rgba_image.getchannel("A"))
-                        rgba_image.close()
-                        pdf_images.append(flattened)
-                    else:
-                        pdf_images.append(source_image.convert("RGB"))
-                self.update_progress(15 + int(55 * (idx + 1) / total))
+                if self._cancel_requested:
+                    return False, self.language_manager.get(
+                        "op_cancelled", "Operation cancelled by user"
+                    ) if self.language_manager else "Operation cancelled by user"
 
-            def _write_pdf(tmpf):
-                first_image = pdf_images[0]
-                if len(pdf_images) > 1:
-                    first_image.save(
-                        tmpf,
-                        "PDF",
-                        save_all=True,
-                        append_images=pdf_images[1:],
-                        resolution=100.0,
-                    )
+                with Image.open(img_p) as raw_image:
+                    transposed = ImageOps.exif_transpose(raw_image)
+                    work_img = transposed
+                    try:
+                        # PDF export requires RGB without alpha transparency; flatten onto white.
+                        if work_img.mode in ("RGBA", "LA") or (
+                            work_img.mode == "P" and "transparency" in work_img.info
+                        ):
+                            rgba = work_img.convert("RGBA")
+                            flat = Image.new("RGB", rgba.size, (255, 255, 255))
+                            flat.paste(rgba, mask=rgba.getchannel("A"))
+                            rgba.close()
+                            if work_img is not raw_image:
+                                work_img.close()
+                            work_img = flat
+                        elif work_img.mode not in ("RGB", "L"):
+                            conv = work_img.convert("RGB")
+                            if work_img is not raw_image:
+                                work_img.close()
+                            work_img = conv
+
+                        if q_cfg is not None:
+                            w, h = work_img.size
+                            if max(w, h) > q_cfg["max_px"]:
+                                scale = q_cfg["max_px"] / float(max(w, h))
+                                new_size = (max(1, int(w * scale)), max(1, int(h * scale)))
+                                resized = work_img.resize(new_size, Image.LANCZOS)
+                                if work_img is not raw_image:
+                                    work_img.close()
+                                work_img = resized
+
+                        img_w, img_h = work_img.size
+                        buf = io.BytesIO()
+                        if q_cfg is not None:
+                            work_img.save(
+                                buf,
+                                format="JPEG",
+                                quality=q_cfg["jpeg_quality"],
+                                optimize=True,
+                                progressive=True,
+                            )
+                        else:
+                            work_img.save(buf, format="PNG")
+                        img_bytes = buf.getvalue()
+                    finally:
+                        if work_img is not raw_image:
+                            try:
+                                work_img.close()
+                            except Exception:
+                                pass
+
+                if size_mode == "original":
+                    page_w = max(72.0, (img_w * 72.0 / 100.0) + 2.0 * margin_pt)
+                    page_h = max(72.0, (img_h * 72.0 / 100.0) + 2.0 * margin_pt)
                 else:
-                    first_image.save(tmpf, "PDF", resolution=100.0)
+                    use_landscape = (size_mode == "a4_landscape") or (
+                        size_mode == "auto_a4" and img_w > img_h
+                    )
+                    page_w, page_h = (a4_h, a4_w) if use_landscape else (a4_w, a4_h)
 
-            self._atomic_write_file(output_path, _write_pdf)
+                page = out_doc.new_page(width=page_w, height=page_h)
+                avail_w = max(10.0, page_w - 2.0 * margin_pt)
+                avail_h = max(10.0, page_h - 2.0 * margin_pt)
+                fit_scale = min(avail_w / max(1, img_w), avail_h / max(1, img_h))
+                draw_w = img_w * fit_scale
+                draw_h = img_h * fit_scale
+                x0 = (page_w - draw_w) / 2.0
+                y0 = (page_h - draw_h) / 2.0
+                page.insert_image(pymupdf.Rect(x0, y0, x0 + draw_w, y0 + draw_h), stream=img_bytes)
+
+                self.update_progress(15 + int(70 * (idx + 1) / total))
+
+            self._atomic_write_via_path(
+                output_path,
+                lambda tmp_p: out_doc.save(tmp_p, garbage=3, deflate=True),
+            )
             self.update_progress(100)
 
             if len(paths) > 1:
@@ -511,9 +609,9 @@ class PDFOperations:
             )
             return False, error_msg.format(error=str(e))
         finally:
-            for im in pdf_images:
+            if out_doc is not None:
                 try:
-                    im.close()
+                    out_doc.close()
                 except Exception:
                     pass
 
@@ -809,67 +907,32 @@ class PDFOperations:
 
     def encrypt_pdf(self, input_path: str, output_path: str, password: str) -> Tuple[bool, str]:
         """Encrypt a PDF file with AES-256 password protection (Pro/B2B)."""
-        if not password:
-            return False, "Please provide an encryption password."
-        try:
-            import pymupdf
-
-            self.update_progress(10)
-            doc = pymupdf.open(input_path)
-            try:
-                def _write_encrypted(tmp_path):
-                    doc.save(
-                        tmp_path,
-                        encryption=pymupdf.PDF_ENCRYPT_AES_256,
-                        user_pw=password,
-                        owner_pw=password,
-                    )
-
-                self._atomic_write_via_path(output_path, _write_encrypted)
-            finally:
-                doc.close()
-            self.update_progress(100)
-            return True, f"PDF encrypted with AES-256: {output_path}"
-        except Exception as e:
-            return False, f"AES-256 encryption failed: {e}"
+        pro_sec = load_pro_module("security")
+        if pro_sec is None:
+            return False, PRO_UNAVAILABLE_MSG
+        return pro_sec.encrypt_pdf(
+            input_path,
+            output_path,
+            password,
+            progress_callback=self.update_progress,
+            atomic_write_via_path=self._atomic_write_via_path,
+        )
 
     def watermark_pdf(
         self, input_path: str, output_path: str, text: str = "CONFIDENTIAL", opacity: float = 0.25
     ) -> Tuple[bool, str]:
         """Add a text watermark across all pages of a PDF (Pro/B2B)."""
-        wm_text = (text or "CONFIDENTIAL").strip()
-        try:
-            import pymupdf
-
-            self.update_progress(10)
-            doc = pymupdf.open(input_path)
-            try:
-                total = max(1, len(doc))
-                gray = max(0.1, min(0.85, 1.0 - float(opacity)))
-                for idx, page in enumerate(doc):
-                    rect = page.rect
-                    font_size = max(24, min(64, rect.width / 10))
-                    point = pymupdf.Point(rect.width * 0.15, rect.height * 0.55)
-                    page.insert_text(
-                        point,
-                        wm_text,
-                        fontsize=font_size,
-                        color=(gray, gray, gray),
-                        morph=(point, pymupdf.Matrix(45)),
-                        overlay=True,
-                    )
-                    self.update_progress(10 + int(80 * (idx + 1) / total))
-
-                def _write_wm(tmp_path):
-                    doc.save(tmp_path)
-
-                self._atomic_write_via_path(output_path, _write_wm)
-            finally:
-                doc.close()
-            self.update_progress(100)
-            return True, f"Watermark added to PDF: {output_path}"
-        except Exception as e:
-            return False, f"PDF watermark failed: {e}"
+        pro_sec = load_pro_module("security")
+        if pro_sec is None:
+            return False, PRO_UNAVAILABLE_MSG
+        return pro_sec.watermark_pdf(
+            input_path,
+            output_path,
+            text=text,
+            opacity=opacity,
+            progress_callback=self.update_progress,
+            atomic_write_via_path=self._atomic_write_via_path,
+        )
 
     def sanitize_metadata(
         self, input_path: str, output_path: str, strip_annotations: bool = True
@@ -931,39 +994,16 @@ class PDFOperations:
 
     def redact_pdf(self, input_path: str, output_path: str, terms_text: str) -> Tuple[bool, str]:
         """Permanently redact matching sensitive text across all pages (Pro/B2B)."""
-        raw_terms = [t.strip() for line in (terms_text or "").splitlines() for t in line.split(",") if t.strip()]
-        if not raw_terms:
-            return False, "Please enter at least one word or phrase to redact."
-        try:
-            import fitz
-
-            self.update_progress(10)
-            doc = fitz.open(input_path)
-            try:
-                total = max(1, len(doc))
-                redacted_count = 0
-                for idx, page in enumerate(doc):
-                    page_hits = 0
-                    for term in raw_terms:
-                        rects = page.search_for(term)
-                        for rect in rects:
-                            page.add_redact_annot(rect, fill=(0, 0, 0))
-                            page_hits += 1
-                    if page_hits:
-                        page.apply_redactions()
-                        redacted_count += page_hits
-                    self.update_progress(10 + int(80 * (idx + 1) / total))
-
-                def _write_redacted(tmp_path):
-                    doc.save(tmp_path, garbage=4, deflate=True)
-
-                self._atomic_write_via_path(output_path, _write_redacted)
-            finally:
-                doc.close()
-            self.update_progress(100)
-            return True, f"Permanently redacted {redacted_count} match(es): {output_path}"
-        except Exception as e:
-            return False, f"PDF redaction failed: {e}"
+        pro_sec = load_pro_module("security")
+        if pro_sec is None:
+            return False, PRO_UNAVAILABLE_MSG
+        return pro_sec.redact_pdf(
+            input_path,
+            output_path,
+            terms_text,
+            progress_callback=self.update_progress,
+            atomic_write_via_path=self._atomic_write_via_path,
+        )
 
     def organize_pages(self, input_path: str, output_path: str, page_plan) -> Tuple[bool, str]:
         """Reorder, rotate, and/or delete PDF pages according to page_plan.
@@ -1366,3 +1406,86 @@ class PDFOperations:
             return False, str(e)
         except Exception as e:
             return False, f"PDF/A conversion failed: {e}"
+
+    def remove_blank_pages(
+        self,
+        input_path: str,
+        output_path: str,
+        sensitivity: str = "standard",
+    ) -> Tuple[bool, str]:
+        """Remove blank or near-blank pages (including empty scanner sheets) locally."""
+        thresholds = {
+            "strict": 0.0005,
+            "standard": 0.003,
+            "aggressive": 0.012,
+        }
+        max_ink_ratio = thresholds.get(str(sensitivity or "standard").lower(), thresholds["standard"])
+
+        try:
+            import pymupdf
+
+            self.update_progress(10)
+            src = pymupdf.open(input_path)
+            out = pymupdf.open()
+            try:
+                total = max(1, len(src))
+                kept_indices = []
+
+                for idx, page in enumerate(src):
+                    if self._cancel_requested:
+                        return False, "Operation cancelled by user"
+
+                    text_content = (page.get_text("text") or "").strip()
+                    if text_content:
+                        kept_indices.append(idx)
+                    else:
+                        has_visual_objects = bool(page.get_images() or page.get_drawings() or list(page.annots() or []))
+                        if not has_visual_objects:
+                            is_blank = True
+                        else:
+                            pix = page.get_pixmap(colorspace=pymupdf.csGRAY, dpi=60, alpha=False)
+                            w, h = pix.width, pix.height
+                            samples = pix.samples
+                            mx = w // 20 if w >= 40 else 0
+                            my = h // 20 if h >= 40 else 0
+                            checked = 0
+                            dark = 0
+                            row_start = my
+                            row_end = max(row_start + 1, h - my)
+                            col_start = mx
+                            col_end = max(col_start + 1, w - mx)
+                            for y in range(row_start, row_end):
+                                offset = y * w
+                                row_slice = samples[offset + col_start : offset + col_end]
+                                checked += len(row_slice)
+                                dark += sum(1 for px in row_slice if px < 225)
+                            ink_ratio = (dark / checked) if checked > 0 else 0.0
+                            is_blank = ink_ratio <= max_ink_ratio
+
+                        if not is_blank:
+                            kept_indices.append(idx)
+
+                    self.update_progress(10 + int(75 * (idx + 1) / total))
+
+                if not kept_indices:
+                    return False, "All pages appear blank under the selected sensitivity — nothing saved."
+
+                for kept_idx in kept_indices:
+                    out.insert_pdf(src, from_page=kept_idx, to_page=kept_idx)
+
+                removed_count = len(src) - len(kept_indices)
+
+                def _write_clean(tmp_path):
+                    out.save(tmp_path, garbage=3, deflate=True)
+
+                self._atomic_write_via_path(output_path, _write_clean)
+            finally:
+                out.close()
+                src.close()
+
+            self.update_progress(100)
+            if removed_count == 0:
+                return True, f"No blank pages detected; kept all {len(kept_indices)} page(s): {output_path}"
+            return True, f"Removed {removed_count} blank page(s); kept {len(kept_indices)} page(s): {output_path}"
+        except Exception as e:
+            return False, f"Remove blank pages failed: {e}"
