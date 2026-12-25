@@ -355,9 +355,9 @@
     <script>
         // Fetch latest version and live stats via Cloudflare Edge-cached endpoint (with GitHub API fallback)
         const cachedStatsEndpoint = 'stats.json';
-        let latestVersion = 'v1.2.5';
-        let installerDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe';
-        let portableDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe';
+        let latestVersion = 'v1.2.6';
+        let installerDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_iwin64.exe';
+        let portableDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_portable_win64.exe';
 
         function fmtDownloads(n) {
             return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k+' : n + '+';
@@ -570,7 +570,7 @@
                 <div class="mono-meta-row">
                     <div class="mono-meta-item">
                         <span class="mono-meta-label">Latest release</span>
-                        <span class="mono-meta-val version-number">v1.2.5</span>
+                        <span class="mono-meta-val version-number">v1.2.6</span>
                     </div>
                     <div class="mono-meta-item">
                         <span class="mono-meta-label">GitHub downloads</span>
@@ -583,12 +583,12 @@
                 </div>
 
                 <div class="mono-actions">
-                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe"
+                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_iwin64.exe"
                         class="mono-btn-primary windows-installer-link">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         Download Windows Installer (.exe)
                     </a>
-                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe"
+                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_portable_win64.exe"
                         class="mono-btn-secondary windows-portable-link">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                         Portable (.exe)
@@ -626,9 +626,9 @@
                             <td><strong>Windows</strong></td>
                             <td class="mono-muted-cell">Windows 10 / 11 (x64)</td>
                             <td>
-                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe" class="mono-inline-link windows-installer-link">Installer (.exe)</a>
+                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_iwin64.exe" class="mono-inline-link windows-installer-link">Installer (.exe)</a>
                                 &nbsp;&nbsp;
-                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe" class="mono-inline-link windows-portable-link">Portable (.exe)</a>
+                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_portable_win64.exe" class="mono-inline-link windows-portable-link">Portable (.exe)</a>
                                 &nbsp;&nbsp;
                                 <code class="mono-cmd">winget install mcagriaksoy.SafePDF</code>
                             </td>
@@ -669,7 +669,7 @@
 
                 <div style="font-size: 0.88rem; color: #b4becb;">
                     Verify provenance with GitHub CLI (<a href="smartscreen-guide.html" class="mono-inline-link">full SmartScreen &amp; SHA-256 guide</a>):
-                    <code id="attestation-cmd" class="mono-cmd-block">gh attestation verify SafePdf_v1.2.5_iwin64.exe --repo mcagriaksoy/SafePDF</code>
+                    <code id="attestation-cmd" class="mono-cmd-block">gh attestation verify SafePdf_v1.2.6_iwin64.exe --repo mcagriaksoy/SafePDF</code>
                 </div>
             </div>
         </section>
@@ -678,7 +678,7 @@
         <section class="mono-section">
             <div class="mono-two-col">
                 <div>
-                    <h2>What's new in <span class="version-number">v1.2.5</span></h2>
+                    <h2>What's new in <span class="version-number">v1.2.6</span></h2>
                     <ul class="mono-list">
                         <li><strong>Searchable OCR PDF &amp; PDF/A-2b Archive:</strong> Embed invisible Unicode selectable text layers onto scanned PDFs and convert documents to archival PDF/A-2b locally.</li>
                         <li><strong>Page Numbers, Flatten PDF &amp; Crop Margins:</strong> Add formatted page numbers, flatten form fields/annotations permanently, and trim margins in millimetres.</li>

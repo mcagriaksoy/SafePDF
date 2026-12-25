@@ -2335,6 +2335,14 @@ class SafePDFUI:
                 "assets/split.png",
                 True,
             ),
+            (
+                "compare_pdf",
+                self.lang_manager.get("op_compare_pdf", "Compare PDFs"),
+                self.lang_manager.get("op_compare_pdf_desc", "With DiffAnyDoc ↗"),
+                self.select_compare_pdf,
+                "assets/pdf2txt.png",
+                True,
+            ),
         ]
 
         pro_enabled = bool(
@@ -2401,7 +2409,9 @@ class SafePDFUI:
             if tk_img is not None:
                 self.operation_images.append(tk_img)
 
-            file_ok = self.controller.is_operation_compatible(op_id, getattr(self.controller, "selected_files", None))
+            file_ok = True if op_id == "compare_pdf" else self.controller.is_operation_compatible(
+                op_id, getattr(self.controller, "selected_files", None)
+            )
             tk_img_gray = None
             if not file_ok:
                 tk_img_gray = self._load_operation_image(img_path, grayscale=True, bg_hex=pal["highlight"])
@@ -2468,6 +2478,20 @@ class SafePDFUI:
                     text=self.lang_manager.get("pro_badge_pro", "PRO"),
                     font=(CommonElements.FONT, 7, "bold"),
                     bg=pal["accent"],
+                    fg="#ffffff",
+                    padx=5,
+                    pady=1,
+                    bd=0,
+                )
+                badge.is_badge = True
+                badge.place(relx=1.0, y=5, x=-5, anchor="ne")
+                widgets.append(badge)
+            elif op_id == "compare_pdf":
+                badge = tk.Label(
+                    card,
+                    text=self.lang_manager.get("badge_companion", "APP ↗"),
+                    font=(CommonElements.FONT, 7, "bold"),
+                    bg=pal["muted_text"],
                     fg="#ffffff",
                     padx=5,
                     pady=1,
@@ -5260,6 +5284,129 @@ class SafePDFUI:
 
     def select_remove_blank_pages(self):
         self._activate_selected_operation("remove_blank_pages", 18)
+
+    @staticmethod
+    def _find_diffanydoc_executable():
+        """Return executable path if DiffAnyDoc desktop/CLI is locally installed, else None."""
+        import shutil
+        import sys
+        from pathlib import Path
+
+        found = shutil.which("diffanydoc")
+        if found:
+            return found
+
+        candidates = []
+        if sys.platform == "win32":
+            local_app = os.environ.get("LOCALAPPDATA", "")
+            prog_files = os.environ.get("ProgramFiles", r"C:\Program Files")
+            if local_app:
+                candidates.extend([
+                    Path(local_app) / "Programs" / "DiffAnyDoc" / "DiffAnyDoc.exe",
+                    Path(local_app) / "DiffAnyDoc" / "DiffAnyDoc.exe",
+                ])
+            candidates.append(Path(prog_files) / "DiffAnyDoc" / "DiffAnyDoc.exe")
+        elif sys.platform == "darwin":
+            candidates.extend([
+                Path("/Applications/DiffAnyDoc.app/Contents/MacOS/DiffAnyDoc"),
+                Path("/usr/local/bin/diffanydoc"),
+                Path.home() / ".local" / "bin" / "diffanydoc",
+            ])
+        else:
+            candidates.extend([
+                Path("/usr/local/bin/diffanydoc"),
+                Path("/usr/bin/diffanydoc"),
+                Path("/opt/diffanydoc/diffanydoc"),
+                Path.home() / ".local" / "bin" / "diffanydoc",
+            ])
+
+        for candidate in candidates:
+            try:
+                if candidate.is_file():
+                    return str(candidate)
+            except OSError:
+                continue
+        return None
+
+    def select_compare_pdf(self):
+        """Launch locally installed DiffAnyDoc with loaded files or show an honest companion-app prompt."""
+        import subprocess
+        from webbrowser import open as webbrowser_open
+
+        files = [f for f in (getattr(self.controller, "selected_files", []) or []) if f]
+        exe = self._find_diffanydoc_executable()
+        if exe:
+            try:
+                cmd = [exe, "desktop", *files[:2]]
+                subprocess.Popen(cmd, start_new_session=True)
+                messagebox.showinfo(
+                    self.lang_manager.get("op_compare_pdf", "Compare PDFs"),
+                    self.lang_manager.get(
+                        "diffanydoc_launched",
+                        "Launched DiffAnyDoc locally with your selected file(s).",
+                    ),
+                )
+                return
+            except Exception as e:
+                logger.debug("Failed to launch local DiffAnyDoc: %s", e)
+
+        strict_offline = bool(getattr(self.controller, "app_settings", {}).get("strict_offline", False))
+        pal = self._resolve_theme_palette()
+        dlg = tk.Toplevel(self.root)
+        dlg.title(self.lang_manager.get("diffanydoc_dialog_title", "Compare PDFs with DiffAnyDoc"))
+        dlg.transient(self.root)
+        CommonElements.safe_grab_set(dlg)
+        CommonElements.apply_window_icon(dlg)
+        dlg.geometry("480x270")
+        dlg.resizable(False, False)
+        dlg.configure(bg=pal["bg_card"])
+
+        x = self.root.winfo_x() + max(0, (self.root.winfo_width() // 2) - 240)
+        y = self.root.winfo_y() + max(0, (self.root.winfo_height() // 2) - 135)
+        dlg.geometry(f"+{x}+{y}")
+
+        tk.Label(
+            dlg,
+            text=self.lang_manager.get("diffanydoc_dialog_title", "Compare PDFs with DiffAnyDoc"),
+            font=(CommonElements.FONT, 13, "bold"),
+            bg=pal["bg_card"],
+            fg=pal["fg_text"],
+        ).pack(anchor="w", padx=20, pady=(18, 8))
+
+        tk.Label(
+            dlg,
+            text=self.lang_manager.get(
+                "diffanydoc_dialog_body",
+                "Side-by-side PDF, Word & Excel comparison is handled by SafePDF's sister 100% offline desktop app DiffAnyDoc (by the same developer).\n\nYour files always stay local on your device.\n\nWebsite: https://diffanydoc.com\nGitHub: https://github.com/mcagriaksoy/DiffAnyDoc",
+            ),
+            font=(CommonElements.FONT, 9),
+            bg=pal["bg_card"],
+            fg=pal["muted_text"],
+            wraplength=440,
+            justify="left",
+        ).pack(anchor="w", padx=20, pady=(0, 14))
+
+        btn_row = tk.Frame(dlg, bg=pal["bg_card"])
+        btn_row.pack(fill="x", side="bottom", padx=20, pady=16)
+
+        if not strict_offline:
+            ttk.Button(
+                btn_row,
+                text=self.lang_manager.get("diffanydoc_open_site", "Open diffanydoc.com ↗"),
+                style="Accent.TButton",
+                command=lambda: (webbrowser_open("https://diffanydoc.com/"), dlg.destroy()),
+            ).pack(side="left", padx=(0, 8))
+            ttk.Button(
+                btn_row,
+                text=self.lang_manager.get("diffanydoc_open_github", "GitHub ↗"),
+                command=lambda: (webbrowser_open("https://github.com/mcagriaksoy/DiffAnyDoc"), dlg.destroy()),
+            ).pack(side="left")
+
+        ttk.Button(
+            btn_row,
+            text=self.lang_manager.get("btn_close", "Close"),
+            command=dlg.destroy,
+        ).pack(side="right")
 
     def load_initial_files(self, file_paths, initial_operation=None):
         """Pre-load file(s) passed via CLI / Windows Explorer right-click menu."""

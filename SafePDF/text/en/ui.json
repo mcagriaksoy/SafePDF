@@ -516,5 +516,15 @@
   "settings_blank_desc": "Detects both empty digital pages and blank duplex-scanned sheets locally without modifying non-blank pages.",
   "settings_blank_strict": "Strict (Empty & zero-mark pages only)",
   "settings_blank_standard": "Standard (Ignores light scanner dust — Recommended)",
-  "settings_blank_aggressive": "Aggressive (Also removes faint bleed-through / borders)"
+  "settings_blank_aggressive": "Aggressive (Also removes faint bleed-through / borders)",
+  "op_compare_pdf": "Compare PDFs",
+  "op_compare_pdf_desc": "With DiffAnyDoc ↗",
+  "badge_companion": "APP ↗",
+  "diffanydoc_dialog_title": "Compare PDFs with DiffAnyDoc",
+  "diffanydoc_dialog_body": "Side-by-side PDF, Word & Excel comparison is handled by SafePDF's sister 100% offline desktop app DiffAnyDoc (by the same developer).\n\nYour files always stay local on your device.\n\nWebsite: https://diffanydoc.com\nGitHub: https://github.com/mcagriaksoy/DiffAnyDoc",
+  "diffanydoc_open_site": "Open diffanydoc.com ↗",
+  "diffanydoc_open_github": "GitHub ↗",
+  "diffanydoc_launched": "Launched DiffAnyDoc locally with your selected file(s).",
+  "btn_diffanydoc": "Compare PDFs: DiffAnyDoc ↗",
+  "btn_close": "Close"
 }

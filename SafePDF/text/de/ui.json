@@ -516,5 +516,15 @@
   "settings_blank_desc": "Erkennt leere digitale Seiten sowie leere Duplex-Scans lokal, ohne andere Seiten zu verändern.",
   "settings_blank_strict": "Streng (Nur komplett leere Seiten)",
   "settings_blank_standard": "Standard (Ignoriert leichten Scanner-Staub — Empfohlen)",
-  "settings_blank_aggressive": "Aggressiv (Entfernt auch schwaches Durchscheinen / Ränder)"
+  "settings_blank_aggressive": "Aggressiv (Entfernt auch schwaches Durchscheinen / Ränder)",
+  "op_compare_pdf": "PDFs vergleichen",
+  "op_compare_pdf_desc": "Mit DiffAnyDoc ↗",
+  "badge_companion": "APP ↗",
+  "diffanydoc_dialog_title": "PDFs vergleichen mit DiffAnyDoc",
+  "diffanydoc_dialog_body": "Der Seiten-Vergleich für PDF, Word & Excel wird von unserer 100 % lokalen Schwester-App DiffAnyDoc (vom selben Entwickler) übernommen.\n\nIhre Dateien bleiben immer auf Ihrem Gerät.\n\nWebseite: https://diffanydoc.com\nGitHub: https://github.com/mcagriaksoy/DiffAnyDoc",
+  "diffanydoc_open_site": "diffanydoc.com öffnen ↗",
+  "diffanydoc_open_github": "GitHub ↗",
+  "diffanydoc_launched": "DiffAnyDoc wurde lokal mit den gewählten Dateien gestartet.",
+  "btn_diffanydoc": "PDFs vergleichen: DiffAnyDoc ↗",
+  "btn_close": "Schließen"
 }

@@ -238,22 +238,39 @@ jobs:
 
       - name: Generate changelog
         shell: bash
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
           current_tag="${GITHUB_REF_NAME}"
           prev_tag=$(git describe --tags --abbrev=0 "${current_tag}^" 2>/dev/null || true)
-          {
-            echo "## What's Changed"
-            echo ""
-            if [ -n "$prev_tag" ]; then
-              git log "${prev_tag}..${current_tag}" --no-merges --pretty=format:"- %s (%h)"
-              echo ""
-              echo ""
-              echo "**Full Changelog**: https://github.com/${{ github.repository }}/compare/${prev_tag}...${current_tag}"
-            else
-              git log -n 20 --no-merges --pretty=format:"- %s (%h)"
-            fi
-          } > release_notes.md
+          python3 - <<'PY' "$VERSION" "$current_tag" "$prev_tag" "${{ github.repository }}"
+          import os, re, subprocess, sys
+          from pathlib import Path
+
+          ver, current_tag, prev_tag, repo = sys.argv[1:5]
+          notes = ""
+          changelog = Path("CHANGELOG.md")
+          if changelog.is_file():
+              text = changelog.read_text(encoding="utf-8")
+              pattern = rf"^## \[{re.escape(ver)}\][^\n]*\n(.*?)(?=^## \[|\Z)"
+              m = re.search(pattern, text, flags=re.MULTILINE | re.DOTALL)
+              if m:
+                  notes = m.group(1).strip()
+
+          if not notes:
+              rng = f"{prev_tag}..{current_tag}" if prev_tag else "-n 20"
+              args = ["git", "log"] + ([rng] if prev_tag else ["-n", "20"]) + ["--no-merges", "--pretty=format:- %s (%h)"]
+              lines = [
+                  ln for ln in subprocess.check_output(args, text=True).splitlines()
+                  if "chore(web): refresh docs/stats.json" not in ln
+              ]
+              notes = "\n".join(lines)
+              if prev_tag:
+                  notes += f"\n\n**Full Changelog**: https://github.com/{repo}/compare/{prev_tag}...{current_tag}"
+
+          Path("release_notes.md").write_text(notes.strip() + "\n", encoding="utf-8")
+          PY
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v4

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>SafePDF herunterladen — Kostenlose Offline PDF Software (Windows, macOS, Linux)</title>
     <meta name="description"
-        content="Laden Sie SafePDF v1.2.5 für Windows, macOS (.dmg) und Linux (.deb / .tar.gz) herunter. Open-Source-Offline-PDF-Toolkit ohne Cloud-Uploads.">
+        content="Laden Sie SafePDF v1.2.6 für Windows, macOS (.dmg) und Linux (.deb / .tar.gz) herunter. Open-Source-Offline-PDF-Toolkit ohne Cloud-Uploads.">
     <meta name="keywords"
         content="SafePDF Download, Offline PDF Tool, PDF Software kostenlos Windows macOS Linux, PDF ohne Upload bearbeiten, PDF/A OCR Tool">
     <meta name="author" content="mcagriaksoy">
@@ -80,9 +80,9 @@
     <script src="../head.js"></script>
     <script>
         const cachedStatsEndpoint = '../stats.json';
-        let latestVersion = 'v1.2.5';
-        let installerDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe';
-        let portableDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe';
+        let latestVersion = 'v1.2.6';
+        let installerDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_iwin64.exe';
+        let portableDownloadUrl = 'https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_portable_win64.exe';
 
         function fmtDownloads(n) { return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k+' : n + '+'; }
         function fmtBytes(b) { return (b && typeof b === 'number') ? (b / (1024 * 1024)).toFixed(1) + ' MB' : ''; }
@@ -188,7 +188,7 @@
                 <div class="mono-meta-row">
                     <div class="mono-meta-item">
                         <span class="mono-meta-label">Aktuelle Version</span>
-                        <span class="mono-meta-val version-number">v1.2.5</span>
+                        <span class="mono-meta-val version-number">v1.2.6</span>
                     </div>
                     <div class="mono-meta-item">
                         <span class="mono-meta-label">GitHub Downloads</span>
@@ -201,8 +201,8 @@
                 </div>
 
                 <div class="mono-actions">
-                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe" class="mono-btn-primary windows-installer-link">Windows Installer (.exe)</a>
-                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe" class="mono-btn-secondary windows-portable-link">Portable (.exe)</a>
+                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_iwin64.exe" class="mono-btn-primary windows-installer-link">Windows Installer (.exe)</a>
+                    <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_portable_win64.exe" class="mono-btn-secondary windows-portable-link">Portable (.exe)</a>
                 </div>
                 <p style="margin: 12px 0 0; font-size: 0.84rem; color: #94a3b8; line-height: 1.45;">
                     SmartScreen-Hinweis: Auf <strong style="color:#e2e8f0;">Weitere Informationen &rarr; Trotzdem ausführen</strong> klicken oder <code style="color:#f8fafc;">winget install mcagriaksoy.SafePDF</code> nutzen. <a href="smartscreen-guide.html" class="mono-inline-link" style="margin-left: 4px;">Zur SmartScreen-Anleitung &rarr;</a>
@@ -230,9 +230,9 @@
                             <td><strong>Windows</strong></td>
                             <td class="mono-muted-cell">Windows 10 / 11 (x64)</td>
                             <td>
-                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_iwin64.exe" class="mono-inline-link windows-installer-link">Installer (.exe)</a>
+                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_iwin64.exe" class="mono-inline-link windows-installer-link">Installer (.exe)</a>
                                 &nbsp;&nbsp;
-                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.5/SafePdf_v1.2.5_portable_win64.exe" class="mono-inline-link windows-portable-link">Portable (.exe)</a>
+                                <a href="https://github.com/mcagriaksoy/SafePDF/releases/download/v1.2.6/SafePdf_v1.2.6_portable_win64.exe" class="mono-inline-link windows-portable-link">Portable (.exe)</a>
                                 &nbsp;&nbsp;
                                 <code class="mono-cmd">winget install mcagriaksoy.SafePDF</code>
                             </td>
@@ -264,14 +264,14 @@
                 <h2 id="verify-heading">Integrität prüfen &amp; Windows SmartScreen</h2>
                 <p class="mono-sub">Alle Releases werden transparent über <strong style="color:#fff;">GitHub Actions</strong> mit signierter Build-Provenance erstellt. Da SafePDF ein unabhängiges Open-Source-Projekt ohne kommerzielles Authenticode-Zertifikat ist, kann SmartScreen bei neuen Versionen einen Hinweis anzeigen.</p>
                 <div id="checksum-list" style="margin:14px 0 18px;"><div style="font-size:.88rem; color:#94a3b8;">Lade aktuelle SHA-256-Prüfsummen…</div></div>
-                <div style="font-size:.88rem; color:#b4becb;">Provenance mit GitHub CLI prüfen (<a href="smartscreen-guide.html" class="mono-inline-link">SmartScreen- &amp; Prüf-Ratgeber</a>): <code id="attestation-cmd" class="mono-cmd-block">gh attestation verify SafePdf_v1.2.5_iwin64.exe --repo mcagriaksoy/SafePDF</code></div>
+                <div style="font-size:.88rem; color:#b4becb;">Provenance mit GitHub CLI prüfen (<a href="smartscreen-guide.html" class="mono-inline-link">SmartScreen- &amp; Prüf-Ratgeber</a>): <code id="attestation-cmd" class="mono-cmd-block">gh attestation verify SafePdf_v1.2.6_iwin64.exe --repo mcagriaksoy/SafePDF</code></div>
             </div>
         </section>
 
         <section class="mono-section">
             <div class="mono-two-col">
                 <div>
-                    <h2>Neu in <span class="version-number">v1.2.5</span></h2>
+                    <h2>Neu in <span class="version-number">v1.2.6</span></h2>
                     <ul class="mono-list">
                         <li><strong>Durchsuchbares OCR-PDF &amp; PDF/A-2b:</strong> Unsichtbare Unicode-Textebene lokal einbetten oder als PDF/A-2b archivieren.</li>
                         <li><strong>Seitenzahlen, Glätten &amp; Zuschnitt:</strong> Seitenzahlen einfügen, Formularfelder dauerhaft fixieren und Scanränder in mm zuschneiden.</li>

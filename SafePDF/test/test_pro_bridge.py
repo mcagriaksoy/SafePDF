@@ -72,6 +72,12 @@ class TestProBridgeSeparation(unittest.TestCase):
                 self.assertFalse(ok_wf)
                 self.assertEqual(msg_wf, PRO_UNAVAILABLE_MSG)
 
+    def test_diffanydoc_executable_lookup(self):
+        from SafePDF.ui.safe_pdf_ui import SafePDFUI
+
+        with patch("shutil.which", return_value="/usr/local/bin/diffanydoc"):
+            self.assertEqual(SafePDFUI._find_diffanydoc_executable(), "/usr/local/bin/diffanydoc")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
