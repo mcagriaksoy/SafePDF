@@ -506,5 +506,15 @@
   "settings_jpg_margin_none": "Yok (Kenarsız)",
   "settings_jpg_margin_small": "Küçük boşluk",
   "settings_jpg_margin_std": "Standart boşluk",
-  "settings_images_order": "Dönüştürülecek Görseller (Sıralı)"
+  "settings_images_order": "Dönüştürülecek Görseller (Sıralı)",
+  "op_search_label": "Araç bul:",
+  "op_search_placeholder": "Araç ara (ör. sıkıştır, OCR, word, boş...)",
+  "op_search_no_matches": "Eşleşen araç bulunamadı.",
+  "op_remove_blank_pages": "Boş Sayfaları Sil",
+  "op_remove_blank_pages_desc": "Boş sayfaları temizle",
+  "settings_blank_title": "Boş Sayfa Algılama",
+  "settings_blank_desc": "Hem dijital boş sayfaları hem de çift taraflı taramadan kalan boş sayfaları yerel olarak tespit edip siler.",
+  "settings_blank_strict": "Katı (Yalnızca tamamen boş sayfalar)",
+  "settings_blank_standard": "Standart (Hafif tarayıcı tozunu yoksayar — Önerilen)",
+  "settings_blank_aggressive": "Agresif (Silik arka izleri / kenar gölgelerini de siler)"
 }

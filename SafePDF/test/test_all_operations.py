@@ -747,6 +747,41 @@ class TestAllSafePDFOperations(unittest.TestCase):
             self.assertGreater(rect.height, rect.width, f"Expected EXIF-transposed portrait page, got {rect}")
         self.assertLessEqual(Path(out_low).stat().st_size, Path(out_orig).stat().st_size)
 
+    def test_36_remove_blank_pages_removes_empty_and_preserves_content(self):
+        import io
+
+        mixed_pdf = Path(self.work_dir) / "mixed_blanks.pdf"
+        # Build a 4-page PDF:
+        # page 0: real text
+        # page 1: purely blank digital page
+        # page 2: white scanned image page (near-blank duplex back sheet)
+        # page 3: real text
+        doc = pymupdf.open()
+        p0 = doc.new_page(width=595, height=842)
+        p0.insert_text((60, 80), "KEEP_PAGE_ONE")
+        doc.new_page(width=595, height=842)  # pure blank
+        white_img = Image.new("RGB", (400, 560), (253, 253, 253))
+        img_buf = io.BytesIO()
+        white_img.save(img_buf, format="PNG")
+        white_img.close()
+        p2 = doc.new_page(width=595, height=842)
+        p2.insert_image(pymupdf.Rect(0, 0, 595, 842), stream=img_buf.getvalue())
+        p3 = doc.new_page(width=595, height=842)
+        p3.insert_text((60, 80), "KEEP_PAGE_FOUR")
+        doc.save(str(mixed_pdf))
+        doc.close()
+
+        out_pdf = self._run_op(
+            "remove_blank_pages",
+            mixed_pdf,
+            settings={"blank_sensitivity": "standard"},
+        )
+        self.assertTrue(os.path.isfile(out_pdf))
+        with pymupdf.open(out_pdf) as cleaned:
+            self.assertEqual(len(cleaned), 2)
+            self.assertIn("KEEP_PAGE_ONE", cleaned[0].get_text())
+            self.assertIn("KEEP_PAGE_FOUR", cleaned[1].get_text())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

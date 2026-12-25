@@ -235,6 +235,8 @@ class SafePDFUI:
         self.crop_bottom_mm_var = tk.DoubleVar(value=10.0)
         self.crop_page_spec_var = tk.StringVar(value="all")
         self.pdfa_title_var = tk.StringVar()
+        self.blank_sensitivity_var = tk.StringVar(value="standard")
+        self.op_search_var = tk.StringVar()
         # Merge-specific UI state: second file path and order (end/beginning)
         self.merge_second_file_var = tk.StringVar(value="")
         self.merge_order_var = tk.StringVar(value="end")  # 'end' or 'beginning'
@@ -2097,12 +2099,64 @@ class SafePDFUI:
         self.create_operation_tab(async_build=True)
 
     def create_operation_tab(self, async_build: bool = False):
-        """Create the operation selection grid with clean, uniform cards."""
+        """Create the operation selection grid with clean, uniform cards and quick search."""
         pal = self._resolve_theme_palette()
+
+        self.op_search_var = tk.StringVar()
+        search_bar = tk.Frame(self.operation_frame, bg=pal["bg_main"])
+        if not async_build:
+            search_bar.pack(side="top", fill="x", padx=16, pady=(10, 0))
+
+        search_inner = tk.Frame(
+            search_bar,
+            bg=pal["bg_card"],
+            highlightbackground=pal["border"],
+            highlightthickness=1,
+        )
+        search_inner.pack(fill="x")
+
+        tk.Label(
+            search_inner,
+            text="🔍 " + self.lang_manager.get("op_search_label", "Find tool:"),
+            font=(CommonElements.FONT, 9, "bold"),
+            bg=pal["bg_card"],
+            fg=pal["fg_text"],
+        ).pack(side="left", padx=(10, 6), pady=5)
+
+        search_entry = ttk.Entry(search_inner, textvariable=self.op_search_var, width=36)
+        search_entry.pack(side="left", fill="x", expand=True, padx=(0, 6), pady=4)
+        search_entry.bind("<Escape>", lambda _e: self.op_search_var.set(""))
+
+        clear_btn = tk.Button(
+            search_inner,
+            text="✕",
+            command=lambda: self.op_search_var.set(""),
+            bg=pal["bg_card"],
+            fg=pal["muted_text"],
+            activebackground=pal["highlight"],
+            activeforeground=pal["fg_text"],
+            bd=0,
+            padx=8,
+            cursor="hand2",
+            font=(CommonElements.FONT, 9, "bold"),
+        )
+        clear_btn.pack(side="left", padx=(0, 4))
+
+        self._op_search_status_label = tk.Label(
+            search_inner,
+            text="",
+            font=(CommonElements.FONT, 8),
+            bg=pal["bg_card"],
+            fg=pal["muted_text"],
+        )
+        self._op_search_status_label.pack(side="right", padx=(6, 10))
+        self._op_search_bar = search_bar
+        self._op_search_entry = search_entry
 
         group_frame = tk.Frame(self.operation_frame, bg=pal["bg_main"], relief=tk.FLAT)
         if not async_build:
-            group_frame.pack(fill="both", expand=True, padx=16, pady=10)
+            group_frame.pack(fill="both", expand=True, padx=16, pady=(6, 10))
+        self._op_group_frame = group_frame
 
         operations = [
             (
@@ -2273,6 +2327,14 @@ class SafePDFUI:
                 "assets/compress.png",
                 True,
             ),
+            (
+                "remove_blank_pages",
+                self.lang_manager.get("op_remove_blank_pages", "Remove Blank Pages"),
+                self.lang_manager.get("op_remove_blank_pages_desc", "Strip empty pages"),
+                self.select_remove_blank_pages,
+                "assets/split.png",
+                True,
+            ),
         ]
 
         pro_enabled = bool(
@@ -2333,7 +2395,7 @@ class SafePDFUI:
 
         def _place_op_card(idx, row_idx, col_idx, op_id, text, description, command, img_path, pro_unlocked):
             self._op_index_map[op_id] = idx
-            group_frame.grid_rowconfigure(row_idx, weight=1, uniform="ops_row", minsize=82)
+            group_frame.grid_rowconfigure(row_idx, weight=0, minsize=92)
 
             tk_img = self._load_operation_image(img_path)
             if tk_img is not None:
@@ -2428,6 +2490,9 @@ class SafePDFUI:
                 "pro_unlocked": pro_unlocked,
                 "file_compatible": file_ok,
                 "command": command,
+                "orig_row": row_idx,
+                "orig_col": col_idx,
+                "search_text": f"{op_id} {text} {description}".casefold(),
             }
             self._bind_operation_card_events(meta)
             self.operation_cards.append((card, widgets))
@@ -2443,11 +2508,17 @@ class SafePDFUI:
 
         free_rows = (len(operations) + columns - 1) // columns
         divider_row = free_rows
+        self._op_columns = columns
+        self._op_pro_start_idx = len(operations)
+        self._op_divider_row = divider_row
+        self._op_pro_divider = None
+        self._op_no_matches_label = None
 
         def _place_pro_divider():
             group_frame.grid_rowconfigure(divider_row, weight=0, minsize=22)
             pro_divider = ttk.Frame(group_frame, style="TFrame")
             pro_divider.grid(row=divider_row, column=0, columnspan=columns, sticky="ew", padx=4, pady=(4, 2))
+            self._op_pro_divider = pro_divider
             ttk.Label(
                 pro_divider,
                 text=self.lang_manager.get("ops_pro_section", "PRO / B2B Tools"),
@@ -2474,12 +2545,16 @@ class SafePDFUI:
                 except Exception:
                     pass
             try:
+                if search_bar.winfo_exists() and not search_bar.winfo_ismapped():
+                    search_bar.pack(side="top", fill="x", padx=16, pady=(10, 0))
                 if group_frame.winfo_exists() and not group_frame.winfo_ismapped():
-                    group_frame.pack(fill="both", expand=True, padx=16, pady=10)
+                    group_frame.pack(fill="both", expand=True, padx=16, pady=(6, 10))
             except Exception:
                 pass
             self._operation_tab_built = True
             self._operation_tab_building = False
+            self.op_search_var.trace_add("write", lambda *_: self._filter_operation_cards())
+            self._filter_operation_cards()
             self._sync_operation_availability()
             active_op = getattr(self.controller, "selected_operation", None)
             if active_op and active_op in self._op_index_map:
@@ -2523,6 +2598,86 @@ class SafePDFUI:
                 _finalize_grid()
 
         self.root.after(20, _build_next_chunk)
+
+    def _filter_operation_cards(self):
+        """Filter and reflow visible operation cards based on the top search box."""
+        if not getattr(self, "_operation_tab_built", False):
+            return
+        group_frame = getattr(self, "_op_group_frame", None)
+        if group_frame is None or not group_frame.winfo_exists():
+            return
+
+        query = (self.op_search_var.get() or "").strip().casefold()
+        columns = getattr(self, "_op_columns", 6)
+        pro_start_idx = getattr(self, "_op_pro_start_idx", len(self.operation_card_meta))
+        pro_divider = getattr(self, "_op_pro_divider", None)
+
+        no_match = getattr(self, "_op_no_matches_label", None)
+        if no_match is not None and no_match.winfo_exists():
+            no_match.grid_remove()
+
+        free_matches = []
+        pro_matches = []
+        for meta in getattr(self, "operation_card_meta", []):
+            card = meta["card"]
+            if not card.winfo_exists():
+                continue
+            matched = not query or query in meta.get("search_text", "")
+            if not matched:
+                card.grid_remove()
+                continue
+            if meta["index"] < pro_start_idx:
+                free_matches.append(meta)
+            else:
+                pro_matches.append(meta)
+
+        total_cards = len(getattr(self, "operation_card_meta", []))
+        max_possible_rows = (total_cards // max(1, columns)) + 4
+        for r_idx in range(max_possible_rows):
+            group_frame.grid_rowconfigure(r_idx, weight=0, minsize=0, uniform="")
+
+        next_row = 0
+        for pos, meta in enumerate(free_matches):
+            r = pos // columns
+            c = pos % columns
+            group_frame.grid_rowconfigure(r, weight=0, minsize=92)
+            meta["card"].grid(row=r, column=c, padx=4, pady=4, sticky="nsew")
+            next_row = max(next_row, r + 1)
+
+        if pro_divider is not None and pro_divider.winfo_exists():
+            if pro_matches:
+                group_frame.grid_rowconfigure(next_row, weight=0, minsize=22, uniform="")
+                pro_divider.grid(row=next_row, column=0, columnspan=columns, sticky="ew", padx=4, pady=(4, 2))
+                next_row += 1
+            else:
+                pro_divider.grid_remove()
+
+        for pos, meta in enumerate(pro_matches):
+            r = next_row + (pos // columns)
+            c = pos % columns
+            group_frame.grid_rowconfigure(r, weight=0, minsize=92)
+            meta["card"].grid(row=r, column=c, padx=4, pady=4, sticky="nsew")
+
+        total_matches = len(free_matches) + len(pro_matches)
+        status_lbl = getattr(self, "_op_search_status_label", None)
+        if status_lbl is not None and status_lbl.winfo_exists():
+            status_lbl.config(
+                text=f"{total_matches}/{len(self.operation_card_meta)}" if query else ""
+            )
+
+        if total_matches == 0:
+            pal = self._resolve_theme_palette()
+            if no_match is None or not no_match.winfo_exists():
+                no_match = tk.Label(
+                    group_frame,
+                    text=self.lang_manager.get("op_search_no_matches", "No matching tools found."),
+                    font=(CommonElements.FONT, 10),
+                    bg=pal["bg_main"],
+                    fg=pal["muted_text"],
+                    pady=24,
+                )
+                self._op_no_matches_label = no_match
+            no_match.grid(row=0, column=0, columnspan=columns, sticky="ew")
 
     def _bind_operation_card_events(self, meta):
         """Attach click/hover behavior respecting both file-type compatibility and Pro status."""
@@ -4045,6 +4200,11 @@ class SafePDFUI:
             ops_ui.create_output_path_selection(
                 False, self.use_default_output, self.output_path_var, self._on_browse_output
             )
+        elif self.controller.selected_operation == "remove_blank_pages":
+            ops_ui.create_remove_blank_pages_settings(self.blank_sensitivity_var)
+            ops_ui.create_output_path_selection(
+                False, self.use_default_output, self.output_path_var, self._on_browse_output
+            )
 
         op_display_names = {
             "compress": self.lang_manager.get("op_compress", "PDF Compress"),
@@ -4068,6 +4228,7 @@ class SafePDFUI:
             "flatten": self.lang_manager.get("op_flatten", "Flatten PDF"),
             "crop": self.lang_manager.get("op_crop", "Crop Margins"),
             "pdfa": self.lang_manager.get("op_pdfa", "PDF/A Archive"),
+            "remove_blank_pages": self.lang_manager.get("op_remove_blank_pages", "Remove Blank Pages"),
             "to_ocr": self.lang_manager.get("op_to_ocr", "OCR Scan"),
             "encrypt": self.lang_manager.get("op_encrypt", "AES-256 Encrypt"),
             "watermark": self.lang_manager.get("op_watermark", "Watermark"),
@@ -4610,6 +4771,8 @@ class SafePDFUI:
             settings["crop_page_spec"] = self.crop_page_spec_var.get().strip() or "all"
         elif self.controller.selected_operation == "pdfa":
             settings["pdfa_title"] = self.pdfa_title_var.get().strip()
+        elif self.controller.selected_operation == "remove_blank_pages":
+            settings["blank_sensitivity"] = self.blank_sensitivity_var.get() or "standard"
 
         self.controller.set_operation_settings(settings)
 
@@ -5095,6 +5258,9 @@ class SafePDFUI:
     def select_pdfa(self):
         self._activate_selected_operation("pdfa", 17)
 
+    def select_remove_blank_pages(self):
+        self._activate_selected_operation("remove_blank_pages", 18)
+
     def load_initial_files(self, file_paths, initial_operation=None):
         """Pre-load file(s) passed via CLI / Windows Explorer right-click menu."""
         if not file_paths:
@@ -5141,6 +5307,7 @@ class SafePDFUI:
                     "flatten": self.select_flatten,
                     "crop": self.select_crop,
                     "pdfa": self.select_pdfa,
+                    "remove_blank_pages": self.select_remove_blank_pages,
                 }
                 handler = op_handlers.get(op_key)
                 if callable(handler):

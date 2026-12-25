@@ -1406,3 +1406,86 @@ class PDFOperations:
             return False, str(e)
         except Exception as e:
             return False, f"PDF/A conversion failed: {e}"
+
+    def remove_blank_pages(
+        self,
+        input_path: str,
+        output_path: str,
+        sensitivity: str = "standard",
+    ) -> Tuple[bool, str]:
+        """Remove blank or near-blank pages (including empty scanner sheets) locally."""
+        thresholds = {
+            "strict": 0.0005,
+            "standard": 0.003,
+            "aggressive": 0.012,
+        }
+        max_ink_ratio = thresholds.get(str(sensitivity or "standard").lower(), thresholds["standard"])
+
+        try:
+            import pymupdf
+
+            self.update_progress(10)
+            src = pymupdf.open(input_path)
+            out = pymupdf.open()
+            try:
+                total = max(1, len(src))
+                kept_indices = []
+
+                for idx, page in enumerate(src):
+                    if self._cancel_requested:
+                        return False, "Operation cancelled by user"
+
+                    text_content = (page.get_text("text") or "").strip()
+                    if text_content:
+                        kept_indices.append(idx)
+                    else:
+                        has_visual_objects = bool(page.get_images() or page.get_drawings() or list(page.annots() or []))
+                        if not has_visual_objects:
+                            is_blank = True
+                        else:
+                            pix = page.get_pixmap(colorspace=pymupdf.csGRAY, dpi=60, alpha=False)
+                            w, h = pix.width, pix.height
+                            samples = pix.samples
+                            mx = w // 20 if w >= 40 else 0
+                            my = h // 20 if h >= 40 else 0
+                            checked = 0
+                            dark = 0
+                            row_start = my
+                            row_end = max(row_start + 1, h - my)
+                            col_start = mx
+                            col_end = max(col_start + 1, w - mx)
+                            for y in range(row_start, row_end):
+                                offset = y * w
+                                row_slice = samples[offset + col_start : offset + col_end]
+                                checked += len(row_slice)
+                                dark += sum(1 for px in row_slice if px < 225)
+                            ink_ratio = (dark / checked) if checked > 0 else 0.0
+                            is_blank = ink_ratio <= max_ink_ratio
+
+                        if not is_blank:
+                            kept_indices.append(idx)
+
+                    self.update_progress(10 + int(75 * (idx + 1) / total))
+
+                if not kept_indices:
+                    return False, "All pages appear blank under the selected sensitivity — nothing saved."
+
+                for kept_idx in kept_indices:
+                    out.insert_pdf(src, from_page=kept_idx, to_page=kept_idx)
+
+                removed_count = len(src) - len(kept_indices)
+
+                def _write_clean(tmp_path):
+                    out.save(tmp_path, garbage=3, deflate=True)
+
+                self._atomic_write_via_path(output_path, _write_clean)
+            finally:
+                out.close()
+                src.close()
+
+            self.update_progress(100)
+            if removed_count == 0:
+                return True, f"No blank pages detected; kept all {len(kept_indices)} page(s): {output_path}"
+            return True, f"Removed {removed_count} blank page(s); kept {len(kept_indices)} page(s): {output_path}"
+        except Exception as e:
+            return False, f"Remove blank pages failed: {e}"

@@ -506,5 +506,15 @@
   "settings_jpg_margin_none": "Kein Rand (randlos)",
   "settings_jpg_margin_small": "Kleiner Rand",
   "settings_jpg_margin_std": "Standardrand",
-  "settings_images_order": "Bilder zum Konvertieren (Reihenfolge)"
+  "settings_images_order": "Bilder zum Konvertieren (Reihenfolge)",
+  "op_search_label": "Werkzeug suchen:",
+  "op_search_placeholder": "Suchen (z. B. komprimieren, OCR, Word, leer...)",
+  "op_search_no_matches": "Keine passenden Werkzeuge gefunden.",
+  "op_remove_blank_pages": "Leere Seiten entfernen",
+  "op_remove_blank_pages_desc": "Leere Seiten löschen",
+  "settings_blank_title": "Erkennung leerer Seiten",
+  "settings_blank_desc": "Erkennt leere digitale Seiten sowie leere Duplex-Scans lokal, ohne andere Seiten zu verändern.",
+  "settings_blank_strict": "Streng (Nur komplett leere Seiten)",
+  "settings_blank_standard": "Standard (Ignoriert leichten Scanner-Staub — Empfohlen)",
+  "settings_blank_aggressive": "Aggressiv (Entfernt auch schwaches Durchscheinen / Ränder)"
 }

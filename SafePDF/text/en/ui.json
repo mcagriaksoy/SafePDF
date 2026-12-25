@@ -506,5 +506,15 @@
   "settings_jpg_margin_none": "None (Edge-to-edge)",
   "settings_jpg_margin_small": "Small border",
   "settings_jpg_margin_std": "Standard border",
-  "settings_images_order": "Images to Convert (in order)"
+  "settings_images_order": "Images to Convert (in order)",
+  "op_search_label": "Find tool:",
+  "op_search_placeholder": "Search tools (e.g. compress, OCR, word, blank...)",
+  "op_search_no_matches": "No matching tools found.",
+  "op_remove_blank_pages": "Remove Blank Pages",
+  "op_remove_blank_pages_desc": "Strip empty pages",
+  "settings_blank_title": "Blank Page Detection",
+  "settings_blank_desc": "Detects both empty digital pages and blank duplex-scanned sheets locally without modifying non-blank pages.",
+  "settings_blank_strict": "Strict (Empty & zero-mark pages only)",
+  "settings_blank_standard": "Standard (Ignores light scanner dust — Recommended)",
+  "settings_blank_aggressive": "Aggressive (Also removes faint bleed-through / borders)"
 }

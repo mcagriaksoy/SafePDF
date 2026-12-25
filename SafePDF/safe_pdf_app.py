@@ -251,6 +251,13 @@ def parse_args(argv=None):
         help="Optional title metadata for 'pdfa' in --cli mode.",
     )
     parser.add_argument(
+        "--blank-sensitivity",
+        dest="blank_sensitivity",
+        choices=["strict", "standard", "aggressive"],
+        default="standard",
+        help="Blank page detection sensitivity for 'remove_blank_pages' in --cli mode (default: standard).",
+    )
+    parser.add_argument(
         "positional_files",
         nargs="*",
         help="Optional file path(s) dropped onto the executable or opened via Explorer.",
@@ -318,6 +325,7 @@ def run_headless_cli(args) -> int:
         "redact_terms": args.redact_terms,
         "ocr_output_format": args.ocr_format,
         "pdfa_title": args.pdfa_title,
+        "blank_sensitivity": args.blank_sensitivity,
     }
     if args.password is not None:
         settings["encrypt_password"] = args.password

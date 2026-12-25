@@ -1549,3 +1549,44 @@ class OperationSettingsUI:
             side="left", padx=(0, 8)
         )
         ttk.Entry(row, textvariable=title_var, width=30).pack(side="left", fill="x", expand=True)
+
+    def create_remove_blank_pages_settings(self, sensitivity_var):
+        """Create settings UI for removing blank PDF pages."""
+        frame = ttk.LabelFrame(
+            self.settings_container,
+            text=self.lang_manager.get("settings_blank_title", "Blank Page Detection"),
+            padding="10",
+        )
+        frame.pack(anchor="w", pady=5, fill="x")
+
+        ttk.Label(
+            frame,
+            text=self.lang_manager.get(
+                "settings_blank_desc",
+                "Detects both empty digital pages and blank duplex-scanned sheets locally without modifying non-blank pages.",
+            ),
+            wraplength=520,
+            justify="left",
+        ).pack(anchor="w", pady=(0, 8))
+
+        options = [
+            (
+                "strict",
+                self.lang_manager.get("settings_blank_strict", "Strict (Empty & zero-mark pages only)"),
+            ),
+            (
+                "standard",
+                self.lang_manager.get("settings_blank_standard", "Standard (Ignores light scanner dust — Recommended)"),
+            ),
+            (
+                "aggressive",
+                self.lang_manager.get("settings_blank_aggressive", "Aggressive (Also removes faint bleed-through / borders)"),
+            ),
+        ]
+        for val, label in options:
+            ttk.Radiobutton(
+                frame,
+                text=label,
+                variable=sensitivity_var,
+                value=val,
+            ).pack(anchor="w", pady=2)

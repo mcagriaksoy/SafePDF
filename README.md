@@ -1,7 +1,12 @@
-# SafePDF — An Offline PDF Toolkit
+<p align="center">
+  <img src="SafePDF/assets/icon.png" width="112" alt="SafePDF Logo" />
+</p>
+
+<h1 align="center">SafePDF</h1>
 
 <p align="center">
-  <img src="img/SafePDF_small.avif" alt="SafePDF Banner" />
+  <strong>A fast, lightweight, 100% offline desktop PDF toolkit for Windows, macOS, and Linux.</strong><br/>
+  Process PDF files locally — your documents never leave your device.
 </p>
 
 <p align="center">

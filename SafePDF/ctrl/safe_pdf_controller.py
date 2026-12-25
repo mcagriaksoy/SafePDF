@@ -204,6 +204,7 @@ class SafePDFController:
             "flatten",
             "crop",
             "pdfa",
+            "remove_blank_pages",
         ]
         if operation in valid_operations:
             self.selected_operation = operation
@@ -285,6 +286,7 @@ class SafePDFController:
             "flatten",
             "crop",
             "pdfa",
+            "remove_blank_pages",
         ]:
             base_name = os_path.join(base_dir, file_stem)
             if self.selected_operation == "to_word":
@@ -332,6 +334,8 @@ class SafePDFController:
                 return f"{base_name}_cropped.pdf", None
             elif self.selected_operation == "pdfa":
                 return f"{base_name}_pdfa.pdf", None
+            elif self.selected_operation == "remove_blank_pages":
+                return f"{base_name}_no_blanks.pdf", None
             return f"{base_name}_{self.selected_operation}.pdf", None
 
         dir_path = os_path.join(base_dir, f"{file_stem}_{self.selected_operation}")
@@ -536,6 +540,13 @@ class SafePDFController:
                 input_file,
                 output_path,
                 title=str(self.operation_settings.get("pdfa_title", "") or ""),
+            )
+
+        if op == "remove_blank_pages":
+            return self.pdf_ops.remove_blank_pages(
+                input_file,
+                output_path,
+                sensitivity=str(self.operation_settings.get("blank_sensitivity", "standard") or "standard"),
             )
 
         return False, f"Unsupported operation: {op}"
