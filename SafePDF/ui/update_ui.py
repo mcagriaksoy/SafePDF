@@ -250,11 +250,15 @@ class UpdateUI:
             dlg.title(_t("pro_dialog_title", "SafePDF Pro"))
             dlg.transient(self.root)
             CommonElements.safe_grab_set(dlg)
-            dlg.resizable(False, False)
+            dlg_w = 740 if self.controller.is_pro_activated else 960
+            dlg_h = 560 if self.controller.is_pro_activated else 710
+            dlg.resizable(True, True)
+            dlg.minsize(
+                700 if self.controller.is_pro_activated else 920,
+                520 if self.controller.is_pro_activated else 680,
+            )
             self._apply_window_icon(dlg)
 
-            dlg_w = 720 if self.controller.is_pro_activated else 880
-            dlg_h = 520 if self.controller.is_pro_activated else 660
             dlg.geometry(f"{dlg_w}x{dlg_h}")
             x = self.root.winfo_x() + max(0, (self.root.winfo_width() // 2) - (dlg_w // 2))
             y = self.root.winfo_y() + max(0, (self.root.winfo_height() // 2) - (dlg_h // 2))
@@ -516,20 +520,21 @@ class UpdateUI:
             key_frame = tk.Frame(renewal_frame, bg=card_bg)
             key_frame.pack(fill="x")
 
-            license_var = tk.StringVar()
             entry_box = tk.Frame(
                 key_frame,
                 bg=entry_bg,
                 highlightbackground=border_col,
                 highlightthickness=1,
-                padx=8,
-                pady=5,
+                padx=6,
+                pady=4,
             )
-            entry_box.pack(side="left", fill="x", expand=True)
-            license_entry = tk.Entry(
+            entry_box.pack(side="left", fill="both", expand=True)
+
+            license_text = tk.Text(
                 entry_box,
-                textvariable=license_var,
-                font=(CommonElements.FONT, CommonElements.FONT_SIZE),
+                height=3,
+                wrap="char",
+                font=(CommonElements.FONT, 9),
                 bg=entry_bg,
                 fg=entry_fg,
                 insertbackground=entry_fg,
@@ -537,10 +542,29 @@ class UpdateUI:
                 highlightthickness=0,
                 relief=tk.FLAT,
             )
-            license_entry.pack(fill="x")
+            license_sb = ttk.Scrollbar(entry_box, orient="vertical", command=license_text.yview)
+            license_text.configure(yscrollcommand=license_sb.set)
+            license_text.pack(side="left", fill="both", expand=True)
+            license_sb.pack(side="right", fill="y")
+
+            def _set_license_input(value: str):
+                license_text.delete("1.0", "end")
+                license_text.insert("1.0", value)
+
+            def paste_license():
+                try:
+                    clip = dlg.clipboard_get()
+                    if clip:
+                        _set_license_input(clip.strip())
+                except Exception:
+                    messagebox.showwarning(
+                        _t("pro_activation", "Activation"),
+                        _t("pro_clipboard_empty", "Clipboard does not contain text."),
+                    )
 
             def browse_license():
                 file_path = filedialog.askopenfilename(
+                    parent=dlg,
                     title=_t("pro_select_file", "Select License File"),
                     filetypes=[
                         (_t("pro_file_type", "License files"), "*.key *.lic"),
@@ -548,10 +572,31 @@ class UpdateUI:
                     ],
                 )
                 if file_path:
-                    license_var.set(file_path)
+                    _set_license_input(file_path)
+                    activate_pro()
+
+            btn_col = tk.Frame(key_frame, bg=card_bg)
+            btn_col.pack(side="left", padx=(8, 0), anchor="n")
+
+            paste_btn = tk.Button(
+                btn_col,
+                text=_t("btn_paste", "Paste"),
+                command=paste_license,
+                font=(CommonElements.FONT, 9),
+                bg=btn_sec_bg,
+                fg=btn_sec_fg,
+                activebackground=btn_sec_active,
+                activeforeground=btn_sec_fg,
+                bd=0,
+                padx=10,
+                pady=5,
+                cursor="hand2",
+                relief=tk.FLAT,
+            )
+            paste_btn.pack(side="left", padx=(0, 6))
 
             browse_btn = tk.Button(
-                key_frame,
+                btn_col,
                 text=_t("btn_browse", "Browse"),
                 command=browse_license,
                 font=(CommonElements.FONT, 9),
@@ -560,19 +605,20 @@ class UpdateUI:
                 activebackground=btn_sec_active,
                 activeforeground=btn_sec_fg,
                 bd=0,
-                padx=12,
-                pady=6,
+                padx=10,
+                pady=5,
                 cursor="hand2",
                 relief=tk.FLAT,
             )
-            browse_btn.pack(side="left", padx=(8, 0))
+            browse_btn.pack(side="left")
 
             def activate_pro():
-                license_input = license_var.get().strip()
+                license_input = license_text.get("1.0", "end").strip()
                 if not license_input:
                     messagebox.showwarning(
                         _t("pro_activation", "Activation"),
                         _t("pro_select_file_warning", "Please paste a license key or select a .key file."),
+                        parent=dlg,
                     )
                     return
                 success, message = self.controller.activate_pro_features(license_input)
@@ -580,6 +626,7 @@ class UpdateUI:
                     messagebox.showinfo(
                         _t("pro_activation_success", "Activation Successful"),
                         message,
+                        parent=dlg,
                     )
                     dlg.destroy()
                     try:
@@ -593,10 +640,11 @@ class UpdateUI:
                     messagebox.showerror(
                         _t("pro_activation_failed", "Activation Failed"),
                         message,
+                        parent=dlg,
                     )
 
             activate_btn = tk.Button(
-                key_frame,
+                btn_col,
                 text=_t("btn_activate_now", "Activate Now!"),
                 command=activate_pro,
                 font=(CommonElements.FONT, 9, "bold"),
@@ -606,11 +654,12 @@ class UpdateUI:
                 activeforeground=accent_fg,
                 bd=0,
                 padx=14,
-                pady=6,
+                pady=5,
                 cursor="hand2",
                 relief=tk.FLAT,
             )
-            activate_btn.pack(side="left", padx=(8, 0))
+            activate_btn.pack(side="left", padx=(6, 0))
+            license_text.bind("<Return>", lambda e: (activate_pro(), "break")[1])
 
             if not self.controller.is_pro_activated:
                 def open_checkout(url):
@@ -738,11 +787,11 @@ class UpdateUI:
                 ]
 
                 for idx, plan in enumerate(plans):
-                    border_color = accent_color if plan["highlight"] else pal["border"]
-                    card_bg = card_rec_bg if plan["highlight"] else card_default_bg
+                    border_color = accent_color if plan["highlight"] else border_col
+                    plan_card_bg = card_rec_bg if plan["highlight"] else card_default_bg
                     card = tk.Frame(
                         plans_frame,
-                        bg=card_bg,
+                        bg=plan_card_bg,
                         highlightbackground=border_color,
                         highlightthickness=2 if plan["highlight"] else 1,
                         padx=10,
@@ -761,32 +810,36 @@ class UpdateUI:
                             pady=2,
                         ).pack(pady=(0, 6))
                     else:
-                        tk.Label(card, text="", bg=card_bg, font=(CommonElements.FONT, 8)).pack(pady=(0, 6))
+                        tk.Label(card, text="", bg=plan_card_bg, font=(CommonElements.FONT, 8)).pack(pady=(0, 6))
 
                     tk.Label(
                         card,
                         text=plan["title"],
                         font=(CommonElements.FONT, 11, "bold"),
-                        bg=card_bg,
+                        bg=plan_card_bg,
                         fg=fg_text,
+                        wraplength=190,
+                        justify="center",
                     ).pack(pady=(2, 4))
 
                     tk.Label(
                         card,
                         text=plan["price"],
-                        font=(CommonElements.FONT, 12, "bold"),
-                        bg=card_bg,
+                        font=(CommonElements.FONT, 11, "bold"),
+                        bg=plan_card_bg,
                         fg="#fb7185" if (plan["highlight"] and is_dark) else (accent_color if plan["highlight"] else fg_text),
+                        wraplength=195,
+                        justify="center",
                     ).pack(pady=(0, 8))
 
                     tk.Label(
                         card,
                         text=plan["desc"],
                         font=(CommonElements.FONT, 9),
-                        bg=card_bg,
+                        bg=plan_card_bg,
                         fg=muted_text,
                         justify="left",
-                        wraplength=175,
+                        wraplength=195,
                     ).pack(fill="both", expand=True, pady=(0, 10))
 
                     btn_text = (
@@ -796,7 +849,7 @@ class UpdateUI:
                             self.language_manager.get("pro_get_now", "Select Plan")
                             if self.language_manager
                             else "Select Plan"
-                        )
+                        ).lstrip("🌐 ")
                     )
                     tk.Button(
                         card,
@@ -971,6 +1024,46 @@ class UpdateUI:
                 f"Could not check for updates: {e}",
             )
 
+    @staticmethod
+    def _clean_label_text(text: str) -> str:
+        """Strip legacy emoji prefixes from update dialog button/label strings."""
+        return (text or "").lstrip("❌✕✖×⬇️🔗📋🔄🔍✅ ").strip()
+
+    @staticmethod
+    def _format_changelog(raw_notes: str, fallback: str = "No changelog available") -> str:
+        """Clean GitHub release notes: remove duplicate '## What's Changed' headers and bot noise."""
+        import re
+
+        text = (raw_notes or "").strip()
+        if not text:
+            return fallback
+
+        cleaned_lines = []
+        raw_lines = text.splitlines()
+        for idx, raw_line in enumerate(raw_lines):
+            stripped = raw_line.strip()
+            if not stripped:
+                if cleaned_lines and cleaned_lines[-1] != "":
+                    cleaned_lines.append("")
+                continue
+            if re.match(r"^#{1,6}\s*what['’]?s\s+changed\s*:?$", stripped, re.IGNORECASE):
+                continue
+            if "chore(web): refresh docs/stats.json" in stripped.lower():
+                continue
+            if stripped.startswith("#"):
+                heading = re.sub(r"^#{1,6}\s*", "", stripped).strip()
+                if heading:
+                    if cleaned_lines and cleaned_lines[-1] != "":
+                        cleaned_lines.append("")
+                    cleaned_lines.append(heading)
+                continue
+            if stripped.startswith(("- ", "* ")):
+                stripped = "• " + stripped[2:].strip()
+            cleaned_lines.append(stripped)
+
+        result = "\n".join(cleaned_lines).strip()
+        return result or text
+
     def show_update_dialog(self, update_info):
         """Enhanced update available dialog with modern design"""
         try:
@@ -983,11 +1076,12 @@ class UpdateUI:
             )
             dlg.transient(self.root)
             CommonElements.safe_grab_set(dlg)
-            dlg.resizable(False, False)
+            dlg.resizable(True, True)
+            dlg.minsize(560, 470)
             self._apply_window_icon(dlg)
-            dlg.geometry("560x430")
-            x = self.root.winfo_x() + max(0, (self.root.winfo_width() // 2) - (560 // 2))
-            y = self.root.winfo_y() + max(0, (self.root.winfo_height() // 2) - (430 // 2))
+            dlg.geometry("580x480")
+            x = self.root.winfo_x() + max(0, (self.root.winfo_width() // 2) - (580 // 2))
+            y = self.root.winfo_y() + max(0, (self.root.winfo_height() // 2) - (480 // 2))
             dlg.geometry(f"+{x}+{y}")
             dlg.configure(bg=c["bg_main"])
 
@@ -1025,11 +1119,11 @@ class UpdateUI:
 
             tk.Label(
                 changelog_frame,
-                text=(
+                text=self._clean_label_text(
                     self.language_manager.get("update_whats_new", "What's New:")
                     if self.language_manager
                     else "What's New:"
-                ).lstrip("📋 "),
+                ),
                 font=(self.font, 10, "bold"),
                 bg=c["card_bg"],
                 fg=c["fg_text"],
@@ -1057,14 +1151,14 @@ class UpdateUI:
                 pady=8,
                 bd=0,
             )
+            no_changelog_text = (
+                self.language_manager.get("update_no_changelog", "No changelog available")
+                if self.language_manager
+                else "No changelog available"
+            )
             changelog_text.insert(
                 "1.0",
-                update_info.get(
-                    "changelog",
-                    self.language_manager.get("update_no_changelog", "No changelog available")
-                    if self.language_manager
-                    else "No changelog available",
-                ),
+                self._format_changelog(update_info.get("changelog", ""), fallback=no_changelog_text),
             )
             changelog_text.config(state=tk.DISABLED)
 
@@ -1074,36 +1168,112 @@ class UpdateUI:
             changelog_text.pack(side="left", fill="both", expand=True)
             sb.pack(side="right", fill="y")
 
+            release_url = (update_info.get("release_url") or "").strip() or (
+                "https://github.com/mcagriaksoy/SafePDF/releases/latest"
+            )
+            download_url = (update_info.get("download_url") or "").strip()
+            website_url = "https://safepdf.de/downloads.html"
+
+            links_frame = tk.Frame(card_frame, bg=c["card_bg"])
+            links_frame.pack(fill="x", pady=(0, 10))
+            link_fg = "#60a5fa" if c["is_dark"] else "#0284c7"
+
+            def _add_clickable_link(parent, label_text, url):
+                row = tk.Frame(parent, bg=c["card_bg"])
+                row.pack(fill="x", pady=1)
+                tk.Label(
+                    row,
+                    text=label_text,
+                    font=(self.font, 9, "bold"),
+                    bg=c["card_bg"],
+                    fg=c["muted_text"],
+                ).pack(side="left", padx=(0, 6))
+                lbl = tk.Label(
+                    row,
+                    text=url,
+                    font=(self.font, 9, "underline"),
+                    bg=c["card_bg"],
+                    fg=link_fg,
+                    cursor="hand2",
+                    anchor="w",
+                )
+                lbl.pack(side="left", fill="x", expand=True)
+                lbl.bind("<Button-1>", lambda _e, target=url: self.open_url(target))
+
+            _add_clickable_link(
+                links_frame,
+                self.language_manager.get("update_link_website", "Website:")
+                if self.language_manager
+                else "Website:",
+                website_url,
+            )
+            _add_clickable_link(
+                links_frame,
+                self.language_manager.get("update_link_github", "GitHub:")
+                if self.language_manager
+                else "GitHub:",
+                release_url,
+            )
+            if download_url:
+                _add_clickable_link(
+                    links_frame,
+                    self.language_manager.get("update_link_direct", "Direct Download:")
+                    if self.language_manager
+                    else "Direct Download:",
+                    download_url,
+                )
+
             button_frame = tk.Frame(card_frame, bg=c["card_bg"])
             button_frame.pack(fill="x", pady=(4, 0))
 
+            if download_url:
+                tk.Button(
+                    button_frame,
+                    text=self._clean_label_text(
+                        self.language_manager.get("update_download", "Download Update")
+                        if self.language_manager
+                        else "Download Update"
+                    ),
+                    command=lambda: self.download_update(update_info, dlg),
+                    font=(self.font, 9, "bold"),
+                    bg=c["accent"],
+                    fg=c["accent_fg"],
+                    activebackground=c["accent_hover"],
+                    activeforeground=c["accent_fg"],
+                    bd=0,
+                    padx=14,
+                    pady=7,
+                    cursor="hand2",
+                    relief=tk.FLAT,
+                ).pack(side="left", padx=(0, 8))
+            else:
+                tk.Button(
+                    button_frame,
+                    text=(
+                        self.language_manager.get("update_open_downloads", "Open Download Page")
+                        if self.language_manager
+                        else "Open Download Page"
+                    ),
+                    command=lambda: self.open_url(website_url),
+                    font=(self.font, 9, "bold"),
+                    bg=c["accent"],
+                    fg=c["accent_fg"],
+                    activebackground=c["accent_hover"],
+                    activeforeground=c["accent_fg"],
+                    bd=0,
+                    padx=14,
+                    pady=7,
+                    cursor="hand2",
+                    relief=tk.FLAT,
+                ).pack(side="left", padx=(0, 8))
             tk.Button(
                 button_frame,
-                text=(
-                    self.language_manager.get("update_download", "Download Update")
-                    if self.language_manager
-                    else "Download Update"
-                ).lstrip("⬇️ "),
-                command=lambda: self.download_update(update_info, dlg),
-                font=(self.font, 9, "bold"),
-                bg=c["accent"],
-                fg=c["accent_fg"],
-                activebackground=c["accent_hover"],
-                activeforeground=c["accent_fg"],
-                bd=0,
-                padx=14,
-                pady=7,
-                cursor="hand2",
-                relief=tk.FLAT,
-            ).pack(side="left", padx=(0, 8))
-            tk.Button(
-                button_frame,
-                text=(
+                text=self._clean_label_text(
                     self.language_manager.get("update_view_release", "View Release")
                     if self.language_manager
                     else "View Release"
-                ).lstrip("🔗 "),
-                command=lambda: self.open_url(update_info.get("release_url", "")),
+                ),
+                command=lambda: self.open_url(release_url),
                 font=(self.font, 9),
                 bg=c["btn_sec_bg"],
                 fg=c["btn_sec_fg"],
@@ -1117,11 +1287,11 @@ class UpdateUI:
             ).pack(side="left", padx=(0, 8))
             tk.Button(
                 button_frame,
-                text=(
+                text=self._clean_label_text(
                     self.language_manager.get("update_later", "Later")
                     if self.language_manager
                     else "Later"
-                ).lstrip("❌ "),
+                ),
                 command=dlg.destroy,
                 font=(self.font, 9),
                 bg=c["btn_sec_bg"],

@@ -628,6 +628,46 @@ class TestAllSafePDFOperations(unittest.TestCase):
             self.assertIn("Legacy Binary DOC Title", extracted)
             self.assertIn("LocalOLE2", extracted)
 
+    def test_33_image_heavy_pdf_compression_reduces_size_dramatically(self):
+        import io
+
+        # Create a PDF containing a large noisy high-res uncompressed PNG image + crisp vector text
+        big_pdf = Path(self.work_dir) / "heavy_scan.pdf"
+        raw_img = Image.effect_noise((1600, 1600), 64).convert("RGB")
+        png_buf = io.BytesIO()
+        raw_img.save(png_buf, format="PNG")
+        raw_img.close()
+
+        doc = pymupdf.open()
+        page = doc.new_page(width=595, height=842)
+        page.insert_text((50, 60), "Vector Header Kept Crisp")
+        page.insert_image(pymupdf.Rect(50, 90, 545, 780), stream=png_buf.getvalue())
+        doc.save(str(big_pdf))
+        doc.close()
+
+        out_pdf = self._run_op("compress", big_pdf, settings={"quality": "medium"})
+        self.assertTrue(os.path.isfile(out_pdf))
+        orig_sz = big_pdf.stat().st_size
+        comp_sz = Path(out_pdf).stat().st_size
+        self.assertLess(comp_sz, orig_sz * 0.5, f"Expected >50% shrink, got {orig_sz} -> {comp_sz}")
+
+        # Verify updates.check_for_updates always includes release_url even when no asset matches
+        from SafePDF.ops.updates import SafePDFUpdates
+        from types import SimpleNamespace
+
+        upd = SafePDFUpdates()
+        upd.current_version = "1.0.0"
+        fake_release = SimpleNamespace(
+            tag_name="v1.2.6",
+            body="Bug fixes",
+            html_url="https://github.com/mcagriaksoy/SafePDF/releases/tag/v1.2.6",
+            assets=[],
+        )
+        upd.repo = SimpleNamespace(get_latest_release=lambda: fake_release)
+        info = upd.check_for_updates()
+        self.assertTrue(info["available"])
+        self.assertEqual(info["release_url"], "https://github.com/mcagriaksoy/SafePDF/releases/tag/v1.2.6")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

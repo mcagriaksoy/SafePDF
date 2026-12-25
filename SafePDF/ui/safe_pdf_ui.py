@@ -704,7 +704,7 @@ class SafePDFUI:
 
         self.top_profile_lbl = tk.Label(
             self.top_profile_frame,
-            text="Free Plan ▾",
+            text=f"{self.lang_manager.get('top_plan_free', 'Free Plan')} ▾",
             font=(CommonElements.FONT, 8, "bold"),
             bg="#f1f5f9",
             fg="#0f172a",
@@ -874,19 +874,25 @@ class SafePDFUI:
                     self.top_avatar_lbl.config(image=self._account_icon, text="", bg="#f1f5f9")
                 else:
                     self.top_avatar_lbl.config(text="★", bg="#00b386")
-                self.top_profile_lbl.config(text="Pro Lifetime ▾")
+                self.top_profile_lbl.config(
+                    text=f"{self.lang_manager.get('plan_lifetime_title', 'Pro Lifetime')} ▾"
+                )
             else:
                 if has_acct_icon:
                     self.top_avatar_lbl.config(image=self._account_icon, text="", bg="#f1f5f9")
                 else:
                     self.top_avatar_lbl.config(text="P", bg="#00b386")
-                self.top_profile_lbl.config(text="Pro Annual ▾")
+                self.top_profile_lbl.config(
+                    text=f"{self.lang_manager.get('plan_annual_title', 'Pro Annual')} ▾"
+                )
         else:
             if has_acct_icon:
                 self.top_avatar_lbl.config(image=self._account_icon, text="", bg="#f1f5f9")
             else:
                 self.top_avatar_lbl.config(text="F", bg="#b62020")
-            self.top_profile_lbl.config(text="Free Plan ▾")
+            self.top_profile_lbl.config(
+                text=f"{self.lang_manager.get('top_plan_free', 'Free Plan')} ▾"
+            )
         self.top_right_bar.lift()
 
     def create_tabs(self):
@@ -935,8 +941,8 @@ class SafePDFUI:
         self.notebook.add(self.help_frame, text=self.lang_manager.get("tab_help", "Help"))
         self._help_tab_built = False
 
-        # Disable workflow tabs that require prerequisites
-        self.notebook.tab(2, state="disabled")  # Select Operation
+        # Operation tab stays accessible from the start so users can choose Operation -> File OR File -> Operation.
+        self.notebook.tab(2, state="normal")  # Select Operation
         self.notebook.tab(3, state="disabled")  # Adjust Settings
         self.notebook.tab(4, state="disabled")  # Results
 
@@ -3142,6 +3148,7 @@ class SafePDFUI:
                         else self.lang_manager.get("pro_badge_free", "FREE")
                     )
                     self.pro_badge_label.config(text=badge_text)
+                self.refresh_b2b_badge()
                 if hasattr(self, "pro_status_btn") and self.pro_status_btn:
                     status_text = (
                         self.lang_manager.get("status_pro", "✓ PRO Version")
@@ -4223,6 +4230,8 @@ class SafePDFUI:
         # If on results tab (tab 4, index 4), open output file/folder
         elif current_tab == 4 and self.controller.current_output:
             self.open_output_file()
+        elif current_tab == 2 and self.controller.selected_operation and not self.controller.selected_file:
+            self.notebook.select(1)
         elif current_tab < 4:
             if self.can_proceed_to_next():
                 self.notebook.select(current_tab + 1)
@@ -4330,12 +4339,18 @@ class SafePDFUI:
                 hint_text = self.lang_manager.get("nav_hint_select_file", "Select a file to continue")
         elif current_tab == 2:
             has_op = bool(self.controller.selected_operation)
-            if self.controller.selected_operation == "merge":
-                has_op = has_op and len(getattr(self.controller, "selected_files", [])) >= 2
-            if has_op:
+            has_file = bool(self.controller.selected_file)
+            if self.controller.selected_operation == "merge" and len(getattr(self.controller, "selected_files", [])) < 2:
+                has_op = False
+            if has_op and has_file:
                 self.next_btn.config(
                     text=self.lang_manager.get("nav_next", "Next →"), state="normal", style="Accent.TButton"
                 )
+            elif has_op and not has_file:
+                self.next_btn.config(
+                    text=self.lang_manager.get("nav_next", "Next →"), state="normal", style="Accent.TButton"
+                )
+                hint_text = self.lang_manager.get("nav_hint_select_file", "Select a file to continue")
             else:
                 self.next_btn.config(
                     text=self.lang_manager.get("nav_next", "Next →"), state="disabled", style="DisabledAccent.TButton"
@@ -4447,10 +4462,12 @@ class SafePDFUI:
         )
         self.results_text.config(state=tk.DISABLED)
 
-        # Disable workflow tabs
-        self.notebook.tab(2, state="disabled")
+        # Keep Operation tab accessible; lock Settings/Results until ready
+        self.notebook.tab(2, state="normal")
         self.notebook.tab(3, state="disabled")
         self.notebook.tab(4, state="disabled")
+        self.selected_operation_index = None
+        self._sync_operation_availability()
 
         for frame, widgets in getattr(self, "operation_cards", []):
             self._set_operation_card_state(frame, widgets, is_selected=False, is_hover=False)

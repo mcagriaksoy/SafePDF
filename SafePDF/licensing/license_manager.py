@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import sys
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
@@ -156,10 +157,18 @@ class LicenseManager:
                 return False, f"Malformed license JSON: {exc}", None
 
         # Format 2: Compact or grouped token: SPDF-<b64_payload>.<b64_sig>
-        # Also tolerate whitespace/newlines inside pasted keys.
-        compact = "".join(raw.split())
-        if compact.upper().startswith("SPDF-"):
-            compact = compact[5:]
+        # Extract `SPDF-...` even if copied with surrounding email text or single-newline wrapping.
+        match = re.search(
+            r"SPDF-([A-Za-z0-9_=+\-.]+(?:\r?\n[A-Za-z0-9_=+\-.]+)*)",
+            raw,
+            re.IGNORECASE,
+        )
+        if match:
+            compact = "".join(match.group(1).split()).rstrip(".,;:\"'")
+        else:
+            compact = "".join(raw.split())
+            if compact.upper().startswith("SPDF-"):
+                compact = compact[5:]
 
         if "." not in compact:
             return False, "Invalid license key format.", None

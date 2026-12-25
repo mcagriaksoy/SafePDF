@@ -334,6 +334,20 @@ class TestOfflineLicensing(unittest.TestCase):
         self.assertTrue(ctrl.is_batch_restricted())
         self.assertFalse(ctrl.grant_pro_trial())
 
+    def test_pasted_wrapped_key_from_email_prose(self):
+        raw_token = generate_license_key(tier="pro_annual", seats=1)
+        mid = len(raw_token) // 2
+        pasted = (
+            "Hallo Franz,\nhier ist dein persönlicher Lizenzschlüssel:\n"
+            f"{raw_token[:mid]}\n{raw_token[mid:]}.\n\n"
+            "Viele Grüße,\nMehmet"
+        )
+        ctrl = SafePDFController()
+        ok, msg = ctrl.activate_pro_features(pasted)
+        self.assertTrue(ok, msg)
+        self.assertTrue(ctrl.is_pro_activated)
+        self.assertEqual(ctrl.license_tier, "pro_annual")
+
 
 if __name__ == "__main__":
     unittest.main()

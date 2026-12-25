@@ -95,18 +95,16 @@ class SafePDFUpdates:
             current_version = self.current_version.lstrip("v")
 
             if self._is_newer_version(latest_version, current_version):
-                # Find appropriate asset for current platform
+                # Find appropriate asset for current platform (still surface release_url if asset isn't attached yet)
                 download_url, signature_url = self._get_platform_asset(latest_release)
-
-                if download_url:
-                    return {
-                        "available": True,
-                        "latest_version": latest_version,
-                        "download_url": download_url,
-                        "signature_url": signature_url,
-                        "changelog": latest_release.body,
-                        "release_url": latest_release.html_url,
-                    }
+                return {
+                    "available": True,
+                    "latest_version": latest_version,
+                    "download_url": download_url,
+                    "signature_url": signature_url,
+                    "changelog": latest_release.body,
+                    "release_url": latest_release.html_url,
+                }
 
             return {"available": False}
 
