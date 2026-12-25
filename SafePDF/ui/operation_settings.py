@@ -2,6 +2,7 @@
 SafePDF Operation Settings UI - Handles settings UI for specific PDF operations
 """
 
+import os
 import tkinter as tk
 from tkinter import ttk
 
@@ -1100,26 +1101,766 @@ class OperationSettingsUI:
         ).pack(anchor="w")
         ttk.Entry(dec_frame, textvariable=password_var, show="*", width=36).pack(anchor="w", pady=(4, 0), fill="x")
 
-    def create_redact_settings(self, terms_var):
-        """Create Permanent Redaction settings (Pro/B2B)."""
+    def _pick_redact_color(self, color_var, style_var=None, swatch_btn=None, on_change=None):
+        """Open a color chooser for custom redaction fill color."""
+        from tkinter import colorchooser
+
+        initial = (color_var.get() or "#111827") if color_var else "#111827"
+        chosen = colorchooser.askcolor(color=initial, title=self.lang_manager.get("settings_redact_pick_color", "Color"))
+        if chosen and chosen[1]:
+            if color_var is not None:
+                color_var.set(chosen[1])
+            if style_var is not None:
+                style_var.set("color")
+            if swatch_btn is not None and swatch_btn.winfo_exists():
+                swatch_btn.config(bg=chosen[1])
+            if on_change:
+                on_change()
+
+    def _redact_style_choices(self):
+        """Return ordered (value, localized_label) choices for redaction appearance."""
+        return [
+            ("black", self.lang_manager.get("settings_redact_style_black", "Solid Black")),
+            ("white", self.lang_manager.get("settings_redact_style_white", "Solid White")),
+            ("color", self.lang_manager.get("settings_redact_style_color", "Custom Color")),
+            ("blur", self.lang_manager.get("settings_redact_style_blur", "Blur (Safe)")),
+            ("pixelate", self.lang_manager.get("settings_redact_style_pixelate", "Pixelate / Mosaic")),
+        ]
+
+    @staticmethod
+    def _redact_preview_colors(style: str, custom_hex: str):
+        """Return (fill, outline, stipple, dash, tag) for visual editor canvas overlays."""
+        st = (style or "black").strip().lower()
+        if st == "white":
+            return "#f8fafc", "#0f172a", "gray50", None, "WHITE"
+        if st == "color":
+            fill = custom_hex if (custom_hex or "").startswith("#") else "#111827"
+            return fill, "#ef4444", "gray50", None, "COLOR"
+        if st == "blur":
+            return "#38bdf8", "#0284c7", "gray25", (4, 2), "BLUR"
+        if st == "pixelate":
+            return "#818cf8", "#4f46e5", "gray25", (3, 2), "MOSAIC"
+        return "#111827", "#ef4444", "gray75", None, "BLACK"
+
+    def _open_visual_redact_editor(
+        self,
+        pdf_path: str,
+        regions_holder: dict,
+        terms_var=None,
+        style_var=None,
+        color_var=None,
+        label_var=None,
+        on_change=None,
+    ):
+        """Open interactive visual PDF redactor to select areas, words, or sentences on pages."""
+        if not pdf_path or not os.path.isfile(pdf_path):
+            return
+
+        try:
+            import fitz
+            from PIL import Image, ImageTk
+        except Exception:
+            return
+
+        regions = regions_holder.setdefault("regions", [])
+        dlg = tk.Toplevel(self.settings_container)
+        dlg.title(self.lang_manager.get("settings_redact_editor_title", "Visual Redact Editor — Select Words or Areas"))
+        dlg.geometry("980x760")
+        dlg.minsize(780, 560)
+        dlg.configure(bg=CommonElements.TEXT_BG)
+        dlg.transient(self.settings_container.winfo_toplevel())
+
+        top_bar = tk.Frame(
+            dlg,
+            bg=CommonElements.BG_CARD,
+            highlightthickness=1,
+            highlightbackground=CommonElements.TAB_BG,
+            padx=10,
+            pady=8,
+        )
+        top_bar.pack(fill="x")
+
+        tool_var = tk.StringVar(value="area")
+        local_style = style_var if style_var is not None else tk.StringVar(value="black")
+        local_color = color_var if color_var is not None else tk.StringVar(value="#111827")
+
+        state = {
+            "page": 0,
+            "total": 1,
+            "zoom": 1.35,
+            "doc": fitz.open(pdf_path),
+            "words_cache": {},
+            "page_rect": None,
+            "drag_start": None,
+            "rubber_ids": [],
+            "tk_img": None,
+        }
+        state["total"] = max(1, len(state["doc"]))
+        PAD = 12
+
+        def _cleanup():
+            doc = state.get("doc")
+            state["doc"] = None
+            state["tk_img"] = None
+            if doc is not None:
+                try:
+                    doc.close()
+                except Exception:
+                    pass
+
+        dlg.protocol("WM_DELETE_WINDOW", lambda: (_cleanup(), dlg.destroy()))
+        dlg.bind("<Destroy>", lambda e: _cleanup() if e.widget is dlg else None)
+
+        # Tool mode & style controls synced cleanly across two compact toolbar rows
+        row_tools = tk.Frame(top_bar, bg=CommonElements.BG_CARD)
+        row_tools.pack(fill="x", pady=(0, 4))
+        ttk.Label(row_tools, text="Tool:", font=(CommonElements.FONT, 9, "bold")).pack(side="left", padx=(0, 6))
+        ttk.Radiobutton(
+            row_tools,
+            text=self.lang_manager.get("settings_redact_tool_area", "Area Box"),
+            variable=tool_var,
+            value="area",
+        ).pack(side="left", padx=(0, 10))
+        ttk.Radiobutton(
+            row_tools,
+            text=self.lang_manager.get("settings_redact_tool_text", "Text / Sentence"),
+            variable=tool_var,
+            value="text",
+        ).pack(side="left")
+
+        row_styles = tk.Frame(top_bar, bg=CommonElements.BG_CARD)
+        row_styles.pack(fill="x")
+        ttk.Label(
+            row_styles,
+            text=self.lang_manager.get("settings_redact_style_lbl", "Redaction Style:"),
+            font=(CommonElements.FONT, 9, "bold"),
+        ).pack(side="left", padx=(0, 6))
+        for st_val, st_lbl in self._redact_style_choices():
+            ttk.Radiobutton(
+                row_styles,
+                text=st_lbl,
+                variable=local_style,
+                value=st_val,
+                command=lambda: _redraw_overlays(),
+            ).pack(side="left", padx=(0, 8))
+
+        swatch_btn = tk.Button(
+            row_styles,
+            text=" ",
+            width=3,
+            bg=local_color.get() or "#111827",
+            relief=tk.SOLID,
+            bd=1,
+            cursor="hand2",
+        )
+        swatch_btn.config(
+            command=lambda: self._pick_redact_color(
+                local_color, style_var=local_style, swatch_btn=swatch_btn, on_change=_redraw_overlays
+            )
+        )
+        swatch_btn.pack(side="left", padx=(2, 0))
+
+        # Secondary navigation & zoom bar
+        nav_bar = tk.Frame(dlg, bg=CommonElements.TEXT_BG, padx=10, pady=6)
+        nav_bar.pack(fill="x")
+        page_lbl = ttk.Label(nav_bar, text="", font=(CommonElements.FONT, 9, "bold"))
+        zoom_lbl = ttk.Label(nav_bar, text="", font=(CommonElements.FONT, 9))
+
+        def _prev_page():
+            if state["page"] > 0:
+                state["page"] -= 1
+                _render_page()
+
+        def _next_page():
+            if state["page"] < state["total"] - 1:
+                state["page"] += 1
+                _render_page()
+
+        def _zoom_by(delta):
+            state["zoom"] = max(0.6, min(3.0, round(state["zoom"] + delta, 2)))
+            _render_page()
+
+        ttk.Button(nav_bar, text="◀", width=3, command=_prev_page).pack(side="left")
+        page_lbl.pack(side="left", padx=8)
+        ttk.Button(nav_bar, text="▶", width=3, command=_next_page).pack(side="left")
+        ttk.Label(
+            nav_bar,
+            text=self.lang_manager.get(
+                "settings_redact_editor_hint",
+                "Drag a box over any sentence, signature, or photo — or use Text mode to snap to words.",
+            ),
+            style="Muted.TLabel",
+        ).pack(side="left", padx=14)
+
+        ttk.Button(nav_bar, text="+", width=3, command=lambda: _zoom_by(0.25)).pack(side="right")
+        zoom_lbl.pack(side="right", padx=6)
+        ttk.Button(nav_bar, text="−", width=3, command=lambda: _zoom_by(-0.25)).pack(side="right")
+
+        # Main workspace: scrollable PDF canvas (left) + selected regions sidebar (right)
+        body = tk.Frame(dlg, bg=CommonElements.TEXT_BG)
+        body.pack(fill="both", expand=True, padx=10, pady=(0, 10))
+
+        canvas_wrap = tk.Frame(body, bg=CommonElements.TEXT_BG)
+        canvas_wrap.pack(side="left", fill="both", expand=True)
+
+        v_sb = ttk.Scrollbar(canvas_wrap, orient="vertical")
+        h_sb = ttk.Scrollbar(canvas_wrap, orient="horizontal")
+        pdf_canvas = tk.Canvas(
+            canvas_wrap,
+            bg="#334155",
+            cursor="crosshair",
+            xscrollcommand=h_sb.set,
+            yscrollcommand=v_sb.set,
+            highlightthickness=1,
+            highlightbackground=CommonElements.TAB_BG,
+        )
+        v_sb.config(command=pdf_canvas.yview)
+        h_sb.config(command=pdf_canvas.xview)
+        v_sb.pack(side="right", fill="y")
+        h_sb.pack(side="bottom", fill="x")
+        pdf_canvas.pack(side="left", fill="both", expand=True)
+
+        sidebar = tk.Frame(
+            body,
+            width=250,
+            bg=CommonElements.BG_CARD,
+            highlightthickness=1,
+            highlightbackground=CommonElements.TAB_BG,
+            padx=8,
+            pady=8,
+        )
+        sidebar.pack(side="right", fill="y", padx=(10, 0))
+        sidebar.pack_propagate(False)
+
+        list_header = ttk.Label(sidebar, text="", font=(CommonElements.FONT, 9, "bold"))
+        list_header.pack(anchor="w", pady=(0, 6))
+
+        listbox = tk.Listbox(sidebar, font=(CommonElements.FONT, 9), activestyle="none", selectmode=tk.SINGLE)
+        listbox.pack(fill="both", expand=True, pady=(0, 8))
+
+        def _notify_parent():
+            if on_change:
+                on_change()
+
+        def _get_page_words(p_idx):
+            cached = state["words_cache"].get(p_idx)
+            if cached is None and state["doc"] is not None:
+                cached = state["doc"][p_idx].get_text("words") or []
+                state["words_cache"][p_idx] = cached
+            return cached or []
+
+        def _canvas_to_pdf(cx, cy):
+            rect = state.get("page_rect")
+            zoom = state["zoom"]
+            if rect is None:
+                return 0.0, 0.0
+            px = max(0.0, min(rect.width * zoom, cx - PAD))
+            py = max(0.0, min(rect.height * zoom, cy - PAD))
+            return rect.x0 + px / zoom, rect.y0 + py / zoom
+
+        def _pdf_to_canvas(px, py):
+            rect = state.get("page_rect")
+            zoom = state["zoom"]
+            if rect is None:
+                return PAD, PAD
+            return PAD + (px - rect.x0) * zoom, PAD + (py - rect.y0) * zoom
+
+        def _refresh_sidebar():
+            list_header.config(
+                text=self.lang_manager.get("settings_redact_list_lbl", "Marked Areas ({count}):").format(
+                    count=len(regions)
+                )
+            )
+            listbox.delete(0, tk.END)
+            for idx_r, reg in enumerate(regions):
+                p_num = int(reg.get("page", 0)) + 1
+                lbl = reg.get("label") or "Area"
+                listbox.insert(tk.END, f"P{p_num}: {lbl}")
+
+        def _redraw_overlays():
+            pdf_canvas.delete("overlay")
+            p_idx = state["page"]
+            fill_c, out_c, stipple_p, dash_p, tag_lbl = self._redact_preview_colors(
+                local_style.get(), local_color.get()
+            )
+            if state["doc"] is not None:
+                # Subtle dashed amber outlines for text-term matches already entered/scanned
+                raw_terms = [t.strip() for t in ((terms_var.get() if terms_var else "") or "").replace("\n", ",").split(",") if t.strip()]
+                if raw_terms:
+                    page_obj = state["doc"][p_idx]
+                    for term in raw_terms[:40]:
+                        for r in page_obj.search_for(term):
+                            x0, y0 = _pdf_to_canvas(r.x0, r.y0)
+                            x1, y1 = _pdf_to_canvas(r.x1, r.y1)
+                            pdf_canvas.create_rectangle(
+                                x0, y0, x1, y1, outline="#f59e0b", width=1, dash=(3, 2), tags="overlay"
+                            )
+
+            for reg in regions:
+                if int(reg.get("page", -1)) != p_idx:
+                    continue
+                rx0, ry0, rx1, ry1 = reg["rect"]
+                cx0, cy0 = _pdf_to_canvas(rx0, ry0)
+                cx1, cy1 = _pdf_to_canvas(rx1, ry1)
+                kw = {"fill": fill_c, "outline": out_c, "width": 2, "stipple": stipple_p, "tags": "overlay"}
+                if dash_p:
+                    kw["dash"] = dash_p
+                pdf_canvas.create_rectangle(cx0, cy0, cx1, cy1, **kw)
+                if (cx1 - cx0) >= 34 and (cy1 - cy0) >= 14:
+                    txt_c = "#0f172a" if local_style.get() == "white" else "#ffffff"
+                    pdf_canvas.create_text(
+                        (cx0 + cx1) / 2,
+                        (cy0 + cy1) / 2,
+                        text=tag_lbl,
+                        fill=txt_c,
+                        font=(CommonElements.FONT, 7, "bold"),
+                        tags="overlay",
+                    )
+
+        def _render_page():
+            doc = state.get("doc")
+            if doc is None:
+                return
+            pdf_canvas.delete("all")
+            page = doc[state["page"]]
+            state["page_rect"] = page.rect
+            pix = page.get_pixmap(matrix=fitz.Matrix(state["zoom"], state["zoom"]), alpha=False)
+            img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+            try:
+                tk_img = ImageTk.PhotoImage(img)
+            finally:
+                img.close()
+            state["tk_img"] = tk_img
+            pdf_canvas.create_image(PAD, PAD, anchor="nw", image=tk_img)
+            pdf_canvas.config(scrollregion=(0, 0, pix.width + PAD * 2, pix.height + PAD * 2))
+            page_lbl.config(text=f"Page {state['page'] + 1} / {state['total']}")
+            zoom_lbl.config(text=f"{int(state['zoom'] * 100)}%")
+            _redraw_overlays()
+
+        def _snap_word_lines(pdf_x0, pdf_y0, pdf_x1, pdf_y1):
+            tol = 2.5
+            qx0, qx1 = min(pdf_x0, pdf_x1) - tol, max(pdf_x0, pdf_x1) + tol
+            qy0, qy1 = min(pdf_y0, pdf_y1) - tol, max(pdf_y0, pdf_y1) + tol
+            matched = {}
+            for w in _get_page_words(state["page"]):
+                wx0, wy0, wx1, wy1, word_txt, blk, ln, _wno = w
+                if not (wx1 < qx0 or wx0 > qx1 or wy1 < qy0 or wy0 > qy1):
+                    matched.setdefault((blk, ln), []).append(w)
+            snapped = []
+            for _key, ws in matched.items():
+                bx0 = min(item[0] for item in ws)
+                by0 = min(item[1] for item in ws)
+                bx1 = max(item[2] for item in ws)
+                by1 = max(item[3] for item in ws)
+                snippet = " ".join(item[4] for item in ws).strip()
+                if len(snippet) > 26:
+                    snippet = snippet[:23] + "..."
+                snapped.append((bx0, by0, bx1, by1, f'"{snippet}"' if snippet else "Text"))
+            return snapped
+
+        def _clear_rubber():
+            for rid in state["rubber_ids"]:
+                pdf_canvas.delete(rid)
+            state["rubber_ids"].clear()
+
+        def _on_press(event):
+            cx, cy = pdf_canvas.canvasx(event.x), pdf_canvas.canvasy(event.y)
+            state["drag_start"] = (cx, cy)
+            _clear_rubber()
+
+        def _on_drag(event):
+            if not state["drag_start"]:
+                return
+            sx, sy = state["drag_start"]
+            cx, cy = pdf_canvas.canvasx(event.x), pdf_canvas.canvasy(event.y)
+            _clear_rubber()
+            if tool_var.get() == "text":
+                px0, py0 = _canvas_to_pdf(sx, sy)
+                px1, py1 = _canvas_to_pdf(cx, cy)
+                snapped = _snap_word_lines(px0, py0, px1, py1)
+                if snapped:
+                    for bx0, by0, bx1, by1, _ in snapped:
+                        rx0, ry0 = _pdf_to_canvas(bx0, by0)
+                        rx1, ry1 = _pdf_to_canvas(bx1, by1)
+                        state["rubber_ids"].append(
+                            pdf_canvas.create_rectangle(rx0, ry0, rx1, ry1, outline="#ef4444", width=2)
+                        )
+                    return
+            state["rubber_ids"].append(
+                pdf_canvas.create_rectangle(sx, sy, cx, cy, outline="#ef4444", width=2, dash=(4, 2))
+            )
+
+        def _on_release(event):
+            if not state["drag_start"]:
+                return
+            sx, sy = state["drag_start"]
+            state["drag_start"] = None
+            _clear_rubber()
+            cx, cy = pdf_canvas.canvasx(event.x), pdf_canvas.canvasy(event.y)
+            px0, py0 = _canvas_to_pdf(sx, sy)
+            px1, py1 = _canvas_to_pdf(cx, cy)
+            nx0, nx1 = min(px0, px1), max(px0, px1)
+            ny0, ny1 = min(py0, py1), max(py0, py1)
+
+            added = False
+            if tool_var.get() == "text":
+                snapped = _snap_word_lines(nx0, ny0, nx1, ny1)
+                for bx0, by0, bx1, by1, lbl in snapped:
+                    regions.append({"page": state["page"], "rect": [bx0, by0, bx1, by1], "label": lbl})
+                    added = True
+            if not added and (nx1 - nx0) >= 4.0 and (ny1 - ny0) >= 4.0:
+                regions.append(
+                    {
+                        "page": state["page"],
+                        "rect": [nx0, ny0, nx1, ny1],
+                        "label": f"Area ({int(nx1 - nx0)}×{int(ny1 - ny0)})",
+                    }
+                )
+                added = True
+
+            if added:
+                _refresh_sidebar()
+                _redraw_overlays()
+                _notify_parent()
+
+        def _undo_last():
+            if regions:
+                regions.pop()
+                _refresh_sidebar()
+                _redraw_overlays()
+                _notify_parent()
+
+        def _remove_selected():
+            sel = listbox.curselection()
+            if not sel:
+                return
+            regions.pop(sel[0])
+            _refresh_sidebar()
+            _redraw_overlays()
+            _notify_parent()
+
+        def _clear_all():
+            regions.clear()
+            _refresh_sidebar()
+            _redraw_overlays()
+            _notify_parent()
+
+        def _on_select_list(_event=None):
+            sel = listbox.curselection()
+            if not sel:
+                return
+            target_page = int(regions[sel[0]].get("page", 0))
+            if 0 <= target_page < state["total"] and target_page != state["page"]:
+                state["page"] = target_page
+                _render_page()
+
+        listbox.bind("<<ListboxSelect>>", _on_select_list)
+        pdf_canvas.bind("<ButtonPress-1>", _on_press)
+        pdf_canvas.bind("<B1-Motion>", _on_drag)
+        pdf_canvas.bind("<ButtonRelease-1>", _on_release)
+        pdf_canvas.bind("<MouseWheel>", lambda e: pdf_canvas.yview_scroll(int(-e.delta / 120), "units"))
+        pdf_canvas.bind("<Button-4>", lambda _e: pdf_canvas.yview_scroll(-3, "units"))
+        pdf_canvas.bind("<Button-5>", lambda _e: pdf_canvas.yview_scroll(3, "units"))
+
+        sb_btns = tk.Frame(sidebar, bg=CommonElements.BG_CARD)
+        sb_btns.pack(fill="x", pady=(0, 8))
+        ttk.Button(
+            sb_btns, text=self.lang_manager.get("settings_redact_undo", "Undo"), command=_undo_last, width=9
+        ).pack(side="left", padx=(0, 4))
+        ttk.Button(sb_btns, text="✕", command=_remove_selected, width=4).pack(side="left", padx=(0, 4))
+        ttk.Button(
+            sb_btns, text=self.lang_manager.get("settings_redact_select_none", "None"), command=_clear_all, width=8
+        ).pack(side="right")
+
+        ttk.Button(
+            sidebar,
+            text=self.lang_manager.get("settings_redact_apply_close", "Apply & Close"),
+            style="Accent.TButton",
+            command=lambda: (_cleanup(), dlg.destroy()),
+        ).pack(fill="x")
+
+        _refresh_sidebar()
+        _render_page()
+
+    def create_redact_settings(
+        self,
+        terms_var,
+        sanitize_var=None,
+        regions_holder=None,
+        style_var=None,
+        color_var=None,
+        label_var=None,
+    ):
+        """Create Censor / Permanent Redaction settings with PII scanner, visual selector, and styles (Pro/B2B)."""
         red_frame = ttk.LabelFrame(
             self.settings_container,
-            text=self.lang_manager.get("settings_redact_title", "Permanent Redaction (PRO)"),
+            text=self.lang_manager.get("settings_redact_title", "Censor / Permanent Redaction (PRO)"),
             padding="10",
         )
         red_frame.pack(fill="x", pady=(0, 10))
+
+        cur_pdf = getattr(self.controller, "selected_file", None) if self.controller else None
+        if regions_holder is not None and regions_holder.get("pdf_path") != cur_pdf:
+            regions_holder["pdf_path"] = cur_pdf
+            regions_holder["regions"] = []
 
         ttk.Label(
             red_frame,
             text=self.lang_manager.get(
                 "settings_redact_desc",
-                "Enter sensitive words, emails, or IDs (comma-separated) to permanently black out and erase:",
+                "Scan automatically for IBANs, cards, emails, phones, and IDs, or enter words (comma-separated) to permanently black out:",
             ),
             font=(CommonElements.FONT, 9),
-            wraplength=420,
-        ).pack(anchor="w", pady=(0, 6))
+            wraplength=540,
+        ).pack(anchor="w", pady=(0, 8))
 
-        ttk.Entry(red_frame, textvariable=terms_var, width=44).pack(anchor="w", pady=(2, 0), fill="x")
+        scan_bar = ttk.Frame(red_frame)
+        scan_bar.pack(fill="x", pady=(0, 6))
+
+        scan_status_lbl = ttk.Label(scan_bar, text="", style="Muted.TLabel")
+        checklist_host = ttk.Frame(red_frame)
+        scanned_entries = []  # [(value, BooleanVar), ...]
+
+        def _sync_terms_from_checklist():
+            scanned_vals = {val for val, _ in scanned_entries}
+            existing = [t.strip() for t in (terms_var.get() or "").replace("\n", ",").split(",") if t.strip()]
+            manual = [t for t in existing if t not in scanned_vals]
+            selected_scanned = []
+            seen = set()
+            for val, var in scanned_entries:
+                if var.get() and val not in seen:
+                    seen.add(val)
+                    selected_scanned.append(val)
+            combined = selected_scanned + [m for m in manual if m not in seen]
+            terms_var.set(", ".join(combined))
+
+        def _set_all(flag: bool):
+            for _, var in scanned_entries:
+                var.set(flag)
+            _sync_terms_from_checklist()
+
+        def _update_areas_badge():
+            count = len((regions_holder or {}).get("regions") or [])
+            if count > 0:
+                areas_lbl.config(
+                    text=self.lang_manager.get("settings_redact_areas_count", "{count} visual area(s) marked").format(
+                        count=count
+                    )
+                )
+                clear_areas_btn.config(state="normal")
+            else:
+                areas_lbl.config(text="")
+                clear_areas_btn.config(state="disabled")
+
+        def _open_visual():
+            pdf_path = getattr(self.controller, "selected_file", None) if self.controller else None
+            if not pdf_path or regions_holder is None:
+                return
+            self._open_visual_redact_editor(
+                pdf_path,
+                regions_holder,
+                terms_var=terms_var,
+                style_var=style_var,
+                color_var=color_var,
+                label_var=label_var,
+                on_change=_update_areas_badge,
+            )
+
+        def _clear_visual():
+            if regions_holder is not None:
+                regions_holder["regions"] = []
+                _update_areas_badge()
+
+        def _run_scan():
+            pdf_path = getattr(self.controller, "selected_file", None) if self.controller else None
+            if not pdf_path or not self.controller:
+                return
+            scan_btn.config(state="disabled")
+            scan_status_lbl.config(text=self.lang_manager.get("settings_redact_scanning", "Scanning PDF locally..."))
+            try:
+                self.settings_container.update_idletasks()
+            except Exception:
+                pass
+
+            ok, msg, items = self.controller.pdf_ops.scan_sensitive_data(pdf_path)
+            scan_btn.config(state="normal")
+
+            for w in checklist_host.winfo_children():
+                w.destroy()
+            scanned_entries.clear()
+
+            if not ok:
+                scan_status_lbl.config(text=msg)
+                checklist_host.pack_forget()
+                return
+
+            if not items:
+                scan_status_lbl.config(
+                    text=self.lang_manager.get(
+                        "settings_redact_none",
+                        "No IBAN, card, email, phone, or ID patterns found.",
+                    )
+                )
+                checklist_host.pack_forget()
+                return
+
+            scan_status_lbl.config(
+                text=self.lang_manager.get("settings_redact_found", "Detected {count} item(s) locally:").format(
+                    count=len(items)
+                )
+            )
+            checklist_host.pack(fill="x", pady=(2, 8))
+
+            ctrl_row = ttk.Frame(checklist_host)
+            ctrl_row.pack(fill="x", pady=(0, 4))
+            ttk.Button(
+                ctrl_row,
+                text=self.lang_manager.get("settings_redact_select_all", "Select All"),
+                command=lambda: _set_all(True),
+                width=11,
+            ).pack(side="left", padx=(0, 6))
+            ttk.Button(
+                ctrl_row,
+                text=self.lang_manager.get("settings_redact_select_none", "None"),
+                command=lambda: _set_all(False),
+                width=9,
+            ).pack(side="left")
+
+            box_frame = ttk.Frame(checklist_host)
+            box_frame.pack(fill="x")
+            canvas = tk.Canvas(
+                box_frame,
+                height=min(130, 26 * len(items) + 6),
+                bg=CommonElements.BG_CARD,
+                highlightthickness=1,
+                highlightbackground=CommonElements.TAB_BG,
+            )
+            scroll = ttk.Scrollbar(box_frame, orient="vertical", command=canvas.yview)
+            inner = tk.Frame(canvas, bg=CommonElements.BG_CARD)
+            inner.bind("<Configure>", lambda _e: canvas.configure(scrollregion=canvas.bbox("all")))
+            canvas.create_window((0, 0), window=inner, anchor="nw")
+            canvas.configure(yscrollcommand=scroll.set)
+            canvas.pack(side="left", fill="x", expand=True)
+            if len(items) > 4:
+                scroll.pack(side="right", fill="y")
+
+            for item in items:
+                val = str(item.get("value", ""))
+                cat = str(item.get("category", "PII"))
+                pages = ", ".join(str(p) for p in (item.get("pages") or []))
+                page_suffix = f" (p. {pages})" if pages else ""
+                bvar = tk.BooleanVar(value=True)
+                scanned_entries.append((val, bvar))
+                ttk.Checkbutton(
+                    inner,
+                    text=f"[{cat}] {val}{page_suffix}",
+                    variable=bvar,
+                    command=_sync_terms_from_checklist,
+                ).pack(anchor="w", padx=6, pady=1)
+
+            _sync_terms_from_checklist()
+
+        scan_btn = ttk.Button(
+            scan_bar,
+            text=self.lang_manager.get("settings_redact_scan_btn", "🔍 Scan PDF for Sensitive Data"),
+            command=_run_scan,
+        )
+        scan_btn.pack(side="left", padx=(0, 8))
+        scan_status_lbl.pack(side="left", padx=(4, 0))
+
+        visual_bar = ttk.Frame(red_frame)
+        visual_bar.pack(fill="x", pady=(0, 6))
+        visual_btn = ttk.Button(
+            visual_bar,
+            text=self.lang_manager.get("settings_redact_visual_btn", "🖌️ Select on PDF (Visual Editor)..."),
+            command=_open_visual,
+        )
+        clear_areas_btn = ttk.Button(
+            visual_bar,
+            text=self.lang_manager.get("settings_redact_clear_areas", "Clear Areas"),
+            command=_clear_visual,
+            state="disabled",
+        )
+        areas_lbl = ttk.Label(visual_bar, text="", style="Muted.TLabel")
+        if regions_holder is not None:
+            visual_btn.pack(side="left", padx=(0, 8))
+            clear_areas_btn.pack(side="left", padx=(0, 8))
+            areas_lbl.pack(side="left", padx=(4, 0))
+        _update_areas_badge()
+
+        ttk.Label(
+            red_frame,
+            text=self.lang_manager.get("settings_redact_manual_lbl", "Words / values to permanently black out:"),
+            font=(CommonElements.FONT, 8),
+        ).pack(anchor="w", pady=(2, 2))
+        ttk.Entry(red_frame, textvariable=terms_var, width=44).pack(anchor="w", pady=(0, 8), fill="x")
+
+        if style_var is not None:
+            style_box = ttk.Frame(red_frame)
+            style_box.pack(fill="x", pady=(0, 6))
+            ttk.Label(
+                style_box,
+                text=self.lang_manager.get("settings_redact_style_lbl", "Redaction Style:"),
+                font=(CommonElements.FONT, 9, "bold"),
+            ).pack(anchor="w", pady=(0, 4))
+
+            style_grid = ttk.Frame(style_box)
+            style_grid.pack(fill="x")
+            label_entry_widget = None
+
+            def _on_style_change():
+                if label_entry_widget is not None:
+                    is_pixel = style_var.get() in ("blur", "pixelate")
+                    label_entry_widget.config(state="disabled" if is_pixel else "normal")
+
+            for idx_st, (val, lbl_text) in enumerate(self._redact_style_choices()):
+                r_st, c_st = divmod(idx_st, 3)
+                ttk.Radiobutton(
+                    style_grid,
+                    text=lbl_text,
+                    variable=style_var,
+                    value=val,
+                    command=_on_style_change,
+                ).grid(row=r_st, column=c_st, sticky="w", padx=(0, 12), pady=2)
+
+            if color_var is not None:
+                swatch = tk.Button(
+                    style_grid,
+                    text=" ",
+                    width=3,
+                    bg=color_var.get() or "#111827",
+                    relief=tk.SOLID,
+                    bd=1,
+                    cursor="hand2",
+                )
+                swatch.config(
+                    command=lambda: self._pick_redact_color(
+                        color_var, style_var=style_var, swatch_btn=swatch, on_change=_on_style_change
+                    )
+                )
+                swatch.grid(row=1, column=2, sticky="w", padx=(4, 0), pady=2)
+
+            if label_var is not None:
+                lbl_row = ttk.Frame(style_box)
+                lbl_row.pack(fill="x", pady=(6, 0))
+                ttk.Label(
+                    lbl_row,
+                    text=self.lang_manager.get("settings_redact_label_lbl", "Optional box label:"),
+                    font=(CommonElements.FONT, 8),
+                ).pack(side="left", padx=(0, 8))
+                label_entry_widget = ttk.Entry(lbl_row, textvariable=label_var, width=20)
+                label_entry_widget.pack(side="left")
+                _on_style_change()
+
+        if sanitize_var is not None:
+            ttk.Checkbutton(
+                red_frame,
+                text=self.lang_manager.get(
+                    "settings_redact_sanitize",
+                    "Also wipe hidden metadata & comments (recommended)",
+                ),
+                variable=sanitize_var,
+            ).pack(anchor="w", pady=(2, 0))
 
     def create_organize_settings(self, page_plan_holder):
         """Create visual Organize Pages (Reorder / Rotate / Delete) thumbnail editor."""

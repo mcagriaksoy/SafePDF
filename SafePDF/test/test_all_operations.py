@@ -782,6 +782,121 @@ class TestAllSafePDFOperations(unittest.TestCase):
             self.assertIn("KEEP_PAGE_ONE", cleaned[0].get_text())
             self.assertIn("KEEP_PAGE_FOUR", cleaned[1].get_text())
 
+    @unittest.skipUnless(is_pro_package_installed(), "Requires compiled safepdf_pro package")
+    def test_37_pro_smart_redact_scanner_and_metadata_wipe(self):
+        pii_pdf = Path(self.work_dir) / "invoice_pii.pdf"
+        doc = pymupdf.open()
+        page = doc.new_page(width=595, height=842)
+        page.insert_text((50, 60), "Public Invoice Header")
+        page.insert_text((50, 90), "IBAN: DE89370400440532013000")
+        page.insert_text((50, 115), "Invalid IBAN: DE00000000000000000000")
+        page.insert_text((50, 140), "Email: billing@example-client.de")
+        page.insert_text((50, 165), "Phone: +49 170 1234567")
+        page.insert_text((50, 190), "VAT: DE123456789")
+        page.add_text_annot((100, 220), "Secret comment")
+        doc.set_metadata({"author": "Internal Finance", "title": "Confidential Invoice"})
+        doc.save(str(pii_pdf))
+        doc.close()
+
+        ok, msg, items = self.ctrl.pdf_ops.scan_sensitive_data(str(pii_pdf))
+        self.assertTrue(ok, msg)
+        found_pairs = {(it["category"], it["value"]) for it in items}
+        self.assertIn(("IBAN", "DE89370400440532013000"), found_pairs)
+        self.assertIn(("Email", "billing@example-client.de"), found_pairs)
+        self.assertIn(("Phone", "+49 170 1234567"), found_pairs)
+        self.assertIn(("VAT ID", "DE123456789"), found_pairs)
+        # Checksum-invalid IBAN must not be flagged
+        self.assertNotIn(("IBAN", "DE00000000000000000000"), found_pairs)
+
+        terms_csv = ", ".join(it["value"] for it in items)
+        out_pdf = self._run_op(
+            "redact",
+            pii_pdf,
+            settings={"redact_terms": terms_csv, "redact_sanitize": True},
+            activate_pro=True,
+        )
+        self.assertTrue(os.path.isfile(out_pdf))
+        with pymupdf.open(out_pdf) as red_doc:
+            body = red_doc[0].get_text()
+            self.assertIn("Public Invoice Header", body)
+            self.assertNotIn("DE89370400440532013000", body)
+            self.assertNotIn("billing@example-client.de", body)
+            self.assertNotIn("DE123456789", body)
+            self.assertEqual(red_doc.metadata.get("author", ""), "")
+            self.assertEqual(list(red_doc[0].annots() or []), [])
+
+    @unittest.skipUnless(is_pro_package_installed(), "Requires compiled safepdf_pro package")
+    def test_38_pro_visual_redact_regions_blur_pixelate_and_white_styles(self):
+        vis_pdf = Path(self.work_dir) / "visual_redact.pdf"
+        doc = pymupdf.open()
+        page = doc.new_page(width=595, height=842)
+        page.insert_text((50, 80), "KEEP_TOP_LINE")
+        page.insert_text((50, 140), "SENSITIVE_AREA_SECRET")
+        page.insert_text((50, 200), "MOSAIC_SECRET_BLOCK")
+        doc.save(str(vis_pdf))
+        doc.close()
+
+        # Locate exact rect of SENSITIVE_AREA_SECRET and verify coordinate-based BLUR redaction
+        with pymupdf.open(str(vis_pdf)) as src_doc:
+            rects_blur = src_doc[0].search_for("SENSITIVE_AREA_SECRET")
+            rects_mosaic = src_doc[0].search_for("MOSAIC_SECRET_BLOCK")
+        self.assertTrue(rects_blur)
+        self.assertTrue(rects_mosaic)
+        r_blur = rects_blur[0]
+        r_mosaic = rects_mosaic[0]
+
+        out_blur = self._run_op(
+            "redact",
+            vis_pdf,
+            settings={
+                "redact_terms": "",
+                "redact_regions": [{"page": 0, "rect": [r_blur.x0, r_blur.y0, r_blur.x1, r_blur.y1]}],
+                "redact_style": "blur",
+                "redact_sanitize": True,
+            },
+            activate_pro=True,
+        )
+        with pymupdf.open(out_blur) as bdoc:
+            txt_blur = bdoc[0].get_text()
+            self.assertIn("KEEP_TOP_LINE", txt_blur)
+            self.assertNotIn("SENSITIVE_AREA_SECRET", txt_blur)
+            self.assertIn("MOSAIC_SECRET_BLOCK", txt_blur)
+            self.assertGreaterEqual(len(bdoc[0].get_images()), 1)
+
+        out_pixel = self._run_op(
+            "redact",
+            vis_pdf,
+            settings={
+                "redact_terms": "",
+                "redact_regions": [{"page": 0, "rect": [r_mosaic.x0, r_mosaic.y0, r_mosaic.x1, r_mosaic.y1]}],
+                "redact_style": "pixelate",
+                "redact_sanitize": False,
+            },
+            activate_pro=True,
+        )
+        with pymupdf.open(out_pixel) as pdoc:
+            txt_pix = pdoc[0].get_text()
+            self.assertIn("SENSITIVE_AREA_SECRET", txt_pix)
+            self.assertNotIn("MOSAIC_SECRET_BLOCK", txt_pix)
+            self.assertGreaterEqual(len(pdoc[0].get_images()), 1)
+
+        out_white = self._run_op(
+            "redact",
+            vis_pdf,
+            settings={
+                "redact_terms": "KEEP_TOP_LINE",
+                "redact_regions": [],
+                "redact_style": "white",
+                "redact_label": "HIDDEN",
+                "redact_sanitize": False,
+            },
+            activate_pro=True,
+        )
+        with pymupdf.open(out_white) as wdoc:
+            txt_white = wdoc[0].get_text()
+            self.assertNotIn("KEEP_TOP_LINE", txt_white)
+            self.assertIn("HIDDEN", txt_white)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

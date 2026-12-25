@@ -216,6 +216,11 @@ class SafePDFUI:
         self.sanitize_annots_var = tk.BooleanVar(value=True)
         self.decrypt_password_var = tk.StringVar()
         self.redact_terms_var = tk.StringVar()
+        self.redact_sanitize_var = tk.BooleanVar(value=True)
+        self.redact_style_var = tk.StringVar(value="black")
+        self.redact_color_var = tk.StringVar(value="#111827")
+        self.redact_label_var = tk.StringVar()
+        self.redact_regions_holder = {"pdf_path": None, "regions": []}
         self.organize_page_plan_holder = {"plan": []}
         self.sign_image_path_var = tk.StringVar()
         self.sign_page_spec_var = tk.StringVar(value="last")
@@ -256,6 +261,8 @@ class SafePDFUI:
         self.zero_trace_exit_var = tk.BooleanVar(value=bool(_initial_cfg.get("zero_trace_exit", False)))
         self.reduce_motion_var = tk.BooleanVar(value=bool(_initial_cfg.get("reduce_motion", False)))
         self.default_output_dir_var = tk.StringVar(value=str(_initial_cfg.get("default_output_dir", "") or ""))
+        self.favorite_operations = set(_initial_cfg.get("favorite_operations", []) or [])
+        self.op_favorites_only_var = tk.BooleanVar(value=bool(_initial_cfg.get("favorites_only_filter", False)))
         if hasattr(self.controller, "apply_settings"):
             self.controller.apply_settings(
                 {
@@ -2142,6 +2149,25 @@ class SafePDFUI:
         )
         clear_btn.pack(side="left", padx=(0, 4))
 
+        self._op_fav_filter_btn = tk.Button(
+            search_inner,
+            text=self.lang_manager.get("op_fav_filter", "★ Favorites"),
+            command=self._toggle_favorites_only_filter,
+            bg=pal["accent"] if self.op_favorites_only_var.get() else pal["bg_card"],
+            fg="#ffffff" if self.op_favorites_only_var.get() else pal["fg_text"],
+            activebackground=pal["accent"],
+            activeforeground="#ffffff",
+            relief=tk.FLAT,
+            bd=0,
+            highlightbackground=pal["border"],
+            highlightthickness=1,
+            padx=10,
+            pady=3,
+            cursor="hand2",
+            font=(CommonElements.FONT, 8, "bold"),
+        )
+        self._op_fav_filter_btn.pack(side="right", padx=(6, 8), pady=4)
+
         self._op_search_status_label = tk.Label(
             search_inner,
             text="",
@@ -2149,7 +2175,7 @@ class SafePDFUI:
             bg=pal["bg_card"],
             fg=pal["muted_text"],
         )
-        self._op_search_status_label.pack(side="right", padx=(6, 10))
+        self._op_search_status_label.pack(side="right", padx=(4, 2))
         self._op_search_bar = search_bar
         self._op_search_entry = search_entry
 
@@ -2471,6 +2497,23 @@ class SafePDFUI:
             desc_label.pack(pady=(1, 0))
             widgets.append(desc_label)
 
+            is_fav = op_id in getattr(self, "favorite_operations", set())
+            star_btn = tk.Label(
+                card,
+                text="★" if is_fav else "☆",
+                font=(CommonElements.FONT, 11),
+                bg=pal["bg_card"],
+                fg="#f59e0b" if is_fav else pal["muted_text"],
+                cursor="hand2",
+                padx=2,
+                pady=0,
+                bd=0,
+            )
+            star_btn.is_star = True
+            star_btn.place(relx=1.0, y=3, x=-5, anchor="ne")
+            star_btn.bind("<Button-1>", lambda _e, oid=op_id: (self._toggle_favorite_operation(oid), "break")[1])
+            widgets.append(star_btn)
+
             badge = None
             if not pro_unlocked:
                 badge = tk.Label(
@@ -2484,7 +2527,7 @@ class SafePDFUI:
                     bd=0,
                 )
                 badge.is_badge = True
-                badge.place(relx=1.0, y=5, x=-5, anchor="ne")
+                badge.place(relx=1.0, y=5, x=-26, anchor="ne")
                 widgets.append(badge)
             elif op_id == "compare_pdf":
                 badge = tk.Label(
@@ -2498,7 +2541,7 @@ class SafePDFUI:
                     bd=0,
                 )
                 badge.is_badge = True
-                badge.place(relx=1.0, y=5, x=-5, anchor="ne")
+                badge.place(relx=1.0, y=5, x=-26, anchor="ne")
                 widgets.append(badge)
 
             meta = {
@@ -2511,12 +2554,20 @@ class SafePDFUI:
                 "tk_img_color": tk_img,
                 "tk_img_gray": tk_img_gray,
                 "badge": badge,
+                "star_btn": star_btn,
                 "pro_unlocked": pro_unlocked,
                 "file_compatible": file_ok,
                 "command": command,
                 "orig_row": row_idx,
                 "orig_col": col_idx,
-                "search_text": f"{op_id} {text} {description}".casefold(),
+                "search_text": (
+                    f"{op_id} {text} {description}"
+                    + (
+                        " censor blackout hide pii iban email sansur sansürle karart gizle schwärzen"
+                        if op_id == "redact"
+                        else ""
+                    )
+                ).casefold(),
             }
             self._bind_operation_card_events(meta)
             self.operation_cards.append((card, widgets))
@@ -2623,8 +2674,54 @@ class SafePDFUI:
 
         self.root.after(20, _build_next_chunk)
 
+    def _toggle_favorite_operation(self, op_id: str):
+        """Toggle favorite status for an operation card and persist in user config."""
+        favs = getattr(self, "favorite_operations", set())
+        if op_id in favs:
+            favs.remove(op_id)
+        else:
+            favs.add(op_id)
+        is_fav = op_id in favs
+        pal = self._resolve_theme_palette()
+        for meta in getattr(self, "operation_card_meta", []):
+            if meta.get("op_id") == op_id:
+                star_btn = meta.get("star_btn")
+                if star_btn is not None and star_btn.winfo_exists():
+                    star_btn.config(
+                        text="★" if is_fav else "☆",
+                        fg="#f59e0b" if is_fav else pal["muted_text"],
+                    )
+                break
+        try:
+            cfg = self._load_app_config()
+            cfg["favorite_operations"] = sorted(favs)
+            self._save_app_config(cfg)
+        except Exception:
+            logger.debug("Could not persist favorite operations", exc_info=True)
+        if self.op_favorites_only_var.get():
+            self._filter_operation_cards()
+
+    def _toggle_favorites_only_filter(self):
+        """Toggle filtering the operation grid to starred favorite tools only."""
+        new_val = not bool(self.op_favorites_only_var.get())
+        self.op_favorites_only_var.set(new_val)
+        pal = self._resolve_theme_palette()
+        btn = getattr(self, "_op_fav_filter_btn", None)
+        if btn is not None and btn.winfo_exists():
+            btn.config(
+                bg=pal["accent"] if new_val else pal["bg_card"],
+                fg="#ffffff" if new_val else pal["fg_text"],
+            )
+        try:
+            cfg = self._load_app_config()
+            cfg["favorites_only_filter"] = new_val
+            self._save_app_config(cfg)
+        except Exception:
+            logger.debug("Could not persist favorites filter state", exc_info=True)
+        self._filter_operation_cards()
+
     def _filter_operation_cards(self):
-        """Filter and reflow visible operation cards based on the top search box."""
+        """Filter and reflow visible operation cards based on search query and favorites filter."""
         if not getattr(self, "_operation_tab_built", False):
             return
         group_frame = getattr(self, "_op_group_frame", None)
@@ -2632,6 +2729,8 @@ class SafePDFUI:
             return
 
         query = (self.op_search_var.get() or "").strip().casefold()
+        fav_only = bool(self.op_favorites_only_var.get())
+        favs = getattr(self, "favorite_operations", set())
         columns = getattr(self, "_op_columns", 6)
         pro_start_idx = getattr(self, "_op_pro_start_idx", len(self.operation_card_meta))
         pro_divider = getattr(self, "_op_pro_divider", None)
@@ -2646,8 +2745,9 @@ class SafePDFUI:
             card = meta["card"]
             if not card.winfo_exists():
                 continue
-            matched = not query or query in meta.get("search_text", "")
-            if not matched:
+            matched_query = not query or query in meta.get("search_text", "")
+            matched_fav = not fav_only or meta.get("op_id") in favs
+            if not (matched_query and matched_fav):
                 card.grid_remove()
                 continue
             if meta["index"] < pro_start_idx:
@@ -2686,21 +2786,31 @@ class SafePDFUI:
         status_lbl = getattr(self, "_op_search_status_label", None)
         if status_lbl is not None and status_lbl.winfo_exists():
             status_lbl.config(
-                text=f"{total_matches}/{len(self.operation_card_meta)}" if query else ""
+                text=f"{total_matches}/{len(self.operation_card_meta)}" if (query or fav_only) else ""
             )
 
         if total_matches == 0:
             pal = self._resolve_theme_palette()
+            empty_msg = (
+                self.lang_manager.get(
+                    "op_fav_empty",
+                    "No favorite tools yet. Click ☆ on any card to pin your favorites.",
+                )
+                if (fav_only and not favs)
+                else self.lang_manager.get("op_search_no_matches", "No matching tools found.")
+            )
             if no_match is None or not no_match.winfo_exists():
                 no_match = tk.Label(
                     group_frame,
-                    text=self.lang_manager.get("op_search_no_matches", "No matching tools found."),
+                    text=empty_msg,
                     font=(CommonElements.FONT, 10),
                     bg=pal["bg_main"],
                     fg=pal["muted_text"],
                     pady=24,
                 )
                 self._op_no_matches_label = no_match
+            else:
+                no_match.config(text=empty_msg, bg=pal["bg_main"], fg=pal["muted_text"])
             no_match.grid(row=0, column=0, columnspan=columns, sticky="ew")
 
     def _bind_operation_card_events(self, meta):
@@ -2745,6 +2855,8 @@ class SafePDFUI:
             self._set_operation_card_state(card_frame, widgets, is_selected=selected)
 
         for target in [card_frame] + widgets:
+            if getattr(target, "is_star", False):
+                continue
             target.bind("<Button-1>", on_click)
             target.bind("<Enter>", on_enter)
             target.bind("<Leave>", on_leave)
@@ -2809,7 +2921,7 @@ class SafePDFUI:
                 widget.config(bg=card_bg)
             except Exception:
                 pass
-            if getattr(widget, "is_icon", False):
+            if getattr(widget, "is_icon", False) or getattr(widget, "is_star", False):
                 continue
             try:
                 widget.config(fg=desc_color if getattr(widget, "is_desc", False) else text_color)
@@ -2831,7 +2943,7 @@ class SafePDFUI:
 
         pal = self._resolve_theme_palette()
         for meta in getattr(self, "operation_card_meta", []):
-            file_ok = self.controller.is_operation_compatible(meta["op_id"], files)
+            file_ok = True if meta["op_id"] == "compare_pdf" else self.controller.is_operation_compatible(meta["op_id"], files)
             meta["file_compatible"] = file_ok
             img_label = meta.get("img_label")
             if img_label is not None:
@@ -4172,7 +4284,14 @@ class SafePDFUI:
                 False, self.use_default_output, self.output_path_var, self._on_browse_output
             )
         elif self.controller.selected_operation == "redact":
-            ops_ui.create_redact_settings(self.redact_terms_var)
+            ops_ui.create_redact_settings(
+                self.redact_terms_var,
+                sanitize_var=self.redact_sanitize_var,
+                regions_holder=self.redact_regions_holder,
+                style_var=self.redact_style_var,
+                color_var=self.redact_color_var,
+                label_var=self.redact_label_var,
+            )
             ops_ui.create_output_path_selection(
                 False, self.use_default_output, self.output_path_var, self._on_browse_output
             )
@@ -4641,6 +4760,8 @@ class SafePDFUI:
         self.selected_operation_index = None
         self.controller.selected_file = None
         self.controller.current_output = None
+        self.redact_regions_holder["pdf_path"] = None
+        self.redact_regions_holder["regions"] = []
 
         # Reset UI state
         self.update_file_display()
@@ -4769,7 +4890,16 @@ class SafePDFUI:
         elif self.controller.selected_operation == "decrypt":
             settings["decrypt_password"] = self.decrypt_password_var.get()
         elif self.controller.selected_operation == "redact":
+            cur_pdf = getattr(self.controller, "selected_file", None)
+            if self.redact_regions_holder.get("pdf_path") != cur_pdf:
+                self.redact_regions_holder["pdf_path"] = cur_pdf
+                self.redact_regions_holder["regions"] = []
             settings["redact_terms"] = self.redact_terms_var.get()
+            settings["redact_regions"] = list(self.redact_regions_holder.get("regions") or [])
+            settings["redact_style"] = self.redact_style_var.get() or "black"
+            settings["redact_color"] = self.redact_color_var.get() or "#111827"
+            settings["redact_label"] = self.redact_label_var.get()
+            settings["redact_sanitize"] = bool(self.redact_sanitize_var.get())
         elif self.controller.selected_operation == "organize":
             settings["organize_page_plan"] = list(self.organize_page_plan_holder.get("plan") or [])
         elif self.controller.selected_operation == "sign":

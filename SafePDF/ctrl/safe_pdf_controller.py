@@ -488,7 +488,21 @@ class SafePDFController:
             if not self.is_pro_feature_enabled("redact"):
                 return False, "Permanent Redaction requires SafePDF Pro or B2B."
             terms = self.operation_settings.get("redact_terms", "")
-            return self.pdf_ops.redact_pdf(input_file, output_path, terms)
+            regions = self.operation_settings.get("redact_regions") or []
+            style = self.operation_settings.get("redact_style", "black")
+            fill_color = self.operation_settings.get("redact_color", "#000000")
+            redact_label = self.operation_settings.get("redact_label", "")
+            sanitize_meta = bool(self.operation_settings.get("redact_sanitize", False))
+            return self.pdf_ops.redact_pdf(
+                input_file,
+                output_path,
+                terms,
+                regions=regions,
+                style=style,
+                fill_color=fill_color,
+                redact_label=redact_label,
+                sanitize_metadata=sanitize_meta,
+            )
 
         if op == "organize":
             page_plan = self.operation_settings.get("organize_page_plan") or []

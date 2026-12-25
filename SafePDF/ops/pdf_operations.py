@@ -992,8 +992,25 @@ class PDFOperations:
         except Exception as e:
             return False, f"PDF decryption failed: {e}"
 
-    def redact_pdf(self, input_path: str, output_path: str, terms_text: str) -> Tuple[bool, str]:
-        """Permanently redact matching sensitive text across all pages (Pro/B2B)."""
+    def scan_sensitive_data(self, input_path: str):
+        """Scan a PDF locally for PII/sensitive patterns (IBAN, Card, Email, Phone, ID, IPv4)."""
+        pro_sec = load_pro_module("security")
+        if pro_sec is None:
+            return False, PRO_UNAVAILABLE_MSG, []
+        return pro_sec.scan_sensitive_data(input_path)
+
+    def redact_pdf(
+        self,
+        input_path: str,
+        output_path: str,
+        terms_text: str,
+        regions=None,
+        style: str = "black",
+        fill_color: str = "#000000",
+        redact_label: str = "",
+        sanitize_metadata: bool = False,
+    ) -> Tuple[bool, str]:
+        """Permanently redact matching sensitive text and/or visual regions across pages (Pro/B2B)."""
         pro_sec = load_pro_module("security")
         if pro_sec is None:
             return False, PRO_UNAVAILABLE_MSG
@@ -1001,6 +1018,11 @@ class PDFOperations:
             input_path,
             output_path,
             terms_text,
+            regions=regions,
+            style=style,
+            fill_color=fill_color,
+            redact_label=redact_label,
+            sanitize_metadata=sanitize_metadata,
             progress_callback=self.update_progress,
             atomic_write_via_path=self._atomic_write_via_path,
         )
