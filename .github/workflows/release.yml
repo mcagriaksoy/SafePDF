@@ -64,12 +64,15 @@ jobs:
           python -m pip install pyinstaller
 
       - name: Install compiled SafePDF Pro module (when configured)
-        if: secrets.SAFEPDF_PRO_REPO_TOKEN != ''
         shell: bash
         env:
           SAFEPDF_PRO_REPO_TOKEN: ${{ secrets.SAFEPDF_PRO_REPO_TOKEN }}
           SAFEPDF_PRO_COMPILED: "1"
         run: |
+          if [ -z "${SAFEPDF_PRO_REPO_TOKEN:-}" ]; then
+            echo "SAFEPDF_PRO_REPO_TOKEN is not set; building Free core."
+            exit 0
+          fi
           python -m pip install setuptools wheel cython
           python -m pip install --no-build-isolation "git+https://x-access-token:${SAFEPDF_PRO_REPO_TOKEN}@github.com/mcagriaksoy/SafePDF_Pro.git#subdirectory=packages/safepdf_pro"
           python -c "import safepdf_pro.security as s; print('Bundled Pro extension:', s.__file__)"
@@ -127,12 +130,15 @@ jobs:
           python -m pip install pyinstaller
 
       - name: Install compiled SafePDF Pro module (when configured)
-        if: secrets.SAFEPDF_PRO_REPO_TOKEN != ''
         shell: bash
         env:
           SAFEPDF_PRO_REPO_TOKEN: ${{ secrets.SAFEPDF_PRO_REPO_TOKEN }}
           SAFEPDF_PRO_COMPILED: "1"
         run: |
+          if [ -z "${SAFEPDF_PRO_REPO_TOKEN:-}" ]; then
+            echo "SAFEPDF_PRO_REPO_TOKEN is not set; building Free core."
+            exit 0
+          fi
           python -m pip install setuptools wheel cython
           python -m pip install --no-build-isolation "git+https://x-access-token:${SAFEPDF_PRO_REPO_TOKEN}@github.com/mcagriaksoy/SafePDF_Pro.git#subdirectory=packages/safepdf_pro"
           python -c "import safepdf_pro.security as s; print('Bundled Pro extension:', s.__file__)"
@@ -178,12 +184,15 @@ jobs:
           python -m pip install pyinstaller
 
       - name: Install compiled SafePDF Pro module (when configured)
-        if: secrets.SAFEPDF_PRO_REPO_TOKEN != ''
         shell: bash
         env:
           SAFEPDF_PRO_REPO_TOKEN: ${{ secrets.SAFEPDF_PRO_REPO_TOKEN }}
           SAFEPDF_PRO_COMPILED: "1"
         run: |
+          if [ -z "${SAFEPDF_PRO_REPO_TOKEN:-}" ]; then
+            echo "SAFEPDF_PRO_REPO_TOKEN is not set; building Free core."
+            exit 0
+          fi
           python -m pip install setuptools wheel cython
           python -m pip install --no-build-isolation "git+https://x-access-token:${SAFEPDF_PRO_REPO_TOKEN}@github.com/mcagriaksoy/SafePDF_Pro.git#subdirectory=packages/safepdf_pro"
           python -c "import safepdf_pro.security as s; print('Bundled Pro extension:', s.__file__)"
